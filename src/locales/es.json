@@ -1,0 +1,89 @@
+{
+    "login": {
+      "title": "Inicia sesión en tu cuenta",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "submit": "Iniciar sesión",
+      "noAccount": "¿No tienes cuenta?",
+      "registerHere": "Regístrate aquí",
+      "newsletter": "Suscribirme al boletín",
+      "or_social": "o inicia sesión con:",
+      "banner_title": "La mejor oferta",
+      "banner_highlight": "para tu negocio",
+      "banner_text": "Lorem ipsum dolor sit amet consectetur...",
+      "errors": {
+        "email_required": "Se requiere el correo",
+        "email_invalid": "Formato de correo inválido",
+        "password_required": "Se requiere la contraseña",
+        "password_min": "La contraseña debe tener al menos 8 caracteres"
+      }
+    },
+        "register": {
+          "welcome": "Bienvenido a",
+          "street": "Calle",
+            "street_number": "Número",
+            "city": "Ciudad",
+            "postal_code": "Código Postal", 
+            "province": "Provincia",  
+            "country": "País",       
+          "description": "Rellena el formulario para registrarte como entidad o usuario independiente.",
+          "form_title": "Formulario de registro",
+          "submit": "Registrarse",
+          "name": "Nombre",
+          "surname": "Apellidos",
+          "age": "Edad",
+          "email": "Correo electrónico",
+          "phone": "Teléfono",
+          "dni": "DNI",
+          "use_as": "Registrar como",
+          "select": "Selecciona una opción",
+          "independent": "Independiente",
+          "association": "Asociación",
+          "municipal": "Municipal",
+          "private": "Particular",
+          "entity_name": "Nombre de la entidad",
+          "cif": "CIF",
+          "social_reason": "Razón social",
+          "staff_size": "Número de agentes",
+          "has_vet": "¿Cuenta con veterinario?",
+          "yes": "Sí",
+          "no": "No",
+          "address": "Dirección",
+          "entity_phone": "Teléfono de la entidad",
+          "entity_email": "Email de la entidad",
+          "entity_type": "Tipo de entidad",
+          "options": {
+            "association": "Asociación",
+            "foundation": "Fundación",
+            "municipal": "Organismo Municipal",
+            "other": "Otra"
+          },
+          "errors": {
+            "required": "Este campo es obligatorio",
+            "name_length": "El nombre debe tener al menos 4 caracteres",
+            "surname_length": "El apellido debe tener al menos 4 caracteres",
+            "age_min": "Debes tener al menos 18 años",
+            "email": "Correo electrónico inválido",
+            "phone_format": "Formato válido: +34 123456789",
+            "password_weak": "Debe tener al menos 8 caracteres, una mayúscula, una minúscula y un número",
+            "password_mismatch": "Las contraseñas no coinciden",
+            "dni_format": "Formato inválido. Ej: 12345678A",
+            "invalid_cif": "Formato inválido. Ej: B12345678",
+            "invalid_postal": "Código postal inválido",         
+            "max_chars": "Máximo 60 caracteres"
+          }
+        },    
+        "sidebar": {
+            "title": "Panel",
+            "dashboard": "Inicio",
+            "profile": "Perfil",
+            "settings": "Configuración",
+            "support": "Soporte",
+            "logout": "Cerrar sesión"
+        },
+        "navbar": {
+            "welcome": "Bienvenido a tu panel"
+        
+        }
+          
+    }

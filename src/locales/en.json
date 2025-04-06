@@ -1,0 +1,89 @@
+{
+    "login": {
+      "title": "Sign in to your account",
+      "email": "Email address",
+      "password": "Password",
+      "submit": "Sign In",
+      "noAccount": "Don't have an account?",
+      "registerHere": "Register here",
+      "newsletter": "Subscribe to our newsletter",
+      "or_social": "or sign in with:",
+      "banner_title": "The best offer",
+      "banner_highlight": "for your business",
+      "banner_text": "Lorem ipsum dolor sit amet, consectetur adipisicing elit. Eveniet, accusantium odio, soluta, corrupti aliquam quibusdam tempora at cupiditate quis maiores libero veritatis? Dicta facilis sint aliquid ipsum atque?",
+      "errors": {
+        "email_required": "Email is required",
+        "email_invalid": "Invalid email format",
+        "password_required": "Password is required",
+        "password_min": "Password must be at least 8 characters long"
+      }
+    },
+    "register": {
+      "welcome": "Welcome to",
+      "description": "Fill out the form to register as an entity or independent user.",
+      "form_title": "Registration Form",
+      "submit": "Register",
+      "name": "First Name",
+      "surname": "Last Name",
+      "age": "Age",
+      "email": "Email",
+      "phone": "Phone Number",
+      "dni": "ID Number",
+      "use_as": "Register as",
+      "select": "Select an option",
+      "independent": "Independent",
+      "association": "Association",
+      "municipal": "Municipal",
+      "private": "Private",
+      "entity_name": "Entity Name",
+      "cif": "Tax ID (CIF)",
+      "social_reason": "Corporate Name",
+      "staff_size": "Number of agents",
+      "has_vet": "Do you have a veterinarian?",
+      "yes": "Yes",
+      "no": "No",
+      "address": "Address",
+      "entity_phone": "Entity Phone",
+      "entity_email": "Entity Email",
+      "entity_type": "Entity Type",
+      "street": "Street",
+        "street_number": "Number",
+        "city": "City",
+        "postal_code": "Postal Code",
+        "country": "Country",
+        "province": "Province",
+      "options": {
+        "association": "Association",
+        "foundation": "Foundation",
+        "municipal": "Municipal Body",
+        "other": "Other"
+      },
+      "errors": {
+        "required": "This field is required",
+        "name_length": "Name must be at least 4 characters long",
+        "surname_length": "Surname must be at least 4 characters long",
+        "age_min": "You must be at least 18 years old",
+        "email": "Invalid email format",
+        "phone_format": "Valid format: +34 123456789",
+        "password_weak": "Must contain at least 8 characters, one uppercase, one lowercase, and one number",
+        "password_mismatch": "Passwords do not match",
+        "dni_format": "Invalid format. E.g., 12345678A",
+        "invalid_cif": "Invalid format. E.g., B12345678",
+        "max_chars": "Maximum 60 characters",
+        "invalid_postal": "Invalid postal code"
+      }
+    },
+         "sidebar": {
+          "title": "Panel",
+          "dashboard": "Dashboard",
+          "profile": "Profile",
+          "settings": "Settings",
+          "support": "Support",
+          "logout": "Log out"
+        },
+        "navbar": {
+          "welcome": "Welcome to your dashboard"
+        }      
+      
+}
+  

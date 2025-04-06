@@ -1,0 +1,136 @@
+import React from "react";
+import { Formik, Field, Form, ErrorMessage } from "formik";
+import * as Yup from "yup";
+import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import ErrorComponent from "../ErrorComponent/ErrorComponent";
+
+const LoginPageComponent = () => {
+  const navigate = useNavigate();
+  const { t } = useTranslation();
+
+  const initialValuesForm = {
+    email: "",
+    password: "",
+  };
+
+  const validationSchema = Yup.object({
+    email: Yup.string()
+      .required(t("login.errors.email_required"))
+      .email(t("login.errors.email_invalid")),
+    password: Yup.string()
+      .required(t("login.errors.password_required"))
+      .min(8, t("login.errors.password_min")),
+  });
+
+  const onSubmit = (values) => {
+    console.log("Login enviado:", values);
+    navigate("/main");
+  };
+
+  return (
+    <section className="vh-100" style={{ backgroundColor: "#f8f9fa" }}>
+      <div className=" h-100">
+        <div className="row d-flex align-items-center justify-content-center h-100">
+         
+        
+          {/* COLUMNA IZQUIERDA */}
+          <div className="col-md-6 mb-5 mb-md-0">
+            <h1 className="display-4 fw-bold">
+              {t("login.banner_title")} <br />
+              <span className="text-primary">{t("login.banner_highlight")}</span>
+            </h1>
+            <p className="text-muted mt-4">{t("login.banner_text")}</p>
+          </div>
+
+          {/* COLUMNA DERECHA */}
+          <div className="col-md-6">
+            <div className="card shadow rounded-4">
+              <div className="card-body p-5">
+                <Formik
+                  initialValues={initialValuesForm}
+                  validationSchema={validationSchema}
+                  onSubmit={onSubmit}
+                >
+                  <Form>
+                    {/* Email */}
+                    <div className="mb-4">
+                      <Field
+                        name="email"
+                        type="email"
+                        className="form-control form-control-lg"
+                        placeholder={t("login.email")}
+                      />
+                      <ErrorMessage name="email" component={ErrorComponent} />
+                    </div>
+
+                    {/* Password */}
+                    <div className="mb-4">
+                      <Field
+                        name="password"
+                        type="password"
+                        className="form-control form-control-lg"
+                        placeholder={t("login.password")}
+                      />
+                      <ErrorMessage name="password" component={ErrorComponent} />
+                    </div>
+
+                    {/* Checkbox */}
+                    <div className="form-check d-flex justify-content-start mb-4">
+                      <input
+                        className="form-check-input me-2"
+                        type="checkbox"
+                        id="newsletter"
+                      />
+                      <label className="form-check-label" htmlFor="newsletter">
+                        {t("login.newsletter")}
+                      </label>
+                    </div>
+
+                    {/* Botón */}
+                    <button type="submit" className="btn btn-primary btn-lg w-100 shadow-sm">
+                      {t("login.submit")}
+                    </button>
+
+                    {/* Registro */}
+                    <div className="text-center mt-3">
+                      <p className="mb-0">
+                        {t("login.noAccount")}{" "}
+                        <Link to="/register" className="text-primary fw-bold">
+                          {t("login.registerHere")}
+                        </Link>
+                      </p>
+                    </div>
+
+                    {/* Divider */}
+                    <div className="text-center my-4 text-muted">
+                      {t("login.or_social")}
+                    </div>
+
+                    {/* Redes sociales */}
+                    <div className="text-center">
+                      <button type="button" className="btn btn-link btn-floating mx-2">
+                        <i className="fab fa-facebook-f"></i>
+                      </button>
+                      <button type="button" className="btn btn-link btn-floating mx-2">
+                        <i className="fab fa-google"></i>
+                      </button>
+                      <button type="button" className="btn btn-link btn-floating mx-2">
+                        <i className="fab fa-twitter"></i>
+                      </button>
+                      <button type="button" className="btn btn-link btn-floating mx-2">
+                        <i className="fab fa-github"></i>
+                      </button>
+                    </div>
+                  </Form>
+                </Formik>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default LoginPageComponent;
