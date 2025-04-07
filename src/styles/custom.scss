@@ -1,0 +1,5 @@
+// Sobrescribe los colores ANTES de importar Bootstrap
+$primary: #36ad90;     // Verde para Azoopta
+$secondary: #f6744e;   // Morado como acento
+@import "bootstrap/scss/bootstrap";
+

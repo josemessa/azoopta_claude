@@ -29,24 +29,36 @@ const LoginPageComponent = () => {
   };
 
   return (
-    <section className="vh-100" style={{ backgroundColor: "#f8f9fa" }}>
-      <div className=" h-100">
-        <div className="row d-flex align-items-center justify-content-center h-100">
-         
+    <section className="vh-100" >
+      <div className="container h-100">
+        <div className="row d-flex align-items-center justify-content-center h-100">        
         
           {/* COLUMNA IZQUIERDA */}
-          <div className="col-md-6 mb-5 mb-md-0">
-            <h1 className="display-4 fw-bold">
+          <div className="col-md-6 mb-5 mb-md-0 foto-text-login d-none d-md-block">
+          <img
+              src="../../src/assets/login-foto.png"
+              alt="Login visual"
+              className="img-fluid mb-4"
+              style={{ maxHeight: "500px", objectFit: "cover" }}
+            />
+
+            <h1 className="display-5 fw-bold">
               {t("login.banner_title")} <br />
               <span className="text-primary">{t("login.banner_highlight")}</span>
-            </h1>
-            <p className="text-muted mt-4">{t("login.banner_text")}</p>
+            </h1>            
           </div>
 
           {/* COLUMNA DERECHA */}
           <div className="col-md-6">
             <div className="card shadow rounded-4">
               <div className="card-body p-5">
+              <img
+              src="../../src/assets/logo.png"
+              alt="Login visual"
+              className="img-fluid mb-4"
+              style={{ maxHeight: "150px", objectFit: "cover" }}
+            />
+            <p className="text-muted mt-0 mb-5">{t("login.banner_text")}</p>
                 <Formik
                   initialValues={initialValuesForm}
                   validationSchema={validationSchema}
@@ -76,7 +88,7 @@ const LoginPageComponent = () => {
                     </div>
 
                     {/* Checkbox */}
-                    <div className="form-check d-flex justify-content-start mb-4">
+                    {/* <div className="form-check d-flex justify-content-start mb-4">
                       <input
                         className="form-check-input me-2"
                         type="checkbox"
@@ -85,10 +97,10 @@ const LoginPageComponent = () => {
                       <label className="form-check-label" htmlFor="newsletter">
                         {t("login.newsletter")}
                       </label>
-                    </div>
+                    </div> */}
 
                     {/* Botón */}
-                    <button type="submit" className="btn btn-primary btn-lg w-100 shadow-sm">
+                    <button type="submit" className="btn btn-primary btn-lg w-100 shadow-sm text-white"  >
                       {t("login.submit")}
                     </button>
 
@@ -101,27 +113,15 @@ const LoginPageComponent = () => {
                         </Link>
                       </p>
                     </div>
-
-                    {/* Divider */}
-                    <div className="text-center my-4 text-muted">
-                      {t("login.or_social")}
+                    {/* {forgot password} */}
+                    <div className="text-center mt-3 mb-4">
+                    {t("login.forgotPassword")}{" "}
+                      <Link to="/forgot-password" className="text-decoration-none">
+                        {t("login.forgotPasswordLink")}
+                      </Link>
                     </div>
 
-                    {/* Redes sociales */}
-                    <div className="text-center">
-                      <button type="button" className="btn btn-link btn-floating mx-2">
-                        <i className="fab fa-facebook-f"></i>
-                      </button>
-                      <button type="button" className="btn btn-link btn-floating mx-2">
-                        <i className="fab fa-google"></i>
-                      </button>
-                      <button type="button" className="btn btn-link btn-floating mx-2">
-                        <i className="fab fa-twitter"></i>
-                      </button>
-                      <button type="button" className="btn btn-link btn-floating mx-2">
-                        <i className="fab fa-github"></i>
-                      </button>
-                    </div>
+                   
                   </Form>
                 </Formik>
               </div>

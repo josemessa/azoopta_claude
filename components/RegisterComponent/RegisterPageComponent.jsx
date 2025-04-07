@@ -122,45 +122,47 @@ const RegisterPageComponent = () => {
     <section className="py-5" style={{ backgroundColor: "#f8f9fa" }}>
         <div className="container">
             <div className="row justify-content-center">
-                <div className="col-md-10 col-lg-8 col-xl-6">
-                <div className="text-center mb-4">
-                    <h1 className="fw-bold">
-                    {t("register.welcome")} <span className="text-primary">Azoopta</span>
-                    </h1>
-                    <p className="text-muted mt-3">{t("register.description")}</p>
-                </div>
+                <div className="col-md-10 col-lg-8 col-xl-12">
+               
         
                 <div className="card shadow rounded-4">
                     <div className="card-body p-4">
-                    <h4 className="text-center mb-4">{t("register.form_title")}</h4>
+                    <div className="text-center mb-4">
+                    <h1 className="fw-bold">
+                    {t("register.welcome")} <span className="text-primary">Azoopta<img
+              src="../../src/assets/logo-noname.png"
+              alt="Login visual"
+              className="img-fluid mb-4"
+              style={{ maxHeight: "50px", objectFit: "cover" }}
+            /></span>
+                    </h1>
+                    <p className="text-muted mt-3">{t("register.description")}</p>
+                </div>
                     <Formik
                         onSubmit={handler}
                         initialValues={initialValuesForm}
                         validationSchema={registerSchema}
-                    >
+                        >
                    <Form>
                         <div className="row">
-                        <div className="col-md-6 mb-3">
-                            <label className="form-label">{t("register.entity_type")}</label>
-                            <Field name="entityType" as="select" className="form-select">
-                                <option value="">{t("register.select")}</option>
-                                <option value="association">{t("register.options.association")}</option>
-                                <option value="foundation">{t("register.options.foundation")}</option>
-                                <option value="municipal">{t("register.options.municipal")}</option>
-                                <option value="other">{t("register.options.other")}</option>
-                            </Field>
-                            <ErrorMessage name="entityType" component={ErrorComponent} />
-                            </div>
-                            <div className="col-md-12 mb-3">
-                            <label className="form-label">{t("register.entity_name")}</label>
-                            <Field name="companyName" type="text" className="form-control" />
-                            <ErrorMessage name="companyName" component={ErrorComponent} />
+                            <div className="d-flex justify-content-center">
+                              <div className="col-md-6 mb-3">                    
+                                <label className="form-label">{t("register.entity_type")}</label>
+                                <Field name="entityType" as="select" className="form-select col-lg-6">
+                                  <option value="">{t("register.select")}</option>
+                                  <option value="association">{t("register.options.association")}</option>
+                                  <option value="foundation">{t("register.options.foundation")}</option>
+                                  <option value="municipal">{t("register.options.municipal")}</option>
+                                  <option value="other">{t("register.options.other")}</option>
+                                </Field>
+                                <ErrorMessage name="entityType" component={ErrorComponent} />    
+                              </div>
                             </div>
 
                             <div className="col-md-6 mb-3">
-                            <label className="form-label">{t("register.cif")}</label>
-                            <Field name="cif" type="text" className="form-control" />
-                            <ErrorMessage name="cif" component={ErrorComponent} />
+                            <label className="form-label">{t("register.entity_name")}</label>
+                            <Field name="companyName" type="text" className="form-control" />
+                            <ErrorMessage name="companyName" component={ErrorComponent} />
                             </div>
 
                             <div className="col-md-6 mb-3">
@@ -169,9 +171,13 @@ const RegisterPageComponent = () => {
                             <ErrorMessage name="socialReason" component={ErrorComponent} />
                             </div>
 
+                            <div className="col-md-3 mb-3">
+                            <label className="form-label">{t("register.cif")}</label>
+                            <Field name="cif" type="text" className="form-control" />
+                            <ErrorMessage name="cif" component={ErrorComponent} />
+                            </div>
 
-
-                            <div className="col-md-6 mb-3">
+                            <div className="col-md-3 mb-3">
                             <label className="form-label">{t("register.entity_phone")}</label>
                             <Field name="entityPhone" type="text" className="form-control" />
                             <ErrorMessage name="entityPhone" component={ErrorComponent} />
@@ -182,34 +188,36 @@ const RegisterPageComponent = () => {
                             <Field name="entityEmail" type="email" className="form-control" />
                             <ErrorMessage name="entityEmail" component={ErrorComponent} />
                             </div>
-                            <div className="col-md-10 mb-3">
+                            <label className="mb-2">{t("register.dataadress")}</label>
+
+                            <div className="col-md-6 mb-3">
                             <label className="form-label">{t("register.street")}</label>
                             <Field name="street" type="text" className="form-control" />
                             <ErrorMessage name="street" component={ErrorComponent} />
                             </div>
 
-                            <div className="col-md-2 mb-3">
+                            <div className="col-md-1 mb-3">
                             <label className="form-label">{t("register.street_number")}</label>
                             <Field name="streetNumber" type="text" className="form-control" />
                             <ErrorMessage name="streetNumber" component={ErrorComponent} />
                             </div>
 
-                            <div className="col-md-6 mb-3">
+                            <div className="col-md-2 mb-3">
+                            <label className="form-label">{t("register.postal_code")}</label>
+                            <Field name="postalCode" type="text" className="form-control" />
+                            <ErrorMessage name="postalCode" component={ErrorComponent} />
+                            </div>
+
+                            <div className="col-md-2 mb-3">
                             <label className="form-label">{t("register.country")}</label>
                             <Field name="country" type="text" className="form-control" />
                             <ErrorMessage name="country" component={ErrorComponent} />
                             </div>
 
-                            <div className="col-md-6 mb-3">
+                            <div className="col-md-3 mb-3">
                             <label className="form-label">{t("register.city")}</label>
                             <Field name="city" type="text" className="form-control" />
                             <ErrorMessage name="city" component={ErrorComponent} />
-                            </div>
-
-                            <div className="col-md-3 mb-3">
-                            <label className="form-label">{t("register.postal_code")}</label>
-                            <Field name="postalCode" type="text" className="form-control" />
-                            <ErrorMessage name="postalCode" component={ErrorComponent} />
                             </div>
 
                             <div className="col-md-3 mb-3">
