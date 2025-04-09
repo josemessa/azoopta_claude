@@ -23,9 +23,32 @@ const LoginPageComponent = () => {
       .min(8, t("login.errors.password_min")),
   });
 
-  const onSubmit = (values) => {
-    console.log("Login enviado:", values);
-    navigate("/main");
+  const onSubmit = async (values, { setSubmitting, setErrors }) => {
+    try {
+      const response = await fetch("http://localhost:3001/user/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",        
+        },
+        body: JSON.stringify(values),
+      });
+  
+      const data = await response.json();
+  
+      if (!response.ok) {
+        console.warn("Error del backend:", data);
+        setErrors({ email: data.message || t("register.errors.invalid_credentials") });
+      } else {
+        console.log("register exitoso:", data);      
+        localStorage.setItem("token", data.token);  
+        navigate("/home");
+      }
+    } catch (error) {
+      console.error("Error al hacer register:", error);
+      setErrors({ email: t("register.errors.server_error") });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
