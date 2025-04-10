@@ -35,7 +35,7 @@ const RegisterPageComponent = () => {
   
   const onSubmit = async (values, { setSubmitting, setErrors }) => {
     try {
-      const response = await fetch("http://localhost:3001/user/signup", {
+      const response = await fetch("http://localhost:3001/entity/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",        
