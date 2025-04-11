@@ -28,6 +28,7 @@
       "name": "First Name",
       "surname": "Last Name",
       "manager_data": "Responsible person's information",
+      "entity_data" : "Entity information",
       "manager_name": "First name",
       "manager_surname": "Last name",
       "manager_email": "Email",
@@ -91,7 +92,11 @@
         },
         "navbar": {
           "welcome": "Welcome to your dashboard"
-        }      
+        },
+        "logout": {
+          "goodbye": "See you soon!",
+          "redirecting": "You are being redirected to the login..."
+        } 
       
 }
   

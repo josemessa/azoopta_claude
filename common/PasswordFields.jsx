@@ -7,7 +7,7 @@ const PasswordFields = () => {
   const [showConfirm, setShowConfirm] = useState(false);
 
   return (
-    <div className="row bg-primary text-white rounded-10">
+    <div className="row bg-light  rounded-10">
       {/* Password */}
       <div className="col-md-6 mb-3">
         <label className="form-label">Password</label>

@@ -25,7 +25,7 @@ const LoginPageComponent = () => {
 
   const onSubmit = async (values, { setSubmitting, setErrors }) => {
     try {
-      const response = await fetch("http://localhost:3001/user/login", {
+      const response = await fetch("http://localhost:3001/entity/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",        

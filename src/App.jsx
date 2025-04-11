@@ -8,6 +8,7 @@ import '@fortawesome/fontawesome-free/css/all.min.css';
 import './i18n';
 import LanguageSelector from '../common/LanguageSelector';
 import HomeComponent from '../components/HomeComponent/HomeComponent';
+import LogoutPageComponent from '../components/LogoutComponent/LogoutComponent';
 
 function App() {
 
@@ -18,7 +19,9 @@ function App() {
           {/* <Route path="/" element={<IndexPage />}></Route> */}
           <Route path="/login" element={<LoginPageComponent />}></Route> 
           <Route path="/register" element={<RegisterPageComponent />}></Route>
-          <Route path="/home" element={<HomeComponent />}></Route>         
+          <Route path="/home" element={<HomeComponent />}></Route>     
+          <Route path="/logout" element={<LogoutPageComponent />}></Route>         
+
 
 
           {/* <Route path="/detail/:id" element={<PokemonDetail />}></Route> */}        

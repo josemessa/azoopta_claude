@@ -23,17 +23,18 @@
         "register": {
           "welcome": "Bienvenido a",
           "street": "Calle",
-            "street_number": "Número",
-            "city": "Ciudad",
-            "postal_code": "Código Postal", 
-            "province": "Provincia",  
-            "country": "País",      
-            "dataadress": "Ahora introduce tu direccion fiscal", 
-            "manager_data": "Datos del responsable",
-            "manager_name": "Nombre",
-            "manager_surname": "Apellido",
-            "manager_email": "Correo electrónico",
-            "manager_phone": "Teléfono",
+          "street_number": "Número",
+          "city": "Ciudad",
+          "postal_code": "Código Postal", 
+          "province": "Provincia",  
+          "country": "País",      
+          "dataadress": "Ahora introduce tu direccion fiscal", 
+          "manager_data": "Datos del responsable",
+          "entity_data" : "Datos de la entidad",
+          "manager_name": "Nombre",
+          "manager_surname": "Apellido",
+          "manager_email": "Correo electrónico",
+          "manager_phone": "Teléfono",
           "description": "Rellena el formulario para registrarte como entidad o usuario independiente.",
           "form_title": "Formulario de registro",
           "submit": "Registrarse",
@@ -92,6 +93,11 @@
         "navbar": {
             "welcome": "Bienvenido a tu panel"
         
+        },
+        "logout": {
+          "goodbye": "¡Hasta pronto!",
+          "redirecting": "Estás siendo redirigido al inicio de sesión..."
         }
+
           
     }
