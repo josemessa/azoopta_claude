@@ -90,13 +90,27 @@
           "support": "Support",
           "logout": "Log out"
         },
-        "navbar": {
-          "welcome": "Welcome to your dashboard"
+       "navbar": {
+          "profile": "Profile",
+          "settings": "Settings",
+          "logout": "Log out"
         },
         "logout": {
           "goodbye": "See you soon!",
           "redirecting": "You are being redirected to the login..."
-        } 
+        } ,"profile": {
+        "title": "My Profile",
+        "name": "Name",
+        "email": "Email",
+        "phone": "Phone",
+        "agency_type": "Agency Type",
+        "social_name": "Social Name",
+        "city": "City",
+        "province": "Province",
+        "postal_code": "Postal Code",
+        "save_changes": "Save Changes",
+        "loading": "Loading profile data..."
+      }
       
 }
   

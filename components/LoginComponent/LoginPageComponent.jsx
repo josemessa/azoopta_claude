@@ -4,10 +4,13 @@ import * as Yup from "yup";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import ErrorComponent from "../ErrorComponent/ErrorComponent";
+import { useDispatch } from "react-redux";
+import { loginSuccess } from "../../src/redux/slices/authSlice"; 
 
 const LoginPageComponent = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const dispatch = useDispatch();
 
   const initialValuesForm = {
     email: "",
@@ -38,10 +41,14 @@ const LoginPageComponent = () => {
       if (!response.ok) {
         console.warn("Error del backend:", data);
         setErrors({ email: data.message || t("register.errors.invalid_credentials") });
-      } else {
-        console.log("register exitoso:", data);      
-        localStorage.setItem("token", data.token);  
-        navigate("/home");
+      } else {           
+        dispatch(loginSuccess({
+          entity: data.data,
+          token: data.token,
+        }));
+        localStorage.setItem("authData", JSON.stringify(data.data)); // solo datos de usuario
+        localStorage.setItem("token", data.token);                         
+        navigate("/profile");
       }
     } catch (error) {
       console.error("Error al hacer register:", error);

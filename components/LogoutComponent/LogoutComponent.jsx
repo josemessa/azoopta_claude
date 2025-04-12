@@ -1,11 +1,26 @@
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useDispatch } from "react-redux";
+import { logout } from "../../src/redux/slices/authSlice";
 
 const LogoutPageComponent = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
+  useEffect(() => {
+    dispatch(logout()); // Limpia Redux
+    localStorage.clear();
+    sessionStorage.clear();
+  
+    const timer = setTimeout(() => {
+      navigate("/login");
+    }, 3000);
+  
+    return () => clearTimeout(timer);
+  }, [dispatch, navigate]);
+  
   useEffect(() => {
     localStorage.clear();
     sessionStorage.clear();

@@ -89,14 +89,28 @@
             "settings": "Configuración",
             "support": "Soporte",
             "logout": "Cerrar sesión"
-        },
-        "navbar": {
-            "welcome": "Bienvenido a tu panel"
-        
-        },
+        },      
         "logout": {
           "goodbye": "¡Hasta pronto!",
           "redirecting": "Estás siendo redirigido al inicio de sesión..."
+        },  
+        "navbar": {
+          "profile": "Perfil",
+          "settings": "Configuración",
+          "logout": "Cerrar sesión"
+        },
+        "profile": {
+          "title": "Mi perfil",
+          "name": "Nombre",
+          "email": "Correo electrónico",
+          "phone": "Teléfono",
+          "agency_type": "Tipo de entidad",
+          "social_name": "Razón social",
+          "city": "Ciudad",
+          "province": "Provincia",
+          "postal_code": "Código postal",
+          "save_changes": "Guardar cambios",
+          "loading": "Cargando datos del perfil..."
         }
 
           
