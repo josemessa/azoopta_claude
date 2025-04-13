@@ -1,16 +1,20 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import './App.css'
 import RegisterPageComponent from '../components/RegisterComponent/RegisterPageComponent';
 import LoginPageComponent from '../components/LoginComponent/LoginPageComponent';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import '@fortawesome/fontawesome-free/css/all.min.css';
-import './i18n';
+import i18n from './i18n';
 import LogoutPageComponent from '../components/LogoutComponent/LogoutComponent';
 import ProfilePage from '../components/ProfilePageComponent/ProfilePageComponent';
 import MainLayout from './MainLayout';
 import PrivateRoute from './routes/PrivateRoute';
 
 function App() {
+  const savedLang = localStorage.getItem("lang");
+  if (savedLang) {
+    i18n.changeLanguage(savedLang);
+  }
   return (
     <BrowserRouter>
       <Routes>
@@ -27,6 +31,7 @@ function App() {
             </PrivateRoute>
           }>        
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/" element={<Navigate to="/login" replace />} />
         </Route>
       </Routes>
     </BrowserRouter>

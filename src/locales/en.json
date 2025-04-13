@@ -98,19 +98,27 @@
         "logout": {
           "goodbye": "See you soon!",
           "redirecting": "You are being redirected to the login..."
-        } ,"profile": {
-        "title": "My Profile",
-        "name": "Name",
-        "email": "Email",
-        "phone": "Phone",
-        "agency_type": "Agency Type",
-        "social_name": "Social Name",
-        "city": "City",
-        "province": "Province",
-        "postal_code": "Postal Code",
-        "save_changes": "Save Changes",
-        "loading": "Loading profile data..."
-      }
+        } ,
+        "profile": {
+          "title": "Profile data",
+          "edit": "Edit",
+          "save_changes": "Save changes",
+          "cancel": "Cancel",
+          "loading": "Loading...",
+          "agency_type": "Agency Type",
+          "name": "Name",
+          "cif": "CIF",
+          "social_name": "Social Name",
+          "email": "Email",
+          "phone": "Phone",
+          "street": "Street",
+          "street_number": "Street Number",
+          "postal_code": "Postal Code",
+          "city": "City",
+          "province": "Province",
+          "logo_label": "Representative Logo"
+        }
+
       
 }
   

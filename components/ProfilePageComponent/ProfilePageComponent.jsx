@@ -1,83 +1,210 @@
-import React from "react";
-import { useSelector } from "react-redux";
+import React, { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { Formik, Form, Field } from "formik";
+import LanguageSelector from "../../common/LanguageSelector";
+import defaultLogo from "../../src/assets/logo-noname.png"; // Ajusta la ruta si es diferente
+import { loginSuccess } from "../../src/redux/slices/authSlice";
 
 const ProfilePage = () => {
   const { t } = useTranslation();
   const { entityData } = useSelector((state) => state.auth);
+  const [isEditing, setIsEditing] = useState(false);
+  const [logo, setLogo] = useState(null);
+  const [preview, setPreview] = useState(null);
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    if (entityData?.logo) {
+      setPreview(entityData.logo);
+    }
+  }, [entityData]);
 
   if (!entityData) return <p>{t("profile.loading")}</p>;
 
+  const fields = [
+    { name: "agency_type", label: t("profile.agency_type") },
+    { name: "name", label: t("profile.name") },
+    { name: "cif", label: t("profile.cif"), readOnly: true },
+    { name: "social_name", label: t("profile.social_name") },
+    { name: "email", label: t("profile.email") },
+    { name: "phone", label: t("profile.phone") },
+    { name: "street", label: t("profile.street") },
+    { name: "street_number", label: t("profile.street_number") },
+    { name: "postal_code", label: t("profile.postal_code") },
+    { name: "city", label: t("profile.city") },
+    { name: "province", label: t("profile.province") },
+  ];
+
   return (
-    <div className="container mt-5">
-      <h2 className="mb-4">{t("profile.title")}</h2>
+    <div className="container mt-4">
+      <div className="d-flex justify-content-between align-items-center flex-wrap mb-3">
+        <h2 className="mb-2">{t("profile.title")}</h2>
+        {!isEditing && (
+          <button
+            className="btn btn-outline-primary btn-sm d-flex align-items-center"
+            onClick={() => setIsEditing(true)}
+          >
+            <i className="fas fa-edit me-2"></i> {t("profile.edit")}
+          </button>
+        )}
+      </div>
 
-      <Formik
-        enableReinitialize
-        initialValues={{
-          name: entityData.name || "",
-          email: entityData.email || "",
-          phone: entityData.phone || "",
-          agency_type: entityData.agency_type || "",
-          social_name: entityData.social_name || "",
-          city: entityData.city || "",
-          province: entityData.province || "",
-          postal_code: entityData.postal_code || "",
-        }}
-        onSubmit={(values) => {
-          console.log("Datos actualizados:", values);
-          // Aquí harías una petición PUT/POST para actualizar
-        }}
-      >
-        <Form className="row g-3">
-          <div className="col-md-6">
-            <label className="form-label">{t("profile.name")}</label>
-            <Field name="name" className="form-control" />
-          </div>
+      <div className="card shadow-sm border-0">
+        <div className="card-body">
+          <Formik
+            enableReinitialize
+            initialValues={fields.reduce((acc, field) => {
+              acc[field.name] = entityData[field.name] || "";
+              return acc;
+            }, {})}
+            onSubmit={async (values) => {
+              try {
+                const formData = new FormData();
+            
+                // Agrega todos los campos del formulario
+                Object.entries(values).forEach(([key, value]) => {
+                  formData.append(key, value);
+                });
+            
+                // Si hay logo nuevo, lo agregamos
+                if (logo) {
+                  formData.append("logo", logo);
+                }
+            
+                const response = await fetch(`http://localhost:3001/entity/update/${entityData._id}`, {
+                  method: "PUT",
+                  headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                  },
+                  body: formData,
+                });
+            
+                if (!response.ok) throw new Error("Error al actualizar");
+            
+                const result = await response.json();
+                const newToken = response.headers.get("refresh-short-token");
+                if (newToken) {
+                  localStorage.setItem("token", newToken);
+                }
+                localStorage.setItem("authData", JSON.stringify(result));
+                dispatch(loginSuccess({
+                      entity: result,
+                      token: newToken,
+                    }));
 
-          <div className="col-md-6">
-            <label className="form-label">{t("profile.email")}</label>
-            <Field name="email" type="email" className="form-control" />
-          </div>
+                console.log("Actualizado correctamente:", result);            
+                setIsEditing(false);
+              } catch (err) {
+                console.error("Error en la actualización:", err);
+                alert("Hubo un error al guardar los datos.");
+              }
+            }}
+            
+          >
+            {({ values }) => (
+              <Form>
+                <div className="container p-3 p-md-4">
+                  <div className="row">
+                    {/* Columna izquierda: formulario */}
+                    <div className="col-md-8">
+                      {fields.map((field) => (
+                        <div
+                          key={field.name}
+                          className="d-flex align-items-center mb-2 flex-wrap"
+                        >
+                          <label
+                            className="me-2 fw-semibold text-muted"
+                            style={{ minWidth: "150px" }}
+                          >
+                            {field.label}:
+                          </label>
 
-          <div className="col-md-6">
-            <label className="form-label">{t("profile.phone")}</label>
-            <Field name="phone" className="form-control" />
-          </div>
+                          {isEditing ? (
+                            <Field
+                              name={field.name}
+                              className="form-control form-control-sm"
+                              style={{ maxWidth: "300px" }}
+                              readOnly={field.readOnly}
+                            />
+                          ) : (
+                            <span>{values[field.name] || "-"}</span>
+                          )}
+                        </div>
+                      ))}
 
-          <div className="col-md-6">
-            <label className="form-label">{t("profile.agency_type")}</label>
-            <Field name="agency_type" className="form-control" />
-          </div>
+                      {isEditing && (
+                        <div className="d-flex gap-2 mt-4">
+                          <button type="submit" className="btn btn-sm btn-primary">
+                            {t("profile.save_changes")}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-secondary"
+                            onClick={() => setIsEditing(false)}
+                          >
+                            {t("profile.cancel")}
+                          </button>
+                        </div>
+                      )}
+                    </div>
 
-          <div className="col-md-6">
-            <label className="form-label">{t("profile.social_name")}</label>
-            <Field name="social_name" className="form-control" />
-          </div>
+                    {/* Columna derecha: imagen o subida */}
+                    <div className="col-md-4 d-flex flex-column align-items-start mt-4 mt-md-0">
+                      <label className="fw-semibold text-muted mb-2">
+                        {t("profile.logo_label") || "Organization Logo"}
+                      </label>
 
-          <div className="col-md-4">
-            <label className="form-label">{t("profile.city")}</label>
-            <Field name="city" className="form-control" />
-          </div>
-
-          <div className="col-md-4">
-            <label className="form-label">{t("profile.province")}</label>
-            <Field name="province" className="form-control" />
-          </div>
-
-          <div className="col-md-4">
-            <label className="form-label">{t("profile.postal_code")}</label>
-            <Field name="postal_code" className="form-control" />
-          </div>
-
-          <div className="col-12">
-            <button type="submit" className="btn btn-primary">
-              {t("profile.save_changes")}
-            </button>
-          </div>
-        </Form>
-      </Formik>
+                      {isEditing ? (
+                        <>
+                          <input
+                            type="file"
+                            accept="image/png, image/jpeg"
+                            className="form-control mb-2"
+                            onChange={(e) => {
+                              const file = e.target.files[0];
+                              if (file) {
+                                const img = new Image();
+                                img.src = URL.createObjectURL(file);
+                                img.onload = () => {
+                                  if (img.width > 1080 || img.height > 1080) {
+                                    alert("The image must be 600x600 pixels or less.");
+                                    e.target.value = null;
+                                  } else {
+                                    const url = URL.createObjectURL(file);
+                                    setPreview(url);
+                                    setLogo(file);
+                                  }
+                                };
+                              }
+                            }}
+                          />
+                          {preview && (
+                            <img
+                              src={preview}
+                              alt="Preview"
+                              className="img-thumbnail mt-2"
+                              style={{ maxWidth: "200px", maxHeight: "200px" }}
+                            />
+                          )}
+                        </>
+                      ) : (
+                        <img
+                        src={preview ? `http://localhost:3001${preview}` : defaultLogo}
+                        alt="Logo"
+                        className="img-thumbnail mt-2"
+                        style={{ maxWidth: "200px", maxHeight: "200px" }}
+                      />
+                      )}
+                    </div>
+                    <LanguageSelector />
+                  </div>
+                </div>
+              </Form>
+            )}
+          </Formik>
+        </div>
+      </div>
     </div>
   );
 };

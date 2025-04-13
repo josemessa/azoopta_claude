@@ -100,18 +100,25 @@
           "logout": "Cerrar sesión"
         },
         "profile": {
-          "title": "Mi perfil",
+          "title": "Datos del perfil",
+          "edit": "Editar",
+          "save_changes": "Guardar cambios",
+          "cancel": "Cancelar",
+          "loading": "Cargando...",
+          "agency_type": "Tipo de entidad",
           "name": "Nombre",
+          "cif": "CIF",
+          "social_name": "Razón social",
           "email": "Correo electrónico",
           "phone": "Teléfono",
-          "agency_type": "Tipo de entidad",
-          "social_name": "Razón social",
+          "street": "Calle",
+          "street_number": "Número",
+          "postal_code": "Código postal",
           "city": "Ciudad",
           "province": "Provincia",
-          "postal_code": "Código postal",
-          "save_changes": "Guardar cambios",
-          "loading": "Cargando datos del perfil..."
+          "logo_label": "Logo representativo"
         }
+
 
           
     }
