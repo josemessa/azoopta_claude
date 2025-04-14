@@ -13,7 +13,12 @@ i18n
       en: { translation: en },
       es: { translation: es },
     },
-    fallbackLng: "es",
+    fallbackLng: "es", 
+    supportedLngs: ["es", "en"],
+    detection: {
+      order: ["navigator", "htmlTag", "localStorage", "cookie"],
+      caches: ["localStorage"],
+    },
     interpolation: {
       escapeValue: false,
     },

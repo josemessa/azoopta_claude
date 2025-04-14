@@ -1,6 +1,7 @@
 {
     "login": {
       "title": "Inicia sesión en tu cuenta",
+      "registered" : "¿Ya estas registrado como entidad?",
       "email": "Correo electrónico",
       "password": "Contraseña",
       "submit": "Iniciar sesión",
@@ -117,8 +118,57 @@
           "city": "Ciudad",
           "province": "Provincia",
           "logo_label": "Logo representativo"
-        }
-
-
-          
+        },        
+       "filters": {
+          "title": "Filtrar búsqueda",
+          "type": "Tipo de animal",
+          "province": "Provincia",
+          "city": "Ciudad",
+          "breed": "Raza",
+          "size": "Tamaño",
+          "age": "Edad",
+          "all": "Todos",
+          "dog": "Perro",
+          "cat": "Gato",
+          "other": "Otro",
+          "viewMore": "Ver más",
+          "noResults": "No hay resultados con estos filtros.",
+          "breeds": {
+            "dog": ["Pastor", "Guarda", "Podenco", "Mestizo"],
+            "cat": ["Persa", "Siamés", "Bengalí", "Mestizo"]
+          },
+          "sizes": {
+            "large": "Grande",
+            "medium": "Mediano",
+            "small": "Pequeño"
+          },
+          "ages": {
+            "puppy": "Cachorro",
+            "young": "Joven",
+            "adult": "Adulto"
+          }
+        },        
+          "stats": {
+            "title": "🐾 Datos destacados",
+            "adopted": {
+              "label": "Peluditos ya tienen hogar 🏠",
+              "value": "1,254"
+            },
+            "new": {
+              "label": "Nuevos esta semana 🐶🐱",
+              "value": "47"
+            },
+            "waiting": {
+              "label": "Esperando una familia ❤️",
+              "value": "312"
+            },
+            "shelters": {
+              "label": "Protectoras registradas 🐕‍🦺",
+              "value": "135"
+            }
+          }  ,
+          "navbar": {
+            "slogan": "Donde cada patita cuenta 🐾"
+          }      
+        
     }

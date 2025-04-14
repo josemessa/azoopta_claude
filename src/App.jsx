@@ -9,6 +9,8 @@ import LogoutPageComponent from '../components/LogoutComponent/LogoutComponent';
 import ProfilePage from '../components/ProfilePageComponent/ProfilePageComponent';
 import MainLayout from './MainLayout';
 import PrivateRoute from './routes/PrivateRoute';
+import PublicLayout from "./PublicLayout";
+import LandingHome from "../components/LandingHome/LandingHomeCompanent";
 
 function App() {
   const savedLang = localStorage.getItem("lang");
@@ -19,6 +21,9 @@ function App() {
     <BrowserRouter>
       <Routes>
         {/* Rutas públicas */}
+        <Route path="/" element={<PublicLayout />}> 
+        <Route index element={<LandingHome />} />
+        </Route>
         <Route path="/login" element={<LoginPageComponent />} />
         <Route path="/register" element={<RegisterPageComponent />} />
         <Route path="/logout" element={<LogoutPageComponent />} />

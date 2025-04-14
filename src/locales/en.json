@@ -1,6 +1,7 @@
 {
     "login": {
       "title": "Sign in to your account",
+      "registered" : "Already registered as an entity?",
       "email": "Email address",
       "password": "Password",
       "submit": "Sign In",
@@ -117,7 +118,30 @@
           "city": "City",
           "province": "Province",
           "logo_label": "Representative Logo"
+        },
+        "stats": {
+          "title": "🐾 Highlighted Data",
+          "adopted": {
+            "label": "Pets have found a home 🏠",
+            "value": "1,254"
+          },
+          "new": {
+            "label": "New this week 🐶🐱",
+            "value": "47"
+          },
+          "waiting": {
+            "label": "Waiting for a family ❤️",
+            "value": "312"
+          },
+          "shelters": {
+            "label": "Registered shelters 🐕‍🦺",
+            "value": "135"
+          }
+        },
+        "navbar": {
+          "slogan": "Where every paw matters 🐾"
         }
+
 
       
 }
