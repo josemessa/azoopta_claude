@@ -239,7 +239,7 @@ const RegisterPageComponent = () => {
 
             {/* Submit */}
             <div className="d-flex justify-content-center align-items-center gap-5">
-              <button type="submit" className="btn btn-primary text-white px-4">
+              <button type="submit" className="btn btn-secondary text-white px-4">
                 {t("register.submit")}
               </button>
               <a href="/login">Back to login</a>

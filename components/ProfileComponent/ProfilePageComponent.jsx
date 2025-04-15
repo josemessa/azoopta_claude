@@ -135,7 +135,7 @@ const ProfilePage = () => {
 
                       {isEditing && (
                         <div className="d-flex gap-2 mt-4">
-                          <button type="submit" className="btn btn-sm btn-primary">
+                          <button type="submit" className="btn btn-sm btn-secondary">
                             {t("profile.save_changes")}
                           </button>
                           <button

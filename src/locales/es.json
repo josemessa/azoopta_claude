@@ -98,7 +98,8 @@
         "navbar": {
           "profile": "Perfil",
           "settings": "Configuración",
-          "logout": "Cerrar sesión"
+          "logout": "Cerrar sesión",
+          "slogan": "Donde cada patita cuenta 🐾"
         },
         "profile": {
           "title": "Datos del perfil",
@@ -120,7 +121,7 @@
           "logo_label": "Logo representativo"
         },        
        "filters": {
-          "title": "Filtrar búsqueda",
+          "title": "Busqueda por caracteristicas",
           "type": "Tipo de animal",
           "province": "Provincia",
           "city": "Ciudad",
@@ -131,7 +132,7 @@
           "dog": "Perro",
           "cat": "Gato",
           "other": "Otro",
-          "viewMore": "Ver más",
+          "viewMore": "Conoce a ",
           "noResults": "No hay resultados con estos filtros.",
           "breeds": {
             "dog": ["Pastor", "Guarda", "Podenco", "Mestizo"],
@@ -166,9 +167,12 @@
               "label": "Protectoras registradas 🐕‍🦺",
               "value": "135"
             }
-          }  ,
-          "navbar": {
-            "slogan": "Donde cada patita cuenta 🐾"
-          }      
+          } ,
+          "locationSearch": {
+            "goTo": "Ir a búsqueda por ubicación"
+          } ,
+          "back":{
+            "home": "Volver a inicio"
+          }
         
     }

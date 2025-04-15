@@ -83,65 +83,97 @@
         "invalid_postal": "Invalid postal code"
       }
     },
-         "sidebar": {
-          "title": "Panel",
-          "dashboard": "Dashboard",
-          "profile": "Profile",
-          "settings": "Settings",
-          "support": "Support",
-          "logout": "Log out"
-        },
-       "navbar": {
-          "profile": "Profile",
-          "settings": "Settings",
-          "logout": "Log out"
-        },
-        "logout": {
-          "goodbye": "See you soon!",
-          "redirecting": "You are being redirected to the login..."
-        } ,
-        "profile": {
-          "title": "Profile data",
-          "edit": "Edit",
-          "save_changes": "Save changes",
-          "cancel": "Cancel",
-          "loading": "Loading...",
-          "agency_type": "Agency Type",
-          "name": "Name",
-          "cif": "CIF",
-          "social_name": "Social Name",
-          "email": "Email",
-          "phone": "Phone",
-          "street": "Street",
-          "street_number": "Street Number",
-          "postal_code": "Postal Code",
-          "city": "City",
-          "province": "Province",
-          "logo_label": "Representative Logo"
-        },
-        "stats": {
-          "title": "🐾 Highlighted Data",
-          "adopted": {
-            "label": "Pets have found a home 🏠",
-            "value": "1,254"
-          },
-          "new": {
-            "label": "New this week 🐶🐱",
-            "value": "47"
-          },
-          "waiting": {
-            "label": "Waiting for a family ❤️",
-            "value": "312"
-          },
-          "shelters": {
-            "label": "Registered shelters 🐕‍🦺",
-            "value": "135"
-          }
-        },
-        "navbar": {
-          "slogan": "Where every paw matters 🐾"
-        }
-
+    "filters": {
+      "title": "Search by features",
+      "type": "Animal type",
+      "province": "Province",
+      "city": "City",
+      "breed": "Breed",
+      "size": "Size",
+      "age": "Age",
+      "all": "All",
+      "dog": "Dog",
+      "cat": "Cat",
+      "other": "Other",
+      "viewMore": "Meet ",
+      "noResults": "No results found with these filters.",
+      "breeds": {
+        "dog": ["Shepherd", "Guard", "Podenco", "Mixed"],
+        "cat": ["Persian", "Siamese", "Bengal", "Mixed"]
+      },
+      "sizes": {
+        "large": "Large",
+        "medium": "Medium",
+        "small": "Small"
+      },
+      "ages": {
+        "puppy": "Puppy",
+        "young": "Young",
+        "adult": "Adult"
+      }
+    },
+      "sidebar": {
+      "title": "Panel",
+      "dashboard": "Dashboard",
+      "profile": "Profile",
+      "settings": "Settings",
+      "support": "Support",
+      "logout": "Log out"
+    },
+    "navbar": {
+      "profile": "Profile",
+      "settings": "Settings",
+      "logout": "Log out",
+      "slogan": "Where every paw matters 🐾"
+    },
+    "logout": {
+      "goodbye": "See you soon!",
+      "redirecting": "You are being redirected to the login..."
+    } ,
+    "profile": {
+      "title": "Profile data",
+      "edit": "Edit",
+      "save_changes": "Save changes",
+      "cancel": "Cancel",
+      "loading": "Loading...",
+      "agency_type": "Agency Type",
+      "name": "Name",
+      "cif": "CIF",
+      "social_name": "Social Name",
+      "email": "Email",
+      "phone": "Phone",
+      "street": "Street",
+      "street_number": "Street Number",
+      "postal_code": "Postal Code",
+      "city": "City",
+      "province": "Province",
+      "logo_label": "Representative Logo"
+    },
+    "stats": {
+      "title": "🐾 Highlighted Data",
+      "adopted": {
+        "label": "Pets have found a home 🏠",
+        "value": "1,254"
+      },
+      "new": {
+        "label": "New this week 🐶🐱",
+        "value": "47"
+      },
+      "waiting": {
+        "label": "Waiting for a family ❤️",
+        "value": "312"
+      },
+      "shelters": {
+        "label": "Registered shelters 🐕‍🦺",
+        "value": "135"
+      }
+    },
+    "locationSearch": {
+      "goTo": "Go to location search"
+    } ,
+    "back":{
+      "home": "Back to home"
+    }
 
       
 }

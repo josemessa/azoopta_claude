@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import { Form, Card, Button, Pagination } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { mockPets } from "../../src/mocks/animales-mock"; // importa desde archivo externo si lo separaste
-import SummaryStats from "../SummaryStats/SummaryStatsComponent";
+import SummaryStats from "../../components/SummaryStats/SummaryStatsComponent";
+import { Link } from "react-router-dom";
 
 const LandingHome = () => {
   const { t } = useTranslation();
@@ -59,8 +60,8 @@ const LandingHome = () => {
     <div className="container-fluid">
       <div className="row min-vh-100">
         {/* Filtros */}
-        <div className="col-md-2 border-end bg-primary rounded-3 ">
-          <h5 className="mt-4">{t("filters.title", "Filtrar búsqueda")}</h5>
+        <div className="col-md-2 border-end bg-light">
+          <h5 className="mt-4">{t("filters.title")}</h5>
           <Form>
             <Form.Group className="mb-3">
               <Form.Label>{t("filters.type")}</Form.Label>
@@ -70,18 +71,7 @@ const LandingHome = () => {
                 <option value="Gato">{t("filters.cat")}</option>
                 <option value="Otro">{t("filters.other")}</option>
               </Form.Select>
-            </Form.Group>
-
-            <Form.Group className="mb-3">
-              <Form.Label>{t("filters.province")}</Form.Label>
-              <Form.Control name="provincia" value={filtros.provincia} onChange={handleChange} />
-            </Form.Group>
-
-            <Form.Group className="mb-3">
-              <Form.Label>{t("filters.city")}</Form.Label>
-              <Form.Control name="ciudad" value={filtros.ciudad} onChange={handleChange} />
-            </Form.Group>
-
+            </Form.Group>   
             <Form.Group className="mb-3">
               <Form.Label>{t("filters.breed")}</Form.Label>
               <Form.Select name="raza" value={filtros.raza} onChange={handleChange}>
@@ -111,13 +101,18 @@ const LandingHome = () => {
                 <option value="Adulto">{t("filters.ages.adult")}</option>
               </Form.Select>
             </Form.Group>
+            <Link to="/search-location" className="btn btn-outline-light w-100 mt-3">
+              🔍 {t("locationSearch.goTo")}
+            </Link>
+
+
           </Form>
+
         </div>
 
         {/* Resultados */}
         <div className="col-md-10">
-            <h2>Ultimos peluditos esperando una familia</h2>
-          <div className="row mt-4">
+           <div className="row mt-4">
             {currentItems.length === 0 ? (
               <p>{t("filters.noResults", "No hay resultados con estos filtros.")}</p>
             ) : (
@@ -128,13 +123,13 @@ const LandingHome = () => {
                     <Card.Body>
                       <Card.Title>{animal.nombre}</Card.Title>
                       <Card.Text>
-                        <strong>{t("filters.type")}:</strong> {animal.tipo} <br />
+                          {/* <strong>{t("filters.type")}:</strong> {animal.tipo} <br />*/}
                         <strong>{t("filters.breed")}:</strong> {animal.raza} <br />
                         <strong>{t("filters.size")}:</strong> {animal.tamaño} <br />
                         <strong>{t("filters.age")}:</strong> {animal.edad}
                       </Card.Text>
-                      <Button variant="primary" className="w-100">
-                        {t("filters.viewMore", "Ver más")}
+                      <Button variant="secondary" className="w-100">
+                        {t("filters.viewMore", "Ver más") + animal.nombre}
                       </Button>
                     </Card.Body>
                   </div>

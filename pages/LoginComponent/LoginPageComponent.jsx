@@ -3,9 +3,10 @@ import { Formik, Field, Form, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import ErrorComponent from "../ErrorComponent/ErrorComponent";
+
 import { useDispatch } from "react-redux";
 import { loginSuccess } from "../../src/redux/slices/authSlice"; 
+import ErrorComponent from "../../components/ErrorComponent/ErrorComponent";
 
 const LoginPageComponent = () => {
   const navigate = useNavigate();
@@ -130,7 +131,7 @@ const LoginPageComponent = () => {
                     </div> */}
 
                     {/* Botón */}
-                    <button type="submit" className="btn btn-primary btn-lg w-100 shadow-sm text-white"  >
+                    <button type="submit" className="btn btn-secondary btn-lg w-100 shadow-sm text-white"  >
                       {t("login.submit")}
                     </button>
 

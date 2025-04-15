@@ -6,6 +6,8 @@ import * as Yup from "yup";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { loginSuccess } from "/src/redux/slices/authSlice";
+import Logo from "../src/assets/azoopta-white.png";
+import LogoNoname from "../src/assets/logo-white.png";
 
 const PublicLayout = () => {
   const [showLogin, setShowLogin] = useState(false);
@@ -73,8 +75,8 @@ const PublicLayout = () => {
           
           {/* Logo */}
           <a className="navbar-brand d-flex align-items-center gap-3 text-white" href="/">
-            <img src="src/assets/azoopta-white.png" alt="Azoopta Name" height="55" />
-            <img src="src/assets/logo-white.png" alt="Azoopta Logo" height="55" />
+            <img src={Logo} alt="Azoopta Name" height="70" />
+            <img src={LogoNoname} alt="Azoopta Logo" height="70" />
           </a>
 
           {/* Slogan */}
@@ -104,7 +106,7 @@ const PublicLayout = () => {
       </nav>
 
       {/* Contenido principal */}
-      <div className="flex-grow-1 p-4">
+      <div className="flex-grow-1 px-4">
         <Outlet />
       </div>
 

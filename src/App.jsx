@@ -1,16 +1,18 @@
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import './App.css'
 import RegisterPageComponent from '../components/RegisterComponent/RegisterPageComponent';
-import LoginPageComponent from '../components/LoginComponent/LoginPageComponent';
+import LoginPageComponent from '../pages/LoginComponent/LoginPageComponent';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import i18n from './i18n';
-import LogoutPageComponent from '../components/LogoutComponent/LogoutComponent';
-import ProfilePage from '../components/ProfilePageComponent/ProfilePageComponent';
-import MainLayout from './MainLayout';
+import LogoutPageComponent from '../pages/LogoutComponent/LogoutComponent';
+import ProfilePage from '../components/ProfileComponent/ProfilePageComponent';
+import MainLayout from '../layouts/MainLayout';
 import PrivateRoute from './routes/PrivateRoute';
-import PublicLayout from "./PublicLayout";
-import LandingHome from "../components/LandingHome/LandingHomeCompanent";
+import PublicLayout from "../layouts/PublicLayout";
+import LandingHome from "../pages/LandingHome/LandingHomeCompanent";
+import SearchByLocation from "../components/SearchByLocation/SearchByLocation";
+import PetDetails from "../pages/PetDetailsPage/PetDetailsPage";
 
 function App() {
   const savedLang = localStorage.getItem("lang");
@@ -23,6 +25,8 @@ function App() {
         {/* Rutas públicas */}
         <Route path="/" element={<PublicLayout />}> 
         <Route index element={<LandingHome />} />
+        <Route path="/mascota/:id" element={<PetDetails />} />
+        <Route path="/search-location" element={<SearchByLocation />} />
         </Route>
         <Route path="/login" element={<LoginPageComponent />} />
         <Route path="/register" element={<RegisterPageComponent />} />
