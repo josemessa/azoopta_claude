@@ -1,7 +1,7 @@
 {
     "login": {
       "title": "Inicia sesión en tu cuenta",
-      "registered" : "¿Ya estas registrado como entidad?",
+      "registered" : "¿Ya estas registrado?",
       "email": "Correo electrónico",
       "password": "Contraseña",
       "submit": "Iniciar sesión",
@@ -173,6 +173,42 @@
           } ,
           "back":{
             "home": "Volver a inicio"
+          },         
+          "pet": {
+            "notFound": "Mascota no encontrada",
+            "years": "años",
+            "specialNeedsBadge": "Necesidades especiales",
+            "infoTitle": "Información del animal",
+            "gender": "Sexo",
+            "neutered": "Esterilizado",
+            "vaccinated": "Vacunado",
+            "microchip": "Microchip",
+            "chipNumber": "Número de chip",
+            "dogFriendly": "Compatible con perros",
+            "catFriendly": "Compatible con gatos",
+            "activityLevel": "Nivel de actividad",
+            "specialNeeds": "Cuidados especiales",
+            "arrivalDate": "Fecha de llegada",
+            "shelterTitle": "Asociación",
+            "requestInfo": "Solicitar información",
+            "adopt": "Quiero adoptar a ",
+            "scheduleVisit": "Concertar una visita",
+            "infoPrompt": "Por favor, déjanos tus datos y la protectora se pondrá en contacto contigo para darte más información sobre {{name}}.",
+            "adoptPrompt": "¿Estás listo para adoptar a {{name}}? Rellena el formulario y la protectora contactará contigo pronto.",
+            "visitPrompt": "¿Quieres venir a conocer a {{name}}? Rellena este formulario y nos pondremos en contacto contigo para fijar la cita."
+          },
+          "form": {
+            "name": "Nombre",
+            "namePlaceholder": "Tu nombre completo",
+            "email": "Correo electrónico",
+            "phone": "Teléfono",
+            "dateTime": "Fecha y hora preferida",
+            "message": "Comentarios",
+            "messagePlaceholder": "¿Algo más que quieras añadir?",
+            "send": "Enviar solicitud"
+          } ,
+          "general": {
+            "yes": "Sí",
+            "no": "No"
           }
-        
     }

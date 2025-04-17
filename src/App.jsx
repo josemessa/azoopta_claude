@@ -13,19 +13,22 @@ import PublicLayout from "../layouts/PublicLayout";
 import LandingHome from "../pages/LandingHome/LandingHomeCompanent";
 import SearchByLocation from "../components/SearchByLocation/SearchByLocation";
 import PetDetails from "../pages/PetDetailsPage/PetDetailsPage";
+import { useEffect } from "react";
 
 function App() {
-  const savedLang = localStorage.getItem("lang");
-  if (savedLang) {
-    i18n.changeLanguage(savedLang);
-  }
+  useEffect(() => {
+    const savedLang = localStorage.getItem("lang");
+    if (savedLang) {
+      i18n.changeLanguage(savedLang);
+    }
+  }, []);
   return (
     <BrowserRouter>
       <Routes>
         {/* Rutas públicas */}
         <Route path="/" element={<PublicLayout />}> 
         <Route index element={<LandingHome />} />
-        <Route path="/mascota/:id" element={<PetDetails />} />
+        <Route path="/pet/:id" element={<PetDetails />} />
         <Route path="/search-location" element={<SearchByLocation />} />
         </Route>
         <Route path="/login" element={<LoginPageComponent />} />

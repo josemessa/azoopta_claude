@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { loginSuccess } from "/src/redux/slices/authSlice";
 import Logo from "../src/assets/azoopta-white.png";
 import LogoNoname from "../src/assets/logo-white.png";
+import LanguageSelector from "../common/LanguageSelector";
 
 const PublicLayout = () => {
   const [showLogin, setShowLogin] = useState(false);
@@ -103,6 +104,7 @@ const PublicLayout = () => {
             </div>
           </div>
         </div>
+        <LanguageSelector/>
       </nav>
 
       {/* Contenido principal */}

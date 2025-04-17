@@ -1,7 +1,7 @@
 {
     "login": {
       "title": "Sign in to your account",
-      "registered" : "Already registered as an entity?",
+      "registered" : "Already registered?",
       "email": "Email address",
       "password": "Password",
       "submit": "Sign In",
@@ -173,6 +173,43 @@
     } ,
     "back":{
       "home": "Back to home"
+    },
+    "pet": {
+      "notFound": "Pet not found",
+      "years": "years",
+      "specialNeedsBadge": "Special Needs",
+      "infoTitle": "Animal Information",
+      "gender": "Gender",
+      "neutered": "Neutered",
+      "vaccinated": "Vaccinated",
+      "microchip": "Microchip",
+      "chipNumber": "Chip Number",
+      "dogFriendly": "Dog Friendly",
+      "catFriendly": "Cat Friendly",
+      "activityLevel": "Activity Level",
+      "specialNeeds": "Special Needs",
+      "arrivalDate": "Arrival Date",
+      "shelterTitle": "Shelter",
+      "requestInfo": "Request more information",
+      "adopt": "I want to adopt ",
+      "scheduleVisit": "Schedule a Visit",
+       "visitPrompt": "Want to meet {{name}} in person? Fill out this form and we'll contact you to arrange a visit.",
+      "infoPrompt": "Please leave your details and the shelter will contact you to provide more information about {{name}}.",
+      "adoptPrompt": "Ready to adopt {{name}}? Fill out the form and the shelter will get in touch with you soon."
+    },
+    "general": {
+      "yes": "Yes",
+      "no": "No"
+    },
+    "form": {
+      "name": "Name",
+      "namePlaceholder": "Your full name",
+      "email": "Email address",
+      "phone": "Phone number",
+      "dateTime": "Preferred date & time",
+      "message": "Comments",
+      "messagePlaceholder": "Anything else you'd like to add?",
+      "send": "Send request"
     }
 
       
