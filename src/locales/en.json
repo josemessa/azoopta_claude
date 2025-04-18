@@ -179,8 +179,20 @@
       }
     },
     "locationSearch": {
-      "goTo": "Go to location search"
-    } ,
+      "title": "Search by location",
+      "goTo": "Go to location search",
+      "province": "Province",
+      "selectProvince": "Select a province",
+      "city": "City",
+      "selectCity": "Select a city",
+      "allProvince": "Entire province",
+      "inProvince": "Shelters in the entire province of {{provincia}}",
+      "inCity": "Shelters in {{municipio}}",
+      "selectLocation": "Select a location",
+      "noShelters": "No registered shelters.",
+      "initialLocation": "Initial location",
+      "seeShelter": "See animals from this shelter"
+    },
     "back":{
       "home": "Back to home"
     },

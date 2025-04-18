@@ -178,11 +178,23 @@
             }
           } ,
           "locationSearch": {
-            "goTo": "Ir a búsqueda por ubicación"
-          } ,
-          "back":{
-            "home": "Volver a inicio"
-          },         
+            "title": "Buscar por ubicación",
+            "goTo": "Ir a búsqueda por ubicación",
+            "province": "Provincia",
+            "selectProvince": "Selecciona una provincia",
+            "city": "Municipio",
+            "selectCity": "Selecciona un municipio",
+            "allProvince": "Toda la provincia",
+            "inProvince": "Protectoras en toda la provincia de {{provincia}}",
+            "inCity": "Protectoras en {{municipio}}",
+            "selectLocation": "Selecciona una ubicación",
+            "noShelters": "No hay asociaciones registradas.",
+            "initialLocation": "Ubicación inicial",
+            "seeShelter": "Ver animales de esta protectora"
+          },
+          "back": {
+            "home": "Volver al inicio"
+          },        
           "pet": {
             "notFound": "Mascota no encontrada",
             "years": "años",
