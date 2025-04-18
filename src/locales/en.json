@@ -62,6 +62,11 @@
         "postal_code": "Postal Code",
         "country": "Country",
         "province": "Province",
+        "chooseType": "How would you like to register?",
+        "asShelter": "As an animal shelter",
+        "asAdopter": "As an adopter",
+        "description_user": "Register as an adopter to find your next furry companion.",
+
       "options": {
         "association": "Association",
         "foundation": "Foundation",
@@ -80,7 +85,9 @@
         "dni_format": "Invalid format. E.g., 12345678A",
         "invalid_cif": "Invalid format. E.g., B12345678",
         "max_chars": "Maximum 60 characters",
-        "invalid_postal": "Invalid postal code"
+        "invalid_postal": "Invalid postal code",
+        "invalid_credentials": "Invalid credentials",
+        "server_error": "Server error"
       }
     },
     "filters": {

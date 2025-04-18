@@ -14,6 +14,7 @@ import LandingHome from "../pages/LandingHome/LandingHomeCompanent";
 import SearchByLocation from "../components/SearchByLocation/SearchByLocation";
 import PetDetails from "../pages/PetDetailsPage/PetDetailsPage";
 import { useEffect } from "react";
+import RegisterUserComponent from "../components/RegisterComponent/RegisterUserComponent";
 
 function App() {
   useEffect(() => {
@@ -33,6 +34,8 @@ function App() {
         </Route>
         <Route path="/login" element={<LoginPageComponent />} />
         <Route path="/register" element={<RegisterPageComponent />} />
+        <Route path="/register-user" element={<RegisterUserComponent />} />
+
         <Route path="/logout" element={<LogoutPageComponent />} />
 
         {/* Rutas privadas (con sidebar permanente) */}

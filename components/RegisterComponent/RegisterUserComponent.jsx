@@ -1,0 +1,169 @@
+import React from "react";
+import { Formik, Field, Form, ErrorMessage } from "formik";
+import * as Yup from "yup";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import PhoneInputField from "../../common/PhoneInput";
+import PasswordFields from "../../common/PasswordFields";
+import ErrorComponent from "../ErrorComponent/ErrorComponent";
+import { isValidPhoneNumber } from "react-phone-number-input";
+
+const RegisterUserComponent = () => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+
+  const initialValues = {
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    street: "",
+    postalCode: "",
+    city: "",
+    province: "",
+    password: "",
+    confirmPassword: "",
+  };
+
+  const registerSchema = Yup.object({
+    firstName: Yup.string().required(t("register.errors.required")),
+    lastName: Yup.string().required(t("register.errors.required")),
+    email: Yup.string().required(t("register.errors.required")).email(t("register.errors.email")),
+    phone: Yup.string()
+      .required(t("register.errors.required"))
+      .test("is-valid-phone", t("register.errors.phone_format"), (value) =>
+        isValidPhoneNumber(value || "")
+      ),
+    street: Yup.string().required(t("register.errors.required")),
+    postalCode: Yup.string()
+      .required(t("register.errors.required"))
+      .matches(/^\d{5}$/, t("register.errors.invalid_postal")),
+    city: Yup.string().required(t("register.errors.required")),
+    province: Yup.string().required(t("register.errors.required")),
+    password: Yup.string()
+      .required(t("register.errors.required"))
+      .matches(/^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])([a-zA-Z0-9]{8,})$/, t("register.errors.password_weak")),
+    confirmPassword: Yup.string()
+      .oneOf([Yup.ref("password"), null], t("register.errors.password_mismatch"))
+      .required(t("register.errors.required")),
+  });
+
+  const onSubmit = async (values, { setSubmitting, setErrors }) => {
+    try {
+      const response = await fetch("http://localhost:3001/user/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setErrors({ email: data.message || t("register.errors.invalid_credentials") });
+      } else {
+        navigate("/login");
+      }
+    } catch (error) {
+      setErrors({ email: t("register.errors.server_error") });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <section className="d-flex justify-content-center align-items-center position-relative" style={{ minHeight: "100vh" }}>
+      <div
+        style={{
+          backgroundImage: "url('../../src/assets/back.jpg')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          filter: "blur(5px)",
+          opacity: 0.5,
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: "100%",
+          height: "100%",
+          zIndex: 1
+        }}
+      ></div>
+
+      <div style={{ zIndex: 2, width: "100%", maxWidth: "720px" }}>
+        <div className="card shadow-sm rounded-4 px-4 py-3">
+          <Formik
+            initialValues={initialValues}
+            validationSchema={registerSchema}
+            onSubmit={onSubmit}
+          >
+            <Form>
+              <div className="text-center mb-3">
+                <h2 className="fw-bold mb-0">
+                  {t("register.welcome")} <span className="text-primary">Azoopta</span>
+                </h2>
+                <small className="text-muted">{t("register.description_user")}</small>
+              </div>
+
+              <div className="row g-2 mb-2">
+                <div className="col-md-6">
+                  <label className="form-label">{t("register.name")}</label>
+                  <Field name="firstName" type="text" className="form-control" />
+                  <ErrorMessage name="firstName" component={ErrorComponent} />
+                </div>
+                <div className="col-md-6">
+                  <label className="form-label">{t("register.surname")}</label>
+                  <Field name="lastName" type="text" className="form-control" />
+                  <ErrorMessage name="lastName" component={ErrorComponent} />
+                </div>
+              </div>
+
+              <div className="row g-2 mb-2">
+                <div className="col-md-6">
+                  <label className="form-label">{t("register.email")}</label>
+                  <Field name="email" type="email" className="form-control" />
+                  <ErrorMessage name="email" component={ErrorComponent} />
+                </div>
+                <div className="col-md-6">
+                  <PhoneInputField name="phone" label={t("register.phone")} />
+                </div>
+              </div>
+
+              <div className="row g-2 mb-2">
+                <div className="col-md-6">
+                  <label className="form-label">{t("register.street")}</label>
+                  <Field name="street" type="text" className="form-control" />
+                  <ErrorMessage name="street" component={ErrorComponent} />
+                </div>
+                <div className="col-md-2">
+                  <label className="form-label">{t("register.postal_code")}</label>
+                  <Field name="postalCode" type="text" className="form-control" />
+                  <ErrorMessage name="postalCode" component={ErrorComponent} />
+                </div>
+                <div className="col-md-2">
+                  <label className="form-label">{t("register.city")}</label>
+                  <Field name="city" type="text" className="form-control" />
+                  <ErrorMessage name="city" component={ErrorComponent} />
+                </div>
+                <div className="col-md-2">
+                  <label className="form-label">{t("register.province")}</label>
+                  <Field name="province" type="text" className="form-control" />
+                  <ErrorMessage name="province" component={ErrorComponent} />
+                </div>
+              </div>
+
+              <PasswordFields />
+
+              <div className="d-flex justify-content-center align-items-center gap-5 mt-3">
+                <button type="submit" className="btn btn-secondary text-white px-4">
+                  {t("register.submit")}
+                </button>
+                <a href="/">{t("back.home")}</a>
+              </div>
+            </Form>
+          </Formik>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default RegisterUserComponent;

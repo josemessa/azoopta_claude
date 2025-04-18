@@ -62,13 +62,19 @@
           "entity_phone": "Teléfono",
           "entity_email": "Email",
           "entity_type": "Tipo de entidad",
+          "chooseType": "¿Cómo quieres registrarte?",
+          "asShelter": "Como entidad protectora",
+          "asAdopter": "Como adoptante",    
+          "description_user": "Regístrate como adoptante para encontrar a tu próximo compañero peludo.",   
           "options": {
             "association": "Asociación",
             "foundation": "Fundación",
             "municipal": "Organismo Municipal",
-            "other": "Otra"
+            "other": "Otra"            
           },
           "errors": {
+             "invalid_credentials": "Credenciales inválidas",
+            "server_error": "Error de servidor",
             "required": "Este campo es obligatorio",
             "name_length": "El nombre debe tener al menos 4 caracteres",
             "surname_length": "El apellido debe tener al menos 4 caracteres",

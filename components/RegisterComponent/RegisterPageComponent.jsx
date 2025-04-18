@@ -115,11 +115,7 @@ const RegisterPageComponent = () => {
             <div className="text-center mb-3">
               <div className="d-flex justify-content-center align-items-center gap-2">
                 <h2 className="fw-bold mb-0">{t("register.welcome")} <span className="text-primary">Azoopta</span></h2>
-                <img
-                  src="../../src/assets/logo-noname.png"
-                  alt="Logo"
-                  style={{ maxHeight: "40px", objectFit: "contain" }}
-                />
+               
               </div>
               <small className="text-muted">{t("register.description")}</small>
             </div>
@@ -242,7 +238,7 @@ const RegisterPageComponent = () => {
               <button type="submit" className="btn btn-secondary text-white px-4">
                 {t("register.submit")}
               </button>
-              <a href="/login">Back to login</a>
+              <a href="/">{t("back.home")}</a>
             </div>
           </Form>
         </Formik>

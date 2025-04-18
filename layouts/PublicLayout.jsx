@@ -12,12 +12,26 @@ import LanguageSelector from "../common/LanguageSelector";
 
 const PublicLayout = () => {
   const [showLogin, setShowLogin] = useState(false);
+  const [showRegisterType, setShowRegisterType] = useState(false); // 👈 Nuevo modal
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const handleClose = () => setShowLogin(false);
-  const handleShow = () => setShowLogin(true);
+  const handleCloseLogin = () => setShowLogin(false);
+  const handleShowLogin = () => setShowLogin(true);
+
+  const handleShowRegisterType = () => setShowRegisterType(true);
+  const handleCloseRegisterType = () => setShowRegisterType(false);
+
+  const handleRegisterChoice = (type) => {
+    handleCloseRegisterType();
+    if (type === "protectora") {
+      navigate("/register");
+    } else {
+      navigate("/register-user");
+    }
+  };
+  
 
   const initialValues = {
     email: "",
@@ -57,7 +71,7 @@ const PublicLayout = () => {
         );
         localStorage.setItem("authData", JSON.stringify(data.data));
         localStorage.setItem("token", data.token);
-        handleClose();
+        handleCloseLogin();
         navigate("/dashboard");
       }
     } catch (error) {
@@ -72,8 +86,7 @@ const PublicLayout = () => {
     <div className="d-flex flex-column min-vh-100">
       {/* Navbar */}
       <nav className="navbar navbar-expand-lg bg-primary px-4 shadow-sm">
-        <div className="container-fluid d-flex align-items-center justify-content-between">
-          
+        <div className="container-fluid d-flex align-items-center justify-content-center">
           {/* Logo */}
           <a className="navbar-brand d-flex align-items-center gap-3 text-white" href="/">
             <img src={Logo} alt="Azoopta Name" height="70" />
@@ -83,7 +96,7 @@ const PublicLayout = () => {
           {/* Slogan */}
           <div className="d-none d-md-block text-center flex-grow-1">
             <span className="text-white fw-semibold fs-5 fst-italic">
-              {t("navbar.slogan")} {/* Agrega esto en tus traducciones */}
+              {t("navbar.slogan")}
             </span>
           </div>
 
@@ -91,21 +104,27 @@ const PublicLayout = () => {
           <div className="d-flex align-items-center gap-3">
             <div className="text-white text-end">
               <div className="small">{t("login.registered")}</div>
-              <button onClick={handleShow} className="btn btn-light btn-sm fw-bold mt-1 px-3 rounded-pill shadow">
+              <button
+                onClick={handleShowLogin}
+                className="btn btn-light btn-sm fw-bold mt-1 px-3 rounded-pill shadow"
+              >
                 {t("login.submit")}
               </button>
             </div>
 
             <div className="text-white text-end">
               <div className="small">{t("login.noAccount")}</div>
-              <Link to="/register" className="btn btn-outline-light btn-sm fw-bold mt-1 px-3 rounded-pill">
+              <button
+                onClick={handleShowRegisterType}
+                className="btn btn-outline-light btn-sm fw-bold mt-1 px-3 rounded-pill"
+              >
                 {t("login.registerHere")}
-              </Link>
+              </button>
             </div>
           </div>
         </div>
-        <LanguageSelector/>
       </nav>
+      <LanguageSelector />
 
       {/* Contenido principal */}
       <div className="flex-grow-1 px-4">
@@ -118,7 +137,7 @@ const PublicLayout = () => {
       </footer>
 
       {/* Modal de login */}
-      <Modal show={showLogin} onHide={handleClose} centered>
+      <Modal show={showLogin} onHide={handleCloseLogin} centered>
         <Modal.Header closeButton>
           <Modal.Title>{t("login.submit")}</Modal.Title>
         </Modal.Header>
@@ -174,18 +193,40 @@ const PublicLayout = () => {
                   disabled={isSubmitting}
                 >
                   {t("login.submit")}
-                </Button>                 
-                    {/* {forgot password} */}
-                    <div className="text-center mt-3 mb-4">
-                    {t("login.forgotPassword")}{" "}
-                      <Link to="/forgot-password" className="text-decoration-none">
-                        {t("login.forgotPasswordLink")}
-                      </Link>
-                    </div>
+                </Button>
+
+                <div className="text-center mt-3 mb-4">
+                  {t("login.forgotPassword")}{" "}
+                  <Link to="/forgot-password" className="text-decoration-none">
+                    {t("login.forgotPasswordLink")}
+                  </Link>
+                </div>
               </Form>
-              
             )}
-          </Formik>          
+          </Formik>
+        </Modal.Body>
+      </Modal>
+
+      {/* Modal de selección de tipo de registro */}
+      <Modal show={showRegisterType} onHide={handleCloseRegisterType} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>{t("register.chooseType")}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="d-flex flex-column align-items-center gap-3">
+          <Button
+            variant="primary"
+            className="w-100"
+            onClick={() => handleRegisterChoice("protectora")}
+          >
+            🐾 {t("register.asShelter")}
+          </Button>
+          <Button
+            variant="secondary"
+            className="w-100"
+            onClick={() => handleRegisterChoice("adoptante")}
+          >
+            🏡 {t("register.asAdopter")}
+          </Button>
         </Modal.Body>
       </Modal>
     </div>
