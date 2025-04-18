@@ -15,6 +15,7 @@ import SearchByLocation from "../components/SearchByLocation/SearchByLocation";
 import PetDetails from "../pages/PetDetailsPage/PetDetailsPage";
 import { useEffect } from "react";
 import RegisterUserComponent from "../components/RegisterComponent/RegisterUserComponent";
+import ShelterAnimalsPage from "../pages/ShelterAnimalsPage/ShelterAnimalsPage";
 
 function App() {
   useEffect(() => {

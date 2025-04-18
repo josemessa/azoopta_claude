@@ -3,9 +3,11 @@ import { Form, Card, Button, Pagination } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { mockPets } from "../../src/mocks/animales-mock";
 import SummaryStats from "../../components/SummaryStats/SummaryStatsComponent";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Modal, Carousel } from "react-bootstrap";
 import { FaRegImage } from "react-icons/fa";
+
+
 
 
 const LandingHome = () => {
@@ -13,7 +15,9 @@ const LandingHome = () => {
   const [showModal, setShowModal] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [selectedPet, setSelectedPet] = useState(null);
-
+  const location = useLocation();
+  const selectedAssociation = location.state?.association || null;
+  
   const [filtros, setFiltros] = useState({
     type: "",
     breed: "",
@@ -45,8 +49,11 @@ const LandingHome = () => {
     if (age < 5) return "Joven";
     return "Adulto";
   };
+  const animalesBase = selectedAssociation
+  ? mockPets.filter((a) => a.shelter.name === selectedAssociation)
+  : mockPets;
 
-  const animalesFiltrados = mockPets.filter((animal) => {
+  const animalesFiltrados = animalesBase.filter((animal) => {
     const category = getAgeCategory(animal.age);
     return (
       (!filtros.type || animal.type === filtros.type) &&
@@ -55,6 +62,9 @@ const LandingHome = () => {
       (!filtros.ageCategory || filtros.ageCategory === category)
     );
   });
+  const conteoAnimales= animalesFiltrados.length
+
+  
 
   const totalPages = Math.ceil(animalesFiltrados.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
@@ -67,6 +77,26 @@ const LandingHome = () => {
   return (
     <>
       <SummaryStats />
+       {selectedAssociation && (
+        <div className="bg-warning bg-opacity-25 p-3 rounded mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <h5 className="mb-0">
+              {t("filters.showingFrom")}: <strong>{selectedAssociation}</strong>
+            </h5>
+            <small className="text-muted">
+              {t("filters.totalFromShelter", { count: animalesFiltrados.length })}
+            </small>
+          </div>
+
+          <div className="ms-auto">
+            <Link to="/" className="btn btn-sm btn-outline-primary">
+              ⬅️ {t("filters.backToAll")}
+            </Link>
+          </div>
+        </div>
+      )}
+
+
       <div className="container-fluid">
         <div className="row min-vh-100">
           {/* Filtros */}

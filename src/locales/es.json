@@ -139,6 +139,9 @@
           "cat": "Gato",
           "other": "Otro",
           "viewMore": "Conoce a ",
+          "showingFrom": "Mostrando animales de",
+          "backToAll": "Volver al listado general",
+          "totalFromShelter": "Total: {{count}} animales en esta protectora",
           "noResults": "No hay resultados con estos filtros.",
           "breeds": {
             "dog": ["Pastor", "Guarda", "Podenco", "Mestizo"],

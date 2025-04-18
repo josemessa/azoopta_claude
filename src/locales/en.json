@@ -104,6 +104,9 @@
       "other": "Other",
       "viewMore": "Meet ",
       "noResults": "No results found with these filters.",
+      "showingFrom": "Showing animals from",
+      "backToAll": "Back to full list",
+      "totalFromShelter": "Total: {{count}} animals in this shelter",
       "breeds": {
         "dog": ["Shepherd", "Guard", "Podenco", "Mixed"],
         "cat": ["Persian", "Siamese", "Bengal", "Mixed"]

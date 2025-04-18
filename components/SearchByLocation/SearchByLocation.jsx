@@ -234,7 +234,20 @@ const SearchByLocation = () => {
                 ref={(el) => (popupRefs.current[i] = el)}
                 icon={iconoPersonalizado}
               >
-                <Popup>{aso.nombre}</Popup>
+                <Popup>
+                  <div className="text-center">
+                    <strong>{aso.nombre}</strong>
+                    <br />
+                    <Link
+                      to="/"
+                      state={{ association: aso.nombre }}
+                      className="btn btn-sm btn-primary mt-2"
+                    >
+                      Ver asociación
+                    </Link>
+
+                  </div>
+                </Popup>
               </Marker>
             ))}
           </MapContainer>
