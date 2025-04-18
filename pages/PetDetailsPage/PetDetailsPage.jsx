@@ -91,7 +91,7 @@ const PetDetails = () => {
 
             <h5 className="fw-semibold mt-3">{t("pet.infoTitle")}</h5>
             <Row>
-              <Col sm={6} >
+              <Col sm={6} className=" d-flex justify-content-center">
                 <ul className="list-unstyled text-start">
                   <li><strong>{t("pet.gender")}:</strong> {gender}</li>
                   <li><strong>{t("pet.neutered")}:</strong> {neutered ? t("general.yes") : t("general.no")}</li>
@@ -100,7 +100,7 @@ const PetDetails = () => {
                   <li><strong>{t("pet.arrivalDate")}:</strong> {arrival_date}</li>
                 </ul>
               </Col>
-              <Col sm={6}>
+              <Col sm={6 } className=" d-flex justify-content-center">
                 <ul className="list-unstyled text-start">
                   <li><strong>{t("pet.dogFriendly")}:</strong> {dog_friendly ? t("general.yes") : t("general.no")}</li>
                   <li><strong>{t("pet.catFriendly")}:</strong> {cat_friendly ? t("general.yes") : t("general.no")}</li>
