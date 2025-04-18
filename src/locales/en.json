@@ -107,6 +107,8 @@
       "showingFrom": "Showing animals from",
       "backToAll": "Back to full list",
       "totalFromShelter": "Total: {{count}} animals in this shelter",
+      "addto": "Add to favourites",
+      "removefromfav": "Remove from favourites",
       "breeds": {
         "dog": ["Shepherd", "Guard", "Podenco", "Mixed"],
         "cat": ["Persian", "Siamese", "Bengal", "Mixed"]

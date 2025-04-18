@@ -5,7 +5,7 @@ import { mockPets } from "../../src/mocks/animales-mock";
 import SummaryStats from "../../components/SummaryStats/SummaryStatsComponent";
 import { Link, useLocation } from "react-router-dom";
 import { Modal, Carousel } from "react-bootstrap";
-import { FaRegImage } from "react-icons/fa";
+import { FaRegImage, FaHeart, FaRegHeart } from "react-icons/fa";
 
 
 
@@ -15,9 +15,14 @@ const LandingHome = () => {
   const [showModal, setShowModal] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [selectedPet, setSelectedPet] = useState(null);
+  const [favoritePets, setFavoritePets] = useState(() => {
+    const storedFavorites = localStorage.getItem("favoritePets");
+    return storedFavorites ? JSON.parse(storedFavorites) : [];
+  });
+  
   const location = useLocation();
   const selectedAssociation = location.state?.association || null;
-  
+
   const [filtros, setFiltros] = useState({
     type: "",
     breed: "",
@@ -72,6 +77,14 @@ const LandingHome = () => {
 
   const handlePageChange = (pageNumber) => {
     setCurrentPage(pageNumber);
+  };
+
+  const toggleFavorite = (id) => {
+    if (favoritePets.includes(id)) {
+      setFavoritePets(favoritePets.filter(favId => favId !== id));
+    } else {
+      setFavoritePets([...favoritePets, id]);
+    }
   };
 
   return (
@@ -155,47 +168,51 @@ const LandingHome = () => {
               {currentItems.length === 0 ? (
                 <p>{t("filters.noResults")}</p>
               ) : (
-                currentItems.map((animal) => (
-                  <div key={animal.id} className="col-md-2 mb-4">
-                    <div className="h-100 shadow-sm">
-                      <Card.Img
-                        variant="top"
-                        src={animal.images?.[0]}
-                        style={{ height: "200px", objectFit: "cover", cursor: "pointer"}}
-                        onClick={() => {
-                          setSelectedPet(animal);
-                          setCurrentImageIndex(0); // opcional: reiniciar índice del carrusel
-                          setShowModal(true);
-                        }}
-                      />
-                      <Card.Body>
-                        <Card.Title>{animal.name}</Card.Title>
-                        <Card.Text>
-                          <strong>{t("filters.breed")}:</strong> {animal.breed} <br />
-                          <strong>{t("filters.size")}:</strong> {animal.size} <br />
-                          <strong>{t("filters.age")}:</strong> {getAgeCategory(animal.age)}
-                        </Card.Text>
-                        <div className="d-flex gap-2 mt-2">
-                        <Button onClick={() => {
-                          setSelectedPet(animal);
-                          setCurrentImageIndex(0); // opcional: reiniciar índice del carrusel
-                          setShowModal(true);
-                        }}>
-                          <FaRegImage size={20} />
-                        </Button>
-
-                        <Link 
-                          to={`/pet/${animal.id}`}
-                          state={{ pet: animal }}
-                          className="btn btn-warning w-100"
-                        >
-                          {t("filters.viewMore")} {animal.name}                       
-                        </Link>
-                        </div>
-                      </Card.Body>
+                currentItems.map((animal) => {
+                  const isFavorite = favoritePets.includes(animal.id);
+                  return (
+                    <div key={animal.id} className="col-md-2 mb-4">
+                      <div className="h-100 shadow-sm">
+                        <Card.Img
+                          variant="top"
+                          src={animal.images?.[0]}
+                          style={{ height: "200px", objectFit: "cover", cursor: "pointer"}}
+                          onClick={() => {
+                            setSelectedPet(animal);
+                            setCurrentImageIndex(0);
+                            setShowModal(true);
+                          }}
+                        />
+                        <Card.Body>
+                          <Card.Title>{animal.name}</Card.Title>
+                          <Card.Text>
+                            <strong>{t("filters.breed")}:</strong> {animal.breed} <br />
+                            <strong>{t("filters.size")}:</strong> {animal.size} <br />
+                            <strong>{t("filters.age")}:</strong> {getAgeCategory(animal.age)}
+                          </Card.Text>
+                          <div className="d-flex gap-2 mt-2"> 
+                          <Button 
+                              variant="white"
+                              onClick={() => toggleFavorite(animal.id)}
+                              title={t("filters.addto")}
+                            >
+                              {isFavorite ? <FaHeart size={20} color="red" /> : <FaRegHeart size={20} />}
+                            </Button>
+                
+                            <Link 
+                              to={`/pet/${animal.id}`}
+                              state={{ pet: animal }}
+                              className="btn btn-warning w-100"
+                            >
+                              {t("filters.viewMore")} {animal.name}                       
+                            </Link>
+                          </div>
+                        </Card.Body>
+                      </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
+                
               )}
             </div>
 

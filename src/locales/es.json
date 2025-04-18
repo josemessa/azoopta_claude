@@ -139,6 +139,8 @@
           "cat": "Gato",
           "other": "Otro",
           "viewMore": "Conoce a ",
+          "addto": "Añadir a favoritos",
+          "removefromfav": "Quitar de favoritos",
           "showingFrom": "Mostrando animales de",
           "backToAll": "Volver al listado general",
           "totalFromShelter": "Total: {{count}} animales en esta protectora",

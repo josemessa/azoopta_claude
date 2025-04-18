@@ -10,7 +10,7 @@ import { mockPets } from "../../src/mocks/animales-mock";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Modal, Carousel } from "react-bootstrap";
-
+import { FaHeart, FaRegHeart } from "react-icons/fa";
 
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -18,6 +18,8 @@ L.Icon.Default.mergeOptions({
   iconUrl: markerIcon,
   shadowUrl: markerShadow,
 });
+
+
 
 const PetDetails = () => {
   const { t } = useTranslation();
@@ -31,6 +33,22 @@ const PetDetails = () => {
 
   if (!pet) return <p>{t("pet.notFound")}</p>;
 
+  const [favoritePets, setFavoritePets] = useState(() => {
+    const stored = localStorage.getItem("favoritePets");
+    return stored ? JSON.parse(stored) : [];
+  });
+  
+  const toggleFavorite = (id) => {
+    let updated;
+    if (favoritePets.includes(id)) {
+      updated = favoritePets.filter(favId => favId !== id);
+    } else {
+      updated = [...favoritePets, id];
+    }
+    setFavoritePets(updated);
+    localStorage.setItem("favoritePets", JSON.stringify(updated));
+  };
+  const isFavorite = favoritePets.includes(pet.id);
   const {
     name, type, breed, size, age, description,
     shelter, gender, neutered, vaccinated,
@@ -77,14 +95,16 @@ const PetDetails = () => {
         {/* Info animal */}
         <Col md={6}>
           <Card.Body>
-            <Card.Title className="mb-3 text-center fs-3 fw-bold">{name}</Card.Title>
-
+          <Card.Title className="mb-3 text-center fs-3 fw-bold d-flex justify-content-center align-items-center gap-3">
+            {name}           
+          </Card.Title>    
             <div className="d-flex flex-wrap justify-content-center gap-2 mb-3">
               <Badge bg="primary">{type}</Badge>
               <Badge bg="secondary">{breed}</Badge>
               <Badge bg="info">{size}</Badge>
               <Badge bg="dark">{age} {t("pet.years")}</Badge>
               {special_needs && <Badge bg="danger">{t("pet.specialNeedsBadge")}</Badge>}
+          
             </div>
 
             <Card.Text className="text-center mb-4">{description}</Card.Text>
@@ -107,9 +127,20 @@ const PetDetails = () => {
                   <li><strong>{t("pet.activityLevel")}:</strong> {activity_level}</li>
                   {special_needs && <li className="text-danger"><strong>{t("pet.specialNeeds")}:</strong> {special_needs}</li>}                  
                 </ul>
-              </Col>
+              </Col>          
             </Row>
           </Card.Body>
+            <button 
+              onClick={() => toggleFavorite(pet.id)} 
+              className="btn btn-light p-0 m-0 col-md-3 mx-auto"
+              style={{ border: "none", textDecoration: "none", color: "inherit" }}
+              aria-label="Favorito"
+            >
+              {isFavorite ? <FaHeart size={20} color="red" /> : <FaRegHeart size={20} />}
+              <span className="fw-semibold">
+                {isFavorite ? t("filters.removefromfav") : t("filters.addto") }
+              </span>
+            </button>
         </Col>
       </Row>   
       <Row className="m-4 text-center">
