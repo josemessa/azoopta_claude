@@ -15,6 +15,8 @@ import SearchByLocation from "../components/SearchByLocation/SearchByLocation";
 import PetDetails from "../pages/PetDetailsPage/PetDetailsPage";
 import { useEffect } from "react";
 import RegisterUserComponent from "../components/RegisterComponent/RegisterUserComponent";
+import '@fortawesome/fontawesome-free/css/all.min.css';
+
 
 
 function App() {

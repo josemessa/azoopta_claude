@@ -5,7 +5,10 @@ import { mockPets } from "../../src/mocks/animales-mock";
 import SummaryStats from "../../components/SummaryStats/SummaryStatsComponent";
 import { Link, useLocation } from "react-router-dom";
 import { Modal, Carousel } from "react-bootstrap";
-import { FaRegImage, FaHeart, FaRegHeart } from "react-icons/fa";
+import {  FaHeart, FaRegHeart } from "react-icons/fa";
+import selwo from "../../src/assets/selwo.jpg";
+import selwo2 from "../../src/assets/selwo-2.jpg";
+
 
 
 
@@ -160,6 +163,28 @@ const LandingHome = () => {
                 🔍 {t("locationSearch.goTo")}
               </Link>
             </Form>
+            <div
+              className="d-flex flex-column justify-content-center align-items-center mt-5"
+              style={{ minHeight: "300px" }}
+            >
+              {/* Imagen para pantallas grandes y medianas */}
+              <img
+                src={selwo}
+                alt="selwo banner"
+                className="d-none d-sm-block"
+                style={{ width: "90%" }}
+              />
+
+              {/* Imagen para pantallas pequeñas */}
+              <img
+                src={selwo2}
+                alt="selwo banner mobile"
+                className="d-block d-sm-none"
+                style={{ width: "90%" }}
+              />
+            </div>
+
+
           </div>
 
           {/* Resultados */}

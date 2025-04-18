@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { Country, State, City } from "country-state-city";
 import { Formik, Field, Form, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import { useTranslation } from "react-i18next";
@@ -11,7 +12,30 @@ import { isValidPhoneNumber } from "react-phone-number-input";
 const RegisterUserComponent = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-
+  const [countries, setCountries] = useState([]);
+  const [states, setStates] = useState([]);
+  const [cities, setCities] = useState([]);
+  const europeanCountryCodes = [
+    "AL","AD","AM","AT","AZ","BY","BE","BA","BG","HR","CY","CZ","DK","EE",
+    "FI","FR","GE","DE","GR","HU","IS","IE","IT","KZ","XK","LV","LI","LT",
+    "LU","MT","MD","MC","ME","NL","MK","NO","PL","PT","RO","RU","SM","RS",
+    "SK","SI","ES","SE","CH","TR","UA","GB","VA"
+  ];
+  
+  useEffect(() => {
+    const allCountries = Country.getAllCountries();
+    const europeanCountries = allCountries
+      .filter(c => europeanCountryCodes.includes(c.isoCode))
+      .sort((a, b) => {
+        if (a.isoCode === "ES") return -1;  // España primero
+        if (b.isoCode === "ES") return 1;
+        return a.name.localeCompare(b.name); // luego orden alfabético
+      });
+      
+    setCountries(europeanCountries);
+  }, []);  
+  
+  
   const initialValues = {
     firstName: "",
     lastName: "",
@@ -19,11 +43,13 @@ const RegisterUserComponent = () => {
     phone: "",
     street: "",
     postalCode: "",
-    city: "",
+    country: "",
     province: "",
+    city: "",
     password: "",
     confirmPassword: "",
   };
+  
 
   const registerSchema = Yup.object({
     firstName: Yup.string().required(t("register.errors.required")),
@@ -38,8 +64,9 @@ const RegisterUserComponent = () => {
     postalCode: Yup.string()
       .required(t("register.errors.required"))
       .matches(/^\d{5}$/, t("register.errors.invalid_postal")),
-    city: Yup.string().required(t("register.errors.required")),
+    country: Yup.string().required(t("register.errors.required")),
     province: Yup.string().required(t("register.errors.required")),
+    city: Yup.string().required(t("register.errors.required")),
     password: Yup.string()
       .required(t("register.errors.required"))
       .matches(/^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])([a-zA-Z0-9]{8,})$/, t("register.errors.password_weak")),
@@ -69,7 +96,22 @@ const RegisterUserComponent = () => {
       setSubmitting(false);
     }
   };
-
+  const handleCountryChange = (e, setFieldValue) => {
+    const countryCode = e.target.value;
+    setFieldValue("country", countryCode);
+    setFieldValue("province", "");
+    setFieldValue("city", "");
+    setStates(State.getStatesOfCountry(countryCode));
+    setCities([]);
+  };
+  
+  const handleStateChange = (e, setFieldValue, country) => {
+    const stateCode = e.target.value;
+    setFieldValue("province", stateCode);
+    setFieldValue("city", "");
+    setCities(City.getCitiesOfState(country, stateCode));
+  };
+  
   return (
     <section className="d-flex justify-content-center align-items-center position-relative" style={{ minHeight: "100vh" }}>
       <div
@@ -128,8 +170,8 @@ const RegisterUserComponent = () => {
               </div>
 
               <div className="row g-2 mb-2">
-                <div className="col-md-6">
-                  <label className="form-label">{t("register.street")}</label>
+                <div className="col-md-10">
+                  <label className="form-label">{t("register.address")}</label>
                   <Field name="street" type="text" className="form-control" />
                   <ErrorMessage name="street" component={ErrorComponent} />
                 </div>
@@ -138,16 +180,67 @@ const RegisterUserComponent = () => {
                   <Field name="postalCode" type="text" className="form-control" />
                   <ErrorMessage name="postalCode" component={ErrorComponent} />
                 </div>
-                <div className="col-md-2">
-                  <label className="form-label">{t("register.city")}</label>
-                  <Field name="city" type="text" className="form-control" />
-                  <ErrorMessage name="city" component={ErrorComponent} />
-                </div>
-                <div className="col-md-2">
-                  <label className="form-label">{t("register.province")}</label>
-                  <Field name="province" type="text" className="form-control" />
-                  <ErrorMessage name="province" component={ErrorComponent} />
-                </div>
+                <Field name="country">
+                  {({ field, form }) => (
+                    <div className="col-md-4">
+                      <label className="form-label">{t("register.country")}</label>
+                      <select
+                        {...field}
+                        className="form-select"
+                        onChange={(e) => handleCountryChange(e, form.setFieldValue)}
+                      >
+                        <option value="">{t("select")}</option>
+                        {countries.map((c) => (
+                          <option key={c.isoCode} value={c.isoCode}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+                      <ErrorMessage name="country" component={ErrorComponent} />
+                    </div>
+                  )}
+                </Field>
+
+                <Field name="province">
+                  {({ field, form }) => (
+                    <div className="col-md-4">
+                      <label className="form-label">{t("register.province")}</label>
+                      <select
+                        {...field}
+                        className="form-select"
+                        onChange={(e) =>
+                          handleStateChange(e, form.setFieldValue, form.values.country)
+                        }
+                      >
+                        <option value="">{t("select")}</option>
+                        {states.map((s) => (
+                          <option key={s.isoCode} value={s.isoCode}>
+                            {s.name}
+                          </option>
+                        ))}
+                      </select>
+                      <ErrorMessage name="province" component={ErrorComponent} />
+                    </div>
+                  )}
+                </Field>
+
+                <Field name="city">
+                  {({ field }) => (
+                    <div className="col-md-4">
+                      <label className="form-label">{t("register.city")}</label>
+                      <select {...field} className="form-select">
+                        <option value="">{t("select")}</option>
+                        {cities.map((c) => (
+                          <option key={c.name} value={c.name}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+                      <ErrorMessage name="city" component={ErrorComponent} />
+                    </div>
+                  )}
+                </Field>
+
               </div>
 
               <PasswordFields />

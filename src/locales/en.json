@@ -93,7 +93,7 @@
     "filters": {
       "title": "Search by features",
       "type": "Animal type",
-      "province": "Province",
+      "province": "State",
       "city": "City",
       "breed": "Breed",
       "size": "Size",
@@ -234,8 +234,16 @@
       "message": "Comments",
       "messagePlaceholder": "Anything else you'd like to add?",
       "send": "Send request"
-    }
-
-      
+    },
+    
+      "footer": {
+        "description": "Connecting adopters with those who need them most.",
+        "links": "Links",
+        "privacy": "Privacy Policy",
+        "terms": "Terms and Conditions",
+        "contact": "Contact",
+        "follow_us": "Follow us",
+        "rights": "All rights reserved."
+      }  
 }
   

@@ -21,217 +21,226 @@
         "password_min": "La contraseña debe tener al menos 8 caracteres"
       }
     },
-        "register": {
-          "welcome": "Bienvenido a",
-          "street": "Calle",
-          "street_number": "Número",
-          "city": "Ciudad",
-          "postal_code": "Código Postal", 
-          "province": "Provincia",  
-          "country": "País",      
-          "dataadress": "Ahora introduce tu direccion fiscal", 
-          "manager_data": "Datos del responsable",
-          "entity_data" : "Datos de la entidad",
-          "manager_name": "Nombre",
-          "manager_surname": "Apellido",
-          "manager_email": "Correo electrónico",
-          "manager_phone": "Teléfono",
-          "description": "Rellena el formulario para registrarte como entidad o usuario independiente.",
-          "form_title": "Formulario de registro",
-          "submit": "Registrarse",
-          "name": "Nombre",
-          "surname": "Apellidos",
-          "age": "Edad",
-          "email": "Correo electrónico",
-          "phone": "Teléfono",
-          "dni": "DNI",
-          "use_as": "Registrar como",
-          "select": "Selecciona una opción",
-          "independent": "Independiente",
+      "register": {
+        "welcome": "Bienvenido a",
+        "street": "Calle",
+        "street_number": "Número",
+        "city": "Ciudad",
+        "postal_code": "Código Postal", 
+        "province": "Comunidad autonoma",  
+        "country": "País",      
+        "dataadress": "Ahora introduce tu direccion fiscal", 
+        "manager_data": "Datos del responsable",
+        "entity_data" : "Datos de la entidad",
+        "manager_name": "Nombre",
+        "manager_surname": "Apellido",
+        "manager_email": "Correo electrónico",
+        "manager_phone": "Teléfono",
+        "description": "Rellena el formulario para registrarte como entidad o usuario independiente.",
+        "form_title": "Formulario de registro",
+        "submit": "Registrarse",
+        "name": "Nombre",
+        "surname": "Apellidos",
+        "age": "Edad",
+        "email": "Correo electrónico",
+        "phone": "Teléfono",
+        "dni": "DNI",
+        "use_as": "Registrar como",
+        "select": "Selecciona una opción",
+        "independent": "Independiente",
+        "association": "Asociación",
+        "municipal": "Municipal",
+        "private": "Particular",
+        "entity_name": "Nombre de la entidad",
+        "cif": "CIF",
+        "social_reason": "Razón social",
+        "staff_size": "Número de agentes",
+        "has_vet": "¿Cuenta con veterinario?",
+        "yes": "Sí",
+        "no": "No",
+        "address": "Dirección",
+        "entity_phone": "Teléfono",
+        "entity_email": "Email",
+        "entity_type": "Tipo de entidad",
+        "chooseType": "¿Cómo quieres registrarte?",
+        "asShelter": "Como entidad protectora",
+        "asAdopter": "Como adoptante",    
+        "description_user": "Regístrate como adoptante para encontrar a tu próximo compañero peludo.",   
+        "options": {
           "association": "Asociación",
-          "municipal": "Municipal",
-          "private": "Particular",
-          "entity_name": "Nombre de la entidad",
-          "cif": "CIF",
-          "social_reason": "Razón social",
-          "staff_size": "Número de agentes",
-          "has_vet": "¿Cuenta con veterinario?",
-          "yes": "Sí",
-          "no": "No",
-          "address": "Dirección",
-          "entity_phone": "Teléfono",
-          "entity_email": "Email",
-          "entity_type": "Tipo de entidad",
-          "chooseType": "¿Cómo quieres registrarte?",
-          "asShelter": "Como entidad protectora",
-          "asAdopter": "Como adoptante",    
-          "description_user": "Regístrate como adoptante para encontrar a tu próximo compañero peludo.",   
-          "options": {
-            "association": "Asociación",
-            "foundation": "Fundación",
-            "municipal": "Organismo Municipal",
-            "other": "Otra"            
-          },
-          "errors": {
-             "invalid_credentials": "Credenciales inválidas",
-            "server_error": "Error de servidor",
-            "required": "Este campo es obligatorio",
-            "name_length": "El nombre debe tener al menos 4 caracteres",
-            "surname_length": "El apellido debe tener al menos 4 caracteres",
-            "age_min": "Debes tener al menos 18 años",
-            "email": "Correo electrónico inválido",
-            "phone_format": "Formato válido: +34 123456789",
-            "password_weak": "Debe tener al menos 8 caracteres, una mayúscula, una minúscula y un número",
-            "password_mismatch": "Las contraseñas no coinciden",
-            "dni_format": "Formato inválido. Ej: 12345678A",
-            "invalid_cif": "Formato inválido. Ej: B12345678",
-            "invalid_postal": "Código postal inválido",         
-            "max_chars": "Máximo 60 caracteres"
-          }
-        },    
-        "sidebar": {
-            "title": "Panel",
-            "dashboard": "Inicio",
-            "profile": "Perfil",
-            "settings": "Configuración",
-            "support": "Soporte",
-            "logout": "Cerrar sesión"
-        },      
-        "logout": {
-          "goodbye": "¡Hasta pronto!",
-          "redirecting": "Estás siendo redirigido al inicio de sesión..."
-        },  
-        "navbar": {
+          "foundation": "Fundación",
+          "municipal": "Organismo Municipal",
+          "other": "Otra"            
+        },
+        "errors": {
+            "invalid_credentials": "Credenciales inválidas",
+          "server_error": "Error de servidor",
+          "required": "Este campo es obligatorio",
+          "name_length": "El nombre debe tener al menos 4 caracteres",
+          "surname_length": "El apellido debe tener al menos 4 caracteres",
+          "age_min": "Debes tener al menos 18 años",
+          "email": "Correo electrónico inválido",
+          "phone_format": "Formato válido: +34 123456789",
+          "password_weak": "Debe tener al menos 8 caracteres, una mayúscula, una minúscula y un número",
+          "password_mismatch": "Las contraseñas no coinciden",
+          "dni_format": "Formato inválido. Ej: 12345678A",
+          "invalid_cif": "Formato inválido. Ej: B12345678",
+          "invalid_postal": "Código postal inválido",         
+          "max_chars": "Máximo 60 caracteres"
+        }
+      },    
+      "sidebar": {
+          "title": "Panel",
+          "dashboard": "Inicio",
           "profile": "Perfil",
           "settings": "Configuración",
-          "logout": "Cerrar sesión",
-          "slogan": "Donde cada patita cuenta 🐾"
+          "support": "Soporte",
+          "logout": "Cerrar sesión"
+      },      
+      "logout": {
+        "goodbye": "¡Hasta pronto!",
+        "redirecting": "Estás siendo redirigido al inicio de sesión..."
+      },  
+      "navbar": {
+        "profile": "Perfil",
+        "settings": "Configuración",
+        "logout": "Cerrar sesión",
+        "slogan": "Donde cada patita cuenta 🐾"
+      },
+      "profile": {
+        "title": "Datos del perfil",
+        "edit": "Editar",
+        "save_changes": "Guardar cambios",
+        "cancel": "Cancelar",
+        "loading": "Cargando...",
+        "agency_type": "Tipo de entidad",
+        "name": "Nombre",
+        "cif": "CIF",
+        "social_name": "Razón social",
+        "email": "Correo electrónico",
+        "phone": "Teléfono",
+        "street": "Calle",
+        "street_number": "Número",
+        "postal_code": "Código postal",
+        "city": "Ciudad",
+        "province": "Provincia",
+        "logo_label": "Logo representativo"
+      },        
+      "filters": {
+        "title": "Busqueda por caracteristicas",
+        "type": "Tipo de animal",
+        "province": "Provincia",
+        "city": "Ciudad",
+        "breed": "Raza",
+        "size": "Tamaño",
+        "age": "Edad",
+        "all": "Todos",
+        "dog": "Perro",
+        "cat": "Gato",
+        "other": "Otro",
+        "viewMore": "Conoce a ",
+        "addto": "Añadir a favoritos",
+        "removefromfav": "Quitar de favoritos",
+        "showingFrom": "Mostrando animales de",
+        "backToAll": "Volver al listado general",
+        "totalFromShelter": "Total: {{count}} animales en esta protectora",
+        "noResults": "No hay resultados con estos filtros.",
+        "breeds": {
+          "dog": ["Pastor", "Guarda", "Podenco", "Mestizo"],
+          "cat": ["Persa", "Siamés", "Bengalí", "Mestizo"]
         },
-        "profile": {
-          "title": "Datos del perfil",
-          "edit": "Editar",
-          "save_changes": "Guardar cambios",
-          "cancel": "Cancelar",
-          "loading": "Cargando...",
-          "agency_type": "Tipo de entidad",
-          "name": "Nombre",
-          "cif": "CIF",
-          "social_name": "Razón social",
-          "email": "Correo electrónico",
-          "phone": "Teléfono",
-          "street": "Calle",
-          "street_number": "Número",
-          "postal_code": "Código postal",
-          "city": "Ciudad",
-          "province": "Provincia",
-          "logo_label": "Logo representativo"
-        },        
-       "filters": {
-          "title": "Busqueda por caracteristicas",
-          "type": "Tipo de animal",
-          "province": "Provincia",
-          "city": "Ciudad",
-          "breed": "Raza",
-          "size": "Tamaño",
-          "age": "Edad",
-          "all": "Todos",
-          "dog": "Perro",
-          "cat": "Gato",
-          "other": "Otro",
-          "viewMore": "Conoce a ",
-          "addto": "Añadir a favoritos",
-          "removefromfav": "Quitar de favoritos",
-          "showingFrom": "Mostrando animales de",
-          "backToAll": "Volver al listado general",
-          "totalFromShelter": "Total: {{count}} animales en esta protectora",
-          "noResults": "No hay resultados con estos filtros.",
-          "breeds": {
-            "dog": ["Pastor", "Guarda", "Podenco", "Mestizo"],
-            "cat": ["Persa", "Siamés", "Bengalí", "Mestizo"]
-          },
-          "sizes": {
-            "large": "Grande",
-            "medium": "Mediano",
-            "small": "Pequeño"
-          },
-          "ages": {
-            "puppy": "Cachorro",
-            "young": "Joven",
-            "adult": "Adulto"
-          }
-        },        
-          "stats": {
-            "title": "🐾 Datos destacados",
-            "adopted": {
-              "label": "Peluditos ya tienen hogar 🏠",
-              "value": "1,254"
-            },
-            "new": {
-              "label": "Nuevos esta semana 🐶🐱",
-              "value": "47"
-            },
-            "waiting": {
-              "label": "Esperando una familia ❤️",
-              "value": "312"
-            },
-            "shelters": {
-              "label": "Protectoras registradas 🐕‍🦺",
-              "value": "135"
-            }
-          } ,
-          "locationSearch": {
-            "title": "Buscar por ubicación",
-            "goTo": "Ir a búsqueda por ubicación",
-            "province": "Provincia",
-            "selectProvince": "Selecciona una provincia",
-            "city": "Municipio",
-            "selectCity": "Selecciona un municipio",
-            "allProvince": "Toda la provincia",
-            "inProvince": "Protectoras en toda la provincia de {{provincia}}",
-            "inCity": "Protectoras en {{municipio}}",
-            "selectLocation": "Selecciona una ubicación",
-            "noShelters": "No hay asociaciones registradas.",
-            "initialLocation": "Ubicación inicial",
-            "seeShelter": "Ver animales de esta protectora"
-          },
-          "back": {
-            "home": "Volver al inicio"
-          },        
-          "pet": {
-            "notFound": "Mascota no encontrada",
-            "years": "años",
-            "specialNeedsBadge": "Necesidades especiales",
-            "infoTitle": "Información del animal",
-            "gender": "Sexo",
-            "neutered": "Esterilizado",
-            "vaccinated": "Vacunado",
-            "microchip": "Microchip",
-            "chipNumber": "Número de chip",
-            "dogFriendly": "Compatible con perros",
-            "catFriendly": "Compatible con gatos",
-            "activityLevel": "Nivel de actividad",
-            "specialNeeds": "Cuidados especiales",
-            "arrivalDate": "Fecha de llegada",
-            "shelterTitle": "Asociación",
-            "requestInfo": "Solicitar información",
-            "adopt": "Quiero adoptar a ",
-            "scheduleVisit": "Concertar una visita",
-            "infoPrompt": "Por favor, déjanos tus datos y la protectora se pondrá en contacto contigo para darte más información sobre {{name}}.",
-            "adoptPrompt": "¿Estás listo para adoptar a {{name}}? Rellena el formulario y la protectora contactará contigo pronto.",
-            "visitPrompt": "¿Quieres venir a conocer a {{name}}? Rellena este formulario y nos pondremos en contacto contigo para fijar la cita."
-          },
-          "form": {
-            "name": "Nombre",
-            "namePlaceholder": "Tu nombre completo",
-            "email": "Correo electrónico",
-            "phone": "Teléfono",
-            "dateTime": "Fecha y hora preferida",
-            "message": "Comentarios",
-            "messagePlaceholder": "¿Algo más que quieras añadir?",
-            "send": "Enviar solicitud"
-          } ,
-          "general": {
-            "yes": "Sí",
-            "no": "No"
-          }
+        "sizes": {
+          "large": "Grande",
+          "medium": "Mediano",
+          "small": "Pequeño"
+        },
+        "ages": {
+          "puppy": "Cachorro",
+          "young": "Joven",
+          "adult": "Adulto"
+        }
+      },        
+      "stats": {
+        "title": "🐾 Datos destacados",
+        "adopted": {
+          "label": "Peluditos ya tienen hogar 🏠",
+          "value": "1,254"
+        },
+        "new": {
+          "label": "Nuevos esta semana 🐶🐱",
+          "value": "47"
+        },
+        "waiting": {
+          "label": "Esperando una familia ❤️",
+          "value": "312"
+        },
+        "shelters": {
+          "label": "Protectoras registradas 🐕‍🦺",
+          "value": "135"
+        }
+      } ,
+      "locationSearch": {
+        "title": "Buscar por ubicación",
+        "goTo": "Ir a búsqueda por ubicación",
+        "province": "Provincia",
+        "selectProvince": "Selecciona una provincia",
+        "city": "Municipio",
+        "selectCity": "Selecciona un municipio",
+        "allProvince": "Toda la provincia",
+        "inProvince": "Protectoras en toda la provincia de {{provincia}}",
+        "inCity": "Protectoras en {{municipio}}",
+        "selectLocation": "Selecciona una ubicación",
+        "noShelters": "No hay asociaciones registradas.",
+        "initialLocation": "Ubicación inicial",
+        "seeShelter": "Ver animales de esta protectora"
+      },
+      "back": {
+        "home": "Volver al inicio"
+      },        
+      "pet": {
+        "notFound": "Mascota no encontrada",
+        "years": "años",
+        "specialNeedsBadge": "Necesidades especiales",
+        "infoTitle": "Información del animal",
+        "gender": "Sexo",
+        "neutered": "Esterilizado",
+        "vaccinated": "Vacunado",
+        "microchip": "Microchip",
+        "chipNumber": "Número de chip",
+        "dogFriendly": "Compatible con perros",
+        "catFriendly": "Compatible con gatos",
+        "activityLevel": "Nivel de actividad",
+        "specialNeeds": "Cuidados especiales",
+        "arrivalDate": "Fecha de llegada",
+        "shelterTitle": "Asociación",
+        "requestInfo": "Solicitar información",
+        "adopt": "Quiero adoptar a ",
+        "scheduleVisit": "Concertar una visita",
+        "infoPrompt": "Por favor, déjanos tus datos y la protectora se pondrá en contacto contigo para darte más información sobre {{name}}.",
+        "adoptPrompt": "¿Estás listo para adoptar a {{name}}? Rellena el formulario y la protectora contactará contigo pronto.",
+        "visitPrompt": "¿Quieres venir a conocer a {{name}}? Rellena este formulario y nos pondremos en contacto contigo para fijar la cita."
+      },
+      "form": {
+        "name": "Nombre",
+        "namePlaceholder": "Tu nombre completo",
+        "email": "Correo electrónico",
+        "phone": "Teléfono",
+        "dateTime": "Fecha y hora preferida",
+        "message": "Comentarios",
+        "messagePlaceholder": "¿Algo más que quieras añadir?",
+        "send": "Enviar solicitud"
+      } ,
+      "general": {
+        "yes": "Sí",
+        "no": "No"
+      },
+      "footer": {
+        "description": "Conectando adoptantes con quienes más los necesitan.",
+        "links": "Enlaces",
+        "privacy": "Política de Privacidad",
+        "terms": "Términos y Condiciones",
+        "contact": "Contacto",
+        "follow_us": "Síguenos",
+        "rights": "Todos los derechos reservados."
+      }
     }

@@ -14,6 +14,7 @@
     "@popperjs/core": "^2.11.8",
     "@reduxjs/toolkit": "^2.6.1",
     "bootstrap": "^5.3.5",
+    "country-state-city": "^3.2.1",
     "flag-icon-css": "^4.1.7",
     "formik": "^2.4.6",
     "i18next": "^24.2.3",

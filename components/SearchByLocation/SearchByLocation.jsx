@@ -139,7 +139,7 @@ const SearchByLocation = () => {
 
   return (
     <div className="container-fluid mt-4">
-      <div className="row" style={{ minHeight: "80vh" }}>
+      <div className="row  mb-5" style={{ minHeight: "80vh" }}>
         <div className="col-md-4 bg-light p-4 border-end d-flex flex-column">
           <Link to="/" className="btn btn-outline-primary col-md-4 mb-3">
             ⬅️ {t("back.home")}

@@ -6,9 +6,10 @@ import * as Yup from "yup";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { loginSuccess } from "/src/redux/slices/authSlice";
-import Logo from "../src/assets/azoopta-white.png";
-import LogoNoname from "../src/assets/logo-white.png";
+import banner from "../src/assets/banner.gif";
 import LanguageSelector from "../common/LanguageSelector";
+import Footer from "../common/Footer";
+import Navbar from "../common/NavbarPublic";
 
 const PublicLayout = () => {
   const [showLogin, setShowLogin] = useState(false);
@@ -30,8 +31,7 @@ const PublicLayout = () => {
     } else {
       navigate("/register-user");
     }
-  };
-  
+  };  
 
   const initialValues = {
     email: "",
@@ -85,57 +85,14 @@ const PublicLayout = () => {
   return (
     <div className="d-flex flex-column min-vh-100">
       {/* Navbar */}
-      <nav className="navbar navbar-expand-lg bg-primary px-4 shadow-sm">
-        <div className="container-fluid d-flex align-items-center justify-content-center">
-          {/* Logo */}
-          <a className="navbar-brand d-flex align-items-center gap-3 text-white" href="/">
-            <img src={Logo} alt="Azoopta Name" height="70" />
-            <img src={LogoNoname} alt="Azoopta Logo" height="70" />
-          </a>
-
-          {/* Slogan */}
-          <div className="d-none d-md-block text-center flex-grow-1">
-            <span className="text-white fw-semibold fs-5 fst-italic">
-              {t("navbar.slogan")}
-            </span>
-          </div>
-
-          {/* Login y Registro */}
-          <div className="d-flex align-items-center gap-3">
-            <div className="text-white text-end">
-              <div className="small">{t("login.registered")}</div>
-              <button
-                onClick={handleShowLogin}
-                className="btn btn-light btn-sm fw-bold mt-1 px-3 rounded-pill shadow"
-              >
-                {t("login.submit")}
-              </button>
-            </div>
-
-            <div className="text-white text-end">
-              <div className="small">{t("login.noAccount")}</div>
-              <button
-                onClick={handleShowRegisterType}
-                className="btn btn-outline-light btn-sm fw-bold mt-1 px-3 rounded-pill"
-              >
-                {t("login.registerHere")}
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Navbar onLoginClick={handleShowLogin} onRegisterClick={handleShowRegisterType} />
       <LanguageSelector />
-
+      <img  alt="Ofertas en accesorio: -50% en la 2ª unidad en selección de accesorio y súper precio en selección de accesorio" src={banner} title="Ofertas en accesorio: -50% en la 2ª unidad en selección de accesorio y súper precio en selección de accesorio"></img>      
       {/* Contenido principal */}
       <div className="flex-grow-1 px-4">
         <Outlet />
       </div>
-
-      {/* Footer */}
-      <footer className="bg-dark text-white text-center py-3">
-        © {new Date().getFullYear()} Mi Empresa. Todos los derechos reservados.
-      </footer>
-
+     <Footer/>
       {/* Modal de login */}
       <Modal show={showLogin} onHide={handleCloseLogin} centered>
         <Modal.Header closeButton>
