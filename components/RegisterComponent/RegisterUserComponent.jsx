@@ -8,6 +8,7 @@ import PhoneInputField from "../../common/PhoneInput";
 import PasswordFields from "../../common/PasswordFields";
 import ErrorComponent from "../ErrorComponent/ErrorComponent";
 import { isValidPhoneNumber } from "react-phone-number-input";
+import ProvinceMunicipalitySelect from "../../common/ProvinceMunicipalitySelect";
 
 const RegisterUserComponent = () => {
   const { t } = useTranslation();
@@ -15,6 +16,7 @@ const RegisterUserComponent = () => {
   const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
+  const [successMessage, setSuccessMessage] = React.useState("");
   const europeanCountryCodes = [
     "AL","AD","AM","AT","AZ","BY","BE","BA","BG","HR","CY","CZ","DK","EE",
     "FI","FR","GE","DE","GR","HU","IS","IE","IT","KZ","XK","LV","LI","LT",
@@ -47,7 +49,6 @@ const RegisterUserComponent = () => {
     province: "",
     city: "",
     password: "",
-    confirmPassword: "",
   };
   
 
@@ -88,7 +89,10 @@ const RegisterUserComponent = () => {
       if (!response.ok) {
         setErrors({ email: data.message || t("register.errors.invalid_credentials") });
       } else {
-        navigate("/login");
+        setSuccessMessage(t("register.success_message")); 
+        setTimeout(() => {
+          navigate("/");
+        }, 4000);
       }
     } catch (error) {
       setErrors({ email: t("register.errors.server_error") });
@@ -132,6 +136,11 @@ const RegisterUserComponent = () => {
 
       <div style={{ zIndex: 2, width: "100%", maxWidth: "720px" }}>
         <div className="card shadow-sm rounded-4 px-4 py-3">
+        {successMessage ? (
+      <div className="alert alert-success text-center">
+        {successMessage}
+      </div>
+      ) : (
           <Formik
             initialValues={initialValues}
             validationSchema={registerSchema}
@@ -187,7 +196,9 @@ const RegisterUserComponent = () => {
                       <select
                         {...field}
                         className="form-select"
-                        onChange={(e) => handleCountryChange(e, form.setFieldValue)}
+                        onChange={(e) => {
+                          handleCountryChange(e, form.setFieldValue);
+                        }}
                       >
                         <option value="">{t("select")}</option>
                         {countries.map((c) => (
@@ -201,45 +212,59 @@ const RegisterUserComponent = () => {
                   )}
                 </Field>
 
-                <Field name="province">
-                  {({ field, form }) => (
-                    <div className="col-md-4">
-                      <label className="form-label">{t("register.province")}</label>
-                      <select
-                        {...field}
-                        className="form-select"
-                        onChange={(e) =>
-                          handleStateChange(e, form.setFieldValue, form.values.country)
-                        }
-                      >
-                        <option value="">{t("select")}</option>
-                        {states.map((s) => (
-                          <option key={s.isoCode} value={s.isoCode}>
-                            {s.name}
-                          </option>
-                        ))}
-                      </select>
-                      <ErrorMessage name="province" component={ErrorComponent} />
-                    </div>
-                  )}
+                {/* Mostrar ProvinceMunicipalitySelect si el país es España, si no los otros campos */}
+                <Field>
+                  {({ form }) =>
+                    form.values.country === "ES" ? (
+                      <ProvinceMunicipalitySelect colSize="col-md-4" />
+
+                    ) : (
+                      <>
+                        <Field name="province">
+                          {({ field, form }) => (
+                            <div className="col-md-4">
+                              <label className="form-label">{t("register.caprovince")}</label>
+                              <select
+                                {...field}
+                                className="form-select"
+                                onChange={(e) =>
+                                  handleStateChange(e, form.setFieldValue, form.values.country)
+                                }
+                              >
+                                <option value="">{t("select")}</option>
+                                {states.map((s) => (
+                                  <option key={s.isoCode} value={s.isoCode}>
+                                    {s.name}
+                                  </option>
+                                ))}
+                              </select>
+                              <ErrorMessage name="province" component={ErrorComponent} />
+                            </div>
+                          )}
+                        </Field>
+
+                        <Field name="city">
+                          {({ field }) => (
+                            <div className="col-md-4">
+                              <label className="form-label">{t("register.city")}</label>
+                              <select {...field} className="form-select">
+                                <option value="">{t("select")}</option>
+                                {cities.map((c) => (
+                                  <option key={c.name} value={c.name}>
+                                    {c.name}
+                                  </option>
+                                ))}
+                              </select>
+                              <ErrorMessage name="city" component={ErrorComponent} />
+                            </div>
+                          )}
+                        </Field>
+                      </>
+                    )
+                  }
                 </Field>
 
-                <Field name="city">
-                  {({ field }) => (
-                    <div className="col-md-4">
-                      <label className="form-label">{t("register.city")}</label>
-                      <select {...field} className="form-select">
-                        <option value="">{t("select")}</option>
-                        {cities.map((c) => (
-                          <option key={c.name} value={c.name}>
-                            {c.name}
-                          </option>
-                        ))}
-                      </select>
-                      <ErrorMessage name="city" component={ErrorComponent} />
-                    </div>
-                  )}
-                </Field>
+
 
               </div>
 
@@ -253,6 +278,7 @@ const RegisterUserComponent = () => {
               </div>
             </Form>
           </Formik>
+           )}
         </div>
       </div>
     </section>

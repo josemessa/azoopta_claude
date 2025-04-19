@@ -27,9 +27,11 @@
         "street_number": "Número",
         "city": "Ciudad",
         "postal_code": "Código Postal", 
-        "province": "Comunidad autonoma",  
-        "country": "País",      
+        "province": "Provincia",  
+        "country": "País",    
+        "caprovince": "Comunidad autónoma",  
         "dataadress": "Ahora introduce tu direccion fiscal", 
+        "success_message": "¡Registro completado con éxito! Serás redirigido en unos segundos...",
         "manager_data": "Datos del responsable",
         "entity_data" : "Datos de la entidad",
         "manager_name": "Nombre",
@@ -73,20 +75,20 @@
           "other": "Otra"            
         },
         "errors": {
-            "invalid_credentials": "Credenciales inválidas",
+          "invalid_credentials": "Credenciales inválidas",
           "server_error": "Error de servidor",
           "required": "Este campo es obligatorio",
           "name_length": "El nombre debe tener al menos 4 caracteres",
           "surname_length": "El apellido debe tener al menos 4 caracteres",
           "age_min": "Debes tener al menos 18 años",
           "email": "Correo electrónico inválido",
-          "phone_format": "Formato válido: +34 123456789",
           "password_weak": "Debe tener al menos 8 caracteres, una mayúscula, una minúscula y un número",
           "password_mismatch": "Las contraseñas no coinciden",
           "dni_format": "Formato inválido. Ej: 12345678A",
           "invalid_cif": "Formato inválido. Ej: B12345678",
           "invalid_postal": "Código postal inválido",         
-          "max_chars": "Máximo 60 caracteres"
+          "max_chars": "Máximo 60 caracteres",
+          "phone_format": "Introduce un número de teléfono válido de España"
         }
       },    
       "sidebar": {

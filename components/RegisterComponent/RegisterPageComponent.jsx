@@ -5,16 +5,15 @@ import ErrorComponent from "../ErrorComponent/ErrorComponent";
 import PasswordFields from "../../common/PasswordFields";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-
-import CountrySelectField from "../../common/CountrySelect";
 import PhoneInputField from "../../common/PhoneInput";
 import { isValidPhoneNumber } from "react-phone-number-input";
-
+import ProvinceMunicipalitySelect from "../../common/ProvinceMunicipalitySelect";
 
 const RegisterPageComponent = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-
+  const [successMessage, setSuccessMessage] = React.useState("");
+ 
   const initialValuesForm = {
     destination: "",      
     companyName: "",
@@ -29,6 +28,7 @@ const RegisterPageComponent = () => {
     city: "",
     province: "",
     password: "",
+    provinceCode: "",
     confirmPassword: "",
     managerName: "",
     managerSurname: "",
@@ -47,10 +47,15 @@ const RegisterPageComponent = () => {
       const data = await response.json();
 
       if (!response.ok) {
-        setErrors({ entityEmail: data.message || t("register.errors.invalid_credentials") });
+        const field = data.field || "entityEmail"; // Por defecto al email si no se especifica
+        setErrors({ [field]: data.message || t("register.errors.invalid_credentials") });
       } else {
-        navigate("/login");
+        setSuccessMessage(t("register.success_message")); 
+        setTimeout(() => {
+          navigate("/");
+        }, 4000);
       }
+      
     } catch (error) {
       setErrors({ entityEmail: t("register.errors.server_error") });
     } finally {
@@ -64,8 +69,7 @@ const RegisterPageComponent = () => {
     cif: Yup.string().required(t("register.errors.required")).matches(/^[A-Z]\d{8}$/, t("register.errors.invalid_cif")),
     socialReason: Yup.string().required(t("register.errors.required")),
     entityEmail: Yup.string().required(t("register.errors.required")).email(t("register.errors.email")),
-    entityPhone: Yup.string().required(t("register.errors.required")).test("is-valid-phone", t("register.errors.phone_format"), value =>isValidPhoneNumber(value || "")),
-    country: Yup.string().required(t("register.errors.required")),
+    entityPhone: Yup.string().required(t("register.errors.required")).test("is-es-phone", t("register.errors.phone_format"), value => {return value?.startsWith("+34") && isValidPhoneNumber(value || "");}),
     street: Yup.string().required(t("register.errors.required")),
     streetNumber: Yup.string().required(t("register.errors.required")),
     postalCode: Yup.string().required(t("register.errors.required")).matches(/^\d{5}$/, t("register.errors.invalid_postal")),
@@ -76,7 +80,8 @@ const RegisterPageComponent = () => {
     managerName: Yup.string().required(t("register.errors.required")),
     managerSurname: Yup.string().required(t("register.errors.required")),
     managerEmail: Yup.string().required(t("register.errors.required")).email(t("register.errors.email")),    
-    managerPhone: Yup.string().required(t("register.errors.required")).test("is-valid-phone", t("register.errors.phone_format"), value =>isValidPhoneNumber(value || "")),});
+    managerPhone: Yup.string().required(t("register.errors.required")).test("is-es-phone", t("register.errors.phone_format"), value => {return value?.startsWith("+34") && isValidPhoneNumber(value || "");}),
+  });
 
   return (
     <section
@@ -105,11 +110,17 @@ const RegisterPageComponent = () => {
         className="card shadow-sm rounded-4 px-4 py-3"
         style={{ width: "100%", maxWidth: "960px" }}
       >
-        <Formik
+        {successMessage ? (
+      <div className="alert alert-success text-center">
+        {successMessage}
+      </div>
+      ) : (       
+      
+      <Formik
           initialValues={initialValuesForm}
           validationSchema={registerSchema}
           onSubmit={onSubmit}
-        >
+          >                
           <Form>
             {/* Cabecera */}
             <div className="text-center mb-3">
@@ -141,7 +152,7 @@ const RegisterPageComponent = () => {
 
             {/* Datos de la entidad */}
             <div className="row g-2 mb-2">
-              <div className="col-md-4">
+              <div className="col-md-8">
                 <label className="form-label">{t("register.entity_name")}</label>
                 <Field name="companyName" type="text" className="form-control" />
                 <ErrorMessage name="companyName" component={ErrorComponent} />
@@ -150,10 +161,8 @@ const RegisterPageComponent = () => {
                 <label className="form-label">{t("register.social_reason")}</label>
                 <Field name="socialReason" type="text" className="form-control" />
                 <ErrorMessage name="socialReason" component={ErrorComponent} />
-              </div>
-              <div className="col-md-4">
-                <CountrySelectField name="country" label={t("register.country")} />
-              </div>
+              </div>   
+                       
             </div>
 
             <div className="row g-2 mb-2">
@@ -188,18 +197,10 @@ const RegisterPageComponent = () => {
                 <label className="form-label">{t("register.postal_code")}</label>
                 <Field name="postalCode" type="text" className="form-control" />
                 <ErrorMessage name="postalCode" component={ErrorComponent} />
-              </div>
-              <div className="col-md-2">
-                <label className="form-label">{t("register.city")}</label>
-                <Field name="city" type="text" className="form-control" />
-                <ErrorMessage name="city" component={ErrorComponent} />
-              </div>
-              <div className="col-md-2">
-                <label className="form-label">{t("register.province")}</label>
-                <Field name="province" type="text" className="form-control" />
-                <ErrorMessage name="province" component={ErrorComponent} />
-              </div>
+              </div>   
+              <ProvinceMunicipalitySelect/>          
             </div>
+
             <div className="mt-3 mb-2">
               <label className="form-label fw-semibold text-uppercase text-primary">
                 {t("register.manager_data")}
@@ -242,6 +243,7 @@ const RegisterPageComponent = () => {
             </div>
           </Form>
         </Formik>
+      )}
         
       </div>
       </div>
