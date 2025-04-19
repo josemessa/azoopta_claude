@@ -263,9 +263,6 @@ const RegisterUserComponent = () => {
                     )
                   }
                 </Field>
-
-
-
               </div>
 
               <PasswordFields />
