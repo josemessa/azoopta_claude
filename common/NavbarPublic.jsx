@@ -3,12 +3,19 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Logo from "../src/assets/azoopta-white.png";
 import LogoNoname from "../src/assets/logo-white.png";
+import huellas from "../src/assets/huellas3.webp"
 
 const Navbar = ({ onLoginClick, onRegisterClick }) => {
   const { t } = useTranslation();
 
   return (
-    <nav className="navbar navbar-expand-lg bg-primary px-4 shadow-sm">
+    <nav className="navbar navbar-expand-lg bg-primary px-4 shadow-sm"
+     style={{
+            backgroundImage: `url(${huellas})`,
+            backgroundRepeat: "no-repeat",
+            backgroundPosition: "center",
+            backgroundSize: "cover"
+          }}>
       <div className="container-fluid d-flex align-items-center justify-content-center">
         {/* Logo */}
         <Link className="navbar-brand d-flex align-items-center gap-3 text-white" to="/">

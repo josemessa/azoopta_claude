@@ -3,12 +3,19 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import LogoNoname from "../src/assets/logo-white.png";
 import Logo from "../src/assets/azoopta-white.png";
+import huellas from "../src/assets/huellas3.webp"
 
 const Footer = () => {
   const { t } = useTranslation();
 
   return (
-    <footer className="bg-dark text-white pt-4 pb-3 mt-auto">
+    <footer className="bg-dark text-white pt-4 pb-3 mt-auto"
+    style={{
+        backgroundImage: `url(${huellas})`,
+        backgroundRepeat: "no-repeat",
+        backgroundPosition: "center",
+        backgroundSize: "cover"
+      }}>
       <div className="container text-center text-md-start">
         <div className="row">
           {/* Logo + descripción */}
