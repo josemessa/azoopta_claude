@@ -29,7 +29,7 @@ const LoginPageComponent = () => {
 
   const onSubmit = async (values, { setSubmitting, setErrors }) => {
     try {
-      const response = await fetch("http://localhost:3001/entity/login", {
+      const response = await fetch("http://localhost:3001/auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",        
@@ -42,22 +42,33 @@ const LoginPageComponent = () => {
       if (!response.ok) {
         console.warn("Error del backend:", data);
         setErrors({ email: data.message || t("register.errors.invalid_credentials") });
-      } else {           
+      } else {
         dispatch(loginSuccess({
           entity: data.data,
           token: data.token,
         }));
-        localStorage.setItem("authData", JSON.stringify(data.data)); // solo datos de usuario
-        localStorage.setItem("token", data.token);                         
-        navigate("/profile");
+  
+        localStorage.setItem("authData", JSON.stringify(data.data));
+        localStorage.setItem("token", data.token);
+  
+        // 🔁 Redirección por rol
+        if (data.data.role === "admin") {
+          navigate("/profile");
+        } else if (data.data.role === "user") {
+          navigate("/");
+        } else {
+          // rol por defecto, por si acaso
+          navigate("/");
+        }
       }
     } catch (error) {
-      console.error("Error al hacer register:", error);
+      console.error("Error al hacer login:", error);
       setErrors({ email: t("register.errors.server_error") });
     } finally {
       setSubmitting(false);
     }
   };
+  
 
   return (
     <section className="vh-100" >

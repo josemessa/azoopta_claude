@@ -17,12 +17,12 @@ const PublicLayout = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-
   const handleCloseLogin = () => setShowLogin(false);
   const handleShowLogin = () => setShowLogin(true);
-
   const handleShowRegisterType = () => setShowRegisterType(true);
   const handleCloseRegisterType = () => setShowRegisterType(false);
+  const [loginMessage, setLoginMessage] = useState("");
+
 
   const handleRegisterChoice = (type) => {
     handleCloseRegisterType();
@@ -49,16 +49,16 @@ const PublicLayout = () => {
 
   const onSubmit = async (values, { setSubmitting, setErrors }) => {
     try {
-      const response = await fetch("http://localhost:3001/entity/login", {
+      const response = await fetch("http://localhost:3001/auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(values),
       });
-
+  
       const data = await response.json();
-
+  
       if (!response.ok) {
         console.warn("Error del backend:", data);
         setErrors({ email: data.message || t("register.errors.invalid_credentials") });
@@ -71,8 +71,24 @@ const PublicLayout = () => {
         );
         localStorage.setItem("authData", JSON.stringify(data.data));
         localStorage.setItem("token", data.token);
-        handleCloseLogin();
-        navigate("/dashboard");
+        setLoginMessage(t("login.success"));
+
+        setTimeout(() => {
+          setLoginMessage("");
+          handleCloseLogin();
+        
+          const role = data.data.role;
+          if (role === "admin") {
+            navigate("/profile");
+          } else if (role === "user") {
+            navigate("/");
+          } else if (role === "entity") {
+            navigate("/dashboard");
+          } else {
+            navigate("/");
+          }
+        }, 3000);
+        
       }
     } catch (error) {
       console.error("Error al iniciar sesión:", error);
@@ -81,6 +97,7 @@ const PublicLayout = () => {
       setSubmitting(false);
     }
   };
+  
 
   return (
     <div className="d-flex flex-column min-vh-100">
@@ -99,6 +116,14 @@ const PublicLayout = () => {
           <Modal.Title>{t("login.submit")}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
+        {loginMessage ? (
+            <div className="text-center">
+              <div className="animated-check">✅</div>
+              <div className="alert alert-success">
+                {loginMessage}
+              </div>
+            </div>
+          ) : (
           <Formik
             initialValues={initialValues}
             validationSchema={validationSchema}
@@ -161,6 +186,7 @@ const PublicLayout = () => {
               </Form>
             )}
           </Formik>
+        )}
         </Modal.Body>
       </Modal>
 

@@ -56,3 +56,25 @@ $secondary: #3dc0c2;   // Morado como acento
 .btn{
   background-color: var($secondary) !important;
 }
+
+
+@keyframes pop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animated-check {
+  font-size: 3rem;
+  color: #28a745;
+  animation: pop 0.5s ease-out;
+  margin-bottom: 1rem;
+}
