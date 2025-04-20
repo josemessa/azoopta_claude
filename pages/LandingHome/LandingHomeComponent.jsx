@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Form, Card, Button, Pagination } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { mockPets } from "../../src/mocks/animales-mock";
@@ -45,6 +45,9 @@ const LandingHome = () => {
     }));
     setCurrentPage(1);
   };
+  useEffect(() => {
+    localStorage.setItem("favoritePets", JSON.stringify(favoritePets));
+  }, [favoritePets]);
 
   const razas = () => {
     if (filtros.type === "Perro") return t("filters.breeds.dog", { returnObjects: true });

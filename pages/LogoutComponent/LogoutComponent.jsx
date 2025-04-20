@@ -10,27 +10,18 @@ const LogoutPageComponent = () => {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    dispatch(logout()); // Limpia Redux
+    dispatch(logout()); 
     localStorage.clear();
     sessionStorage.clear();
   
     const timer = setTimeout(() => {
-      navigate("/login");
+      navigate("/");
     }, 3000);
   
     return () => clearTimeout(timer);
   }, [dispatch, navigate]);
   
-  useEffect(() => {
-    localStorage.clear();
-    sessionStorage.clear();
-    const timer = setTimeout(() => {
-      navigate("/login");
-    }, 3000);
-
-    return () => clearTimeout(timer);
-  }, [navigate]);
-
+  
   return (
     <section
       className="d-flex justify-content-center align-items-center position-relative"

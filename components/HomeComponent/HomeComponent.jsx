@@ -9,9 +9,9 @@ const HomeComponent = () => {
   const { t } = useTranslation();
   const [collapsed, setCollapsed] = useState(false);
 
-  const { entityData } = useSelector((state) => state.auth);
+  const { userData } = useSelector((state) => state.auth);
 
-  console.log( entityData)
+  console.log( userData)
 
   const toggleSidebar = () => {
     setCollapsed(!collapsed);
@@ -72,7 +72,7 @@ const HomeComponent = () => {
             data-bs-toggle="dropdown"
             aria-expanded="false"
           >
-            {entityData?.name || "Usuario"}
+            {userData?.name || "Usuario"}
           </button>
           <ul className="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
           <li>

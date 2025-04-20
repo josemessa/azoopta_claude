@@ -8,19 +8,19 @@ import { loginSuccess } from "../../src/redux/slices/authSlice";
 
 const ProfilePage = () => {
   const { t } = useTranslation();
-  const { entityData } = useSelector((state) => state.auth);
+  const { userData } = useSelector((state) => state.auth);
   const [isEditing, setIsEditing] = useState(false);
   const [logo, setLogo] = useState(null);
   const [preview, setPreview] = useState(null);
   const dispatch = useDispatch();
 
   useEffect(() => {
-    if (entityData?.logo) {
-      setPreview(entityData.logo);
+    if (userData?.logo) {
+      setPreview(userData.logo);
     }
-  }, [entityData]);
+  }, [userData]);
 
-  if (!entityData) return <p>{t("profile.loading")}</p>;
+  if (!userData) return <p>{t("profile.loading")}</p>;
 
   const fields = [
     { name: "agency_type", label: t("profile.agency_type") },
@@ -55,7 +55,7 @@ const ProfilePage = () => {
           <Formik
             enableReinitialize
             initialValues={fields.reduce((acc, field) => {
-              acc[field.name] = entityData[field.name] || "";
+              acc[field.name] = userData[field.name] || "";
               return acc;
             }, {})}
             onSubmit={async (values) => {
@@ -72,7 +72,7 @@ const ProfilePage = () => {
                   formData.append("logo", logo);
                 }
             
-                const response = await fetch(`http://localhost:3001/entity/update/${entityData._id}`, {
+                const response = await fetch(`http://localhost:3001/entity/update/${userData._id}`, {
                   method: "PUT",
                   headers: {
                     Authorization: `Bearer ${localStorage.getItem("token")}`,

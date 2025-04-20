@@ -125,15 +125,36 @@
         "young": "Young",
         "adult": "Adult"
       }
-    },
-      "sidebar": {
-      "title": "Panel",
-      "dashboard": "Dashboard",
-      "profile": "Profile",
+    },    
+    "sidebar": {
+      "title": "Admin Panel",
+      "home": "Home",
+      "reports": "Reports",
       "settings": "Settings",
-      "support": "Support",
-      "logout": "Log out"
-    },
+      "animals": {
+        "title": "Animals",
+        "available": "Available for adoption",
+        "adopted": "Adopted",
+        "types": "Types and breeds"
+      },
+      "vetAgenda": {
+        "title": "Veterinary agenda",
+        "appointments": "Medical appointments",
+        "vaccines": "Vaccinations",
+        "history": "Medical history"
+      },
+      "volunteers": {
+        "title": "Volunteering",
+        "manage": "Volunteer management",
+        "shifts": "Shifts and schedules"
+      },
+      "adoptions": {
+        "title": "Adoptions",
+        "requests": "Adoption requests",
+        "tracking": "Follow-up"
+      }
+    },   
+    
     "navbar": {
       "profile": "Profile",
       "settings": "Settings",
@@ -246,6 +267,16 @@
         "contact": "Contact",
         "follow_us": "Follow us",
         "rights": "All rights reserved."
-      }  
+      },
+      "dropdown": {
+        "adminprofile": "Admin Profile",
+        "adminpanel": "Management Panel",
+         "favourites": "My furry candidates"
+      },
+       "favorites": {
+        "title": "My Favorites",
+        "noFavorites": "You have no animals in your favorites list.",
+        "remove": "Remove from favorites"
+      }
 }
   

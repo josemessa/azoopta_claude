@@ -79,11 +79,9 @@ const PublicLayout = () => {
         
           const role = data.data.role;
           if (role === "admin") {
-            navigate("/profile");
+            navigate("/main");
           } else if (role === "user") {
             navigate("/");
-          } else if (role === "entity") {
-            navigate("/dashboard");
           } else {
             navigate("/");
           }

@@ -91,15 +91,8 @@
           "phone_format": "Introduce un número de teléfono válido de España"
         }
       },    
-      "sidebar": {
-          "title": "Panel",
-          "dashboard": "Inicio",
-          "profile": "Perfil",
-          "settings": "Configuración",
-          "support": "Soporte",
-          "logout": "Cerrar sesión"
-      },      
-      "logout": {
+        
+      "logout": {       
         "goodbye": "¡Hasta pronto!",
         "redirecting": "Estás siendo redirigido al inicio de sesión..."
       },  
@@ -244,5 +237,45 @@
         "contact": "Contacto",
         "follow_us": "Síguenos",
         "rights": "Todos los derechos reservados."
-      }
+      },
+      "dropdown": {
+        "adminprofile": "Perfil de administrador",
+        "adminpanel": "Panel de gestión",
+        "favourites": "Mis candidatos peludos"
+      },
+      "favorites": {
+      "title": "Mis favoritos",
+      "noFavorites": "No tienes animales en tu lista de favoritos.",
+      "remove": "Eliminar de favoritos"
+    },
+      "sidebar": {
+        "title": "Panel de administración",
+        "home": "Inicio",
+        "reports": "Informes",
+        "settings": "Ajustes",
+        "animals": {
+          "title": "Animales",
+          "available": "En adopción",
+          "adopted": "Adoptados",
+          "types": "Tipos y razas"
+        },
+        "vetAgenda": {
+          "title": "Agenda veterinaria",
+          "appointments": "Citas médicas",
+          "vaccines": "Vacunaciones",
+          "history": "Historial clínico"
+        },
+        "volunteers": {
+          "title": "Voluntariado",
+          "manage": "Gestión de voluntarios",
+          "shifts": "Turnos y horarios"
+        },
+        "adoptions": {
+          "title": "Adopciones",
+          "requests": "Solicitudes",
+          "tracking": "Seguimiento"
+        }
+      }  
+    
+
     }
