@@ -13,13 +13,15 @@ import {
   FaBars,
   FaAngleLeft,
 } from "react-icons/fa";
-import Logo from "../src/assets/azoopta-white.png";
-
+import { useSelector } from "react-redux";
+import defaultLogo from "../src/assets/azoopta-white.png";
 
 const Sidebar = ({ collapsed, setCollapsed }) => {
-    const toggleSidebar = () => setCollapsed(!collapsed);
+  const toggleSidebar = () => setCollapsed(!collapsed);
   const { t } = useTranslation();
   const [openSection, setOpenSection] = useState(null);
+  const { userData } = useSelector((state) => state.auth);
+
   const toggleSection = (section) => setOpenSection(section);
   const closeSection = () => setOpenSection(null);
 
@@ -60,6 +62,10 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     },
   };
 
+  const logoUrl = userData?.logo
+    ? `http://localhost:3001${userData.logo}`
+    : defaultLogo;
+
   return (
     <div
       className={`sidebar bg-dark text-white d-flex flex-column justify-content-between p-3 ${collapsed ? "collapsed" : ""}`}
@@ -80,8 +86,18 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
           {collapsed ? <FaBars /> : <FaAngleLeft />}
         </button>
 
-        {!collapsed && <h4 className="mt-2">🐾 {t("sidebar.title")}</h4>}
+        {/* Logo superior grande */}
+        {!collapsed && (
+          <div className="d-flex justify-content-center align-items-center mt-3">
+            <img
+              src={logoUrl}
+              alt="Entidad Logo"
+              style={{ height: "120px", objectFit: "contain", maxWidth: "100%" }}
+            />
+          </div>
+        )}
 
+        {/* Enlaces del sidebar */}
         <Link
           to="/main"
           className={`nav-link text-white d-flex align-items-center ${collapsed ? "justify-content-center" : "gap-2"}`}
@@ -139,14 +155,16 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
         </Link>
       </div>
 
-      {/* Logo final adaptado */}
+      {/* Logo inferior (rotado si está colapsado) */}
+      {/* Logo inferior (no cambia, siempre el logo de Azoopta) */}
         <div className="sidebar-logo-wrapper">
-            <img
-                src={Logo}
-                alt="Azoopta"
-                className={`azoopta-logo ${collapsed ? "vertical" : ""}`}
-            />
+          <img
+            src={defaultLogo} // Este es fijo
+            alt="Azoopta"
+            className={`azoopta-logo ${collapsed ? "vertical" : ""}`}
+          />
         </div>
+
 
       {/* Estilos internos */}
       <style jsx="true">{`
@@ -177,27 +195,27 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
         .submenu a:hover {
           text-decoration: underline;
         }
+
         .sidebar-logo-wrapper {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 80px;
-        margin-top: auto;
-        margin-bottom: 10px;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          height: 80px;
+          margin-top: auto;
+          margin-bottom: 10px;
         }
 
         .azoopta-logo {
-        height: 40px;
-        transition: all 0.3s ease;
+          height: 40px;
+          transition: all 0.3s ease;
         }
 
         .azoopta-logo.vertical {
-        transform: rotate(-90deg);
-        transform-origin: center;
-        height: 60px;
-        margin-bottom: 3rem
+          transform: rotate(-90deg);
+          transform-origin: center;
+          height: 60px;
+          margin-bottom: 3rem;
         }
-
       `}</style>
     </div>
   );

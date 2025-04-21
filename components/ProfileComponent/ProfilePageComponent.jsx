@@ -20,10 +20,13 @@ const ProfilePage = () => {
 
 
   useEffect(() => {
-    if (userData?.logo) {
-      setPreview(userData.logo);
+    if (userData?.logo && !userData.logo.startsWith("blob:")) {
+      setPreview(`http://localhost:3001${userData.logo}`);
+    } else {
+      setPreview(null);
     }
   }, [userData]);
+  
 
   if (!userData) return <p>{t("profile.loading")}</p>;
 
@@ -182,20 +185,24 @@ const ProfilePage = () => {
                             onChange={(e) => {
                               const file = e.target.files[0];
                               if (file) {
+                                const objectUrl = URL.createObjectURL(file);
                                 const img = new Image();
-                                img.src = URL.createObjectURL(file);
+                                img.src = objectUrl;
+                            
                                 img.onload = () => {
                                   if (img.width > 1080 || img.height > 1080) {
-                                    alert("The image must be 600x600 pixels or less.");
+                                    alert("La imagen debe tener 1080x1080 píxeles o menos.");
                                     e.target.value = null;
+                                    URL.revokeObjectURL(objectUrl); // Limpieza
                                   } else {
-                                    const url = URL.createObjectURL(file);
-                                    setPreview(url);
+                                    setPreview(objectUrl); // Blob para edición
                                     setLogo(file);
                                   }
                                 };
                               }
                             }}
+                            
+                            
                           />
                           {preview && (
                             <img
@@ -208,11 +215,12 @@ const ProfilePage = () => {
                         </>
                       ) : (
                         <img
-                        src={preview ? `http://localhost:3001${preview}` : defaultLogo}
+                        src={preview || defaultLogo}
                         alt="Logo"
                         className="img-thumbnail mt-2"
                         style={{ maxWidth: "200px", maxHeight: "200px" }}
                       />
+
                       )}
                     </div>
                     <LanguageSelector />
