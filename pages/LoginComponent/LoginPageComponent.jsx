@@ -56,10 +56,7 @@ const LoginPageComponent = () => {
           navigate("/profile");
         } else if (data.data.role === "user") {
           navigate("/");
-        } else {
-          // rol por defecto, por si acaso
-          navigate("/");
-        }
+        } 
       }
     } catch (error) {
       console.error("Error al hacer login:", error);

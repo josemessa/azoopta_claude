@@ -11,7 +11,6 @@ const HomeComponent = () => {
 
   const { userData } = useSelector((state) => state.auth);
 
-  console.log( userData)
 
   const toggleSidebar = () => {
     setCollapsed(!collapsed);

@@ -5,6 +5,7 @@ import { Formik, Form, Field } from "formik";
 import LanguageSelector from "../../common/LanguageSelector";
 import defaultLogo from "../../src/assets/logo-noname.png"; // Ajusta la ruta si es diferente
 import { loginSuccess } from "../../src/redux/slices/authSlice";
+import { useNavigate } from "react-router-dom";
 
 const ProfilePage = () => {
   const { t } = useTranslation();
@@ -12,7 +13,11 @@ const ProfilePage = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [logo, setLogo] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [successMessage, setSuccessMessage] = useState("");
+
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+
 
   useEffect(() => {
     if (userData?.logo) {
@@ -22,6 +27,7 @@ const ProfilePage = () => {
 
   if (!userData) return <p>{t("profile.loading")}</p>;
 
+  
   const fields = [
     { name: "agency_type", label: t("profile.agency_type") },
     { name: "name", label: t("profile.name") },
@@ -52,6 +58,11 @@ const ProfilePage = () => {
 
       <div className="card shadow-sm border-0">
         <div className="card-body">
+        {successMessage && (
+            <div className="alert alert-success" role="alert">
+              {successMessage}
+            </div>
+          )}
           <Formik
             enableReinitialize
             initialValues={fields.reduce((acc, field) => {
@@ -83,18 +94,23 @@ const ProfilePage = () => {
                 if (!response.ok) throw new Error("Error al actualizar");
             
                 const result = await response.json();
-                const newToken = response.headers.get("refresh-short-token");
+                const newToken = response.headers.get("refresh-short-token");           
+
                 if (newToken) {
                   localStorage.setItem("token", newToken);
-                }
-                localStorage.setItem("authData", JSON.stringify(result));
+                }               
+                localStorage.setItem("authData", JSON.stringify(result.data));
+
                 dispatch(loginSuccess({
-                      entity: result,
+                      entity: result.data,
                       token: newToken,
                     }));
-
-                console.log("Actualizado correctamente:", result);            
                 setIsEditing(false);
+                setSuccessMessage("Los cambios se han guardado correctamente.");
+                setTimeout(() => {
+                  setSuccessMessage("");
+                  navigate("/profile")
+                }, 3000); // El mensaje desaparecerá después de 5 segundos                
               } catch (err) {
                 console.error("Error en la actualización:", err);
                 alert("Hubo un error al guardar los datos.");
@@ -102,7 +118,9 @@ const ProfilePage = () => {
             }}
             
           >
+          
             {({ values }) => (
+              
               <Form>
                 <div className="container p-3 p-md-4">
                   <div className="row">

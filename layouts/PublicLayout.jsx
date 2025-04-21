@@ -82,9 +82,7 @@ const PublicLayout = () => {
             navigate("/main");
           } else if (role === "user") {
             navigate("/");
-          } else {
-            navigate("/");
-          }
+          } 
         }, 3000);
         
       }

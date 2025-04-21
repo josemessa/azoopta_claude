@@ -30,30 +30,41 @@ function App() {
   }, []);
   return (
     <BrowserRouter>
-      <Routes>
-        {/* Rutas públicas */}
-        <Route path="/" element={<PublicLayout />}> 
+    <Routes>
+      {/* Rutas públicas */}
+      <Route path="/" element={<PublicLayout />}> 
         <Route index element={<LandingHome />} />
         <Route path="/pet/:id" element={<PetDetails />} />
         <Route path="/search-location" element={<SearchByLocation />} />
         <Route path="/favourites" element={<FavoritePets />} />
-        </Route>
-        <Route path="/register" element={<RegisterPageComponent />} />
-        <Route path="/register-user" element={<RegisterUserComponent />} />
-        <Route path="/logout" element={<LogoutPageComponent />} />
-
-        {/* Rutas privadas (con sidebar permanente) */}
+      </Route>
+  
+      <Route path="/register" element={<RegisterPageComponent />} />
+      <Route path="/register-user" element={<RegisterUserComponent />} />
+      <Route path="/logout" element={<LogoutPageComponent />} />
+  
+      {/* Rutas privadas: el layout es independiente, y cada página va protegida */}
+      <Route element={<PrivateLayout />}>
         <Route
+          path="/profile"
           element={
             <PrivateRoute>
-              <PrivateLayout />
+              <ProfilePage />
             </PrivateRoute>
-          }>        
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/main" element={<MainPageAdmin />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+          }
+        />
+        <Route
+          path="/main"
+          element={
+            <PrivateRoute>
+              <MainPageAdmin />
+            </PrivateRoute>
+          }
+        />
+      </Route>
+    </Routes>
+  </BrowserRouter>
+  
   );
 }
 

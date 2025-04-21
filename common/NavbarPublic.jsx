@@ -17,7 +17,7 @@ const Navbar = ({ onLoginClick, onRegisterClick }) => {
     dispatch(logout());
     navigate("/");
   };
-console.log(userData)
+  
   const handleRedirect = (destination) => {
     navigate(destination);
   };
