@@ -135,6 +135,7 @@
         "title": "Animals",
         "available": "Available for adoption",
         "adopted": "Adopted",
+        "newAnimal": "New entry record",
         "types": "Types and breeds"
       },
       "vetAgenda": {

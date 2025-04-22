@@ -257,6 +257,7 @@
           "title": "Animales",
           "available": "En adopción",
           "adopted": "Adoptados",
+          "newAnimal": "Nuevo registro de entrada",
           "types": "Tipos y razas"
         },
         "vetAgenda": {

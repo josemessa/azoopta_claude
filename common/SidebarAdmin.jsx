@@ -33,6 +33,8 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
         { to: "/animals/available", label: t("sidebar.animals.available") },
         { to: "/animals/adopted", label: t("sidebar.animals.adopted") },
         { to: "/animals/types", label: t("sidebar.animals.types") },
+        { to: "/animals/new-animal", label: t("sidebar.animals.newAnimal") },
+
       ],
     },
     agenda: {
