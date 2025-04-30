@@ -266,7 +266,15 @@
       "address": "Address",
       "latitude": "Latitude",
       "longitude": "Longitude"
-    }
+    },
+    "select": {
+    "type": "Select a type",
+    "breed": "Select a breed",
+    "size": "Select a size",
+    "age": "Select an age",
+    "gender": "Select a gender",
+    "activityLevel": "Select activity level"
+  }
 
     ,
     "general": {

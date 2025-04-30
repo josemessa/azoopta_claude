@@ -10,14 +10,10 @@ const PrivateLayout = () => {
   if (!userData) return null;
 
   const [collapsed, setCollapsed] = useState(false);
-  const [isMobileOpen, setIsMobileOpen] = useState(false); // 👈 NUEVO estado
-
-  // Solo aplica margen si NO es móvil
-  const shouldAddMargin = window.innerWidth >= 768;
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   return (
-    <div className="d-flex" id="home-wrapper" style={{ minHeight: "100vh" }}>
-      {/* Sidebar con nuevos props */}
+    <div className="d-flex" id="home-wrapper" style={{ height: "100vh", overflow: "hidden" }}>
       <Sidebar
         collapsed={collapsed}
         setCollapsed={setCollapsed}
@@ -25,15 +21,10 @@ const PrivateLayout = () => {
         setIsMobileOpen={setIsMobileOpen}
       />
 
-      {/* Contenido principal */}
       <div
         className="flex-grow-1 d-flex flex-column"
-        style={{
-          width: "100%",
-          transition: "all 0.3s ease",
-        }}        
+        style={{ width: "100%", height: "100vh", overflowY: "auto", transition: "all 0.3s ease" }}
       >
-        {/* Barra superior */}
         <nav className="navbar navbar-light bg-light px-4 shadow-sm d-flex justify-content-between align-items-center">
           <div className="dropdown ms-auto">
             <button
@@ -68,7 +59,6 @@ const PrivateLayout = () => {
           </div>
         </nav>
 
-        {/* Contenido de la página */}
         <main className="p-4 flex-grow-1 bg-light">
           <Outlet />
         </main>
