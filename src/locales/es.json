@@ -120,7 +120,21 @@
         "city": "Ciudad",
         "province": "Provincia",
         "logo_label": "Logo representativo"
-      },        
+      },    
+      "animals": {
+        "add_new": "Añadir nuevo animal",
+        "save": "Guardar animal",
+        "success_message": "Animal añadido correctamente.",
+        "error_message": "No se pudo guardar el animal"
+      },
+      "shelter": {
+        "name": "Nombre del refugio",
+        "province": "Provincia",
+        "address": "Dirección",
+        "latitude": "Latitud",
+        "longitude": "Longitud"
+      }
+      ,    
       "filters": {
         "title": "Busqueda por caracteristicas",
         "type": "Tipo de animal",
@@ -192,29 +206,39 @@
       "back": {
         "home": "Volver al inicio"
       },        
-      "pet": {
-        "notFound": "Mascota no encontrada",
-        "years": "años",
-        "specialNeedsBadge": "Necesidades especiales",
-        "infoTitle": "Información del animal",
-        "gender": "Sexo",
-        "neutered": "Esterilizado",
-        "vaccinated": "Vacunado",
-        "microchip": "Microchip",
-        "chipNumber": "Número de chip",
-        "dogFriendly": "Compatible con perros",
-        "catFriendly": "Compatible con gatos",
-        "activityLevel": "Nivel de actividad",
-        "specialNeeds": "Cuidados especiales",
-        "arrivalDate": "Fecha de llegada",
-        "shelterTitle": "Asociación",
-        "requestInfo": "Solicitar información",
-        "adopt": "Quiero adoptar a ",
-        "scheduleVisit": "Concertar una visita",
-        "infoPrompt": "Por favor, déjanos tus datos y la protectora se pondrá en contacto contigo para darte más información sobre {{name}}.",
-        "adoptPrompt": "¿Estás listo para adoptar a {{name}}? Rellena el formulario y la protectora contactará contigo pronto.",
-        "visitPrompt": "¿Quieres venir a conocer a {{name}}? Rellena este formulario y nos pondremos en contacto contigo para fijar la cita."
-      },
+    "pet": {
+      "notFound": "Mascota no encontrada",
+      "years": "años",
+      "specialNeedsBadge": "Necesidades especiales",
+      "infoTitle": "Información del animal",
+      "name": "Nombre",
+      "type": "Tipo (Perro, Gato...)",
+      "breed": "Raza",
+      "size": "Tamaño",
+      "age": "Edad",
+      "gender": "Sexo",
+      "description": "Descripción",
+      "neutered": "Esterilizado",
+      "vaccinated": "Vacunado",
+      "microchip": "Microchip",
+      "chipNumber": "Número de chip",
+      "dogFriendly": "Compatible con perros",
+      "catFriendly": "Compatible con gatos",
+      "activityLevel": "Nivel de actividad",
+      "specialNeeds": "Cuidados especiales",
+      "arrivalDate": "Fecha de llegada",
+      "shelterTitle": "Datos del refugio",
+      "images": "Imágenes",
+      "imageUrl": "URL de imagen",
+      "addImage": "Añadir imagen",
+      "requestInfo": "Solicitar información",
+      "adopt": "Quiero adoptar a ",
+      "scheduleVisit": "Concertar una visita",
+      "infoPrompt": "Por favor, déjanos tus datos y la protectora se pondrá en contacto contigo para darte más información sobre {{name}}.",
+      "adoptPrompt": "¿Estás listo para adoptar a {{name}}? Rellena el formulario y la protectora contactará contigo pronto.",
+      "visitPrompt": "¿Quieres venir a conocer a {{name}}? Rellena este formulario y nos pondremos en contacto contigo para fijar la cita."
+    },
+
       "form": {
         "name": "Nombre",
         "namePlaceholder": "Tu nombre completo",
@@ -258,7 +282,12 @@
           "available": "En adopción",
           "adopted": "Adoptados",
           "newAnimal": "Nuevo registro de entrada",
-          "types": "Tipos y razas"
+          "types": "Tipos y razas",
+          "add_new": "Añadir nuevo animal",
+          "save": "Guardar animal",
+          "success_message": "Animal añadido correctamente.",
+          "error_message": "No se pudo guardar el animal"
+          
         },
         "vetAgenda": {
           "title": "Agenda veterinaria",

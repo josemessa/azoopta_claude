@@ -8,20 +8,30 @@ const PrivateLayout = () => {
   const { t } = useTranslation();
   const { userData } = useSelector((state) => state.auth);
   if (!userData) return null;
-  const [collapsed, setCollapsed] = useState(false); // 👈 nuevo estado de colapso
+
+  const [collapsed, setCollapsed] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false); // 👈 NUEVO estado
+
+  // Solo aplica margen si NO es móvil
+  const shouldAddMargin = window.innerWidth >= 768;
 
   return (
     <div className="d-flex" id="home-wrapper" style={{ minHeight: "100vh" }}>
-      {/* Sidebar con props */}
-      <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
+      {/* Sidebar con nuevos props */}
+      <Sidebar
+        collapsed={collapsed}
+        setCollapsed={setCollapsed}
+        isMobileOpen={isMobileOpen}
+        setIsMobileOpen={setIsMobileOpen}
+      />
 
-      {/* Contenido principal con margen dinámico */}
+      {/* Contenido principal */}
       <div
         className="flex-grow-1 d-flex flex-column"
         style={{
-          marginLeft: collapsed ? "80px" : "280px",
-          transition: "margin-left 0.3s ease",
-        }}
+          width: "100%",
+          transition: "all 0.3s ease",
+        }}        
       >
         {/* Barra superior */}
         <nav className="navbar navbar-light bg-light px-4 shadow-sm d-flex justify-content-between align-items-center">
@@ -58,7 +68,7 @@ const PrivateLayout = () => {
           </div>
         </nav>
 
-        {/* Contenido de las páginas hijas */}
+        {/* Contenido de la página */}
         <main className="p-4 flex-grow-1 bg-light">
           <Outlet />
         </main>

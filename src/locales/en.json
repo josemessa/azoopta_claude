@@ -155,7 +155,13 @@
         "tracking": "Follow-up"
       }
     },   
-    
+    "animals": {
+    "add_new": "Add new animal",
+    "save": "Save animal",
+    "success_message": "Animal added successfully.",
+    "error_message": "Failed to save the animal."
+  }
+  ,
     "navbar": {
       "profile": "Profile",
       "settings": "Settings",
@@ -227,7 +233,13 @@
       "years": "years",
       "specialNeedsBadge": "Special Needs",
       "infoTitle": "Animal Information",
+      "name": "Name",
+      "type": "Type (Dog, Cat...)",
+      "breed": "Breed",
+      "size": "Size",
+      "age": "Age",
       "gender": "Gender",
+      "description": "Description",
       "neutered": "Neutered",
       "vaccinated": "Vaccinated",
       "microchip": "Microchip",
@@ -237,14 +249,26 @@
       "activityLevel": "Activity Level",
       "specialNeeds": "Special Needs",
       "arrivalDate": "Arrival Date",
-      "shelterTitle": "Shelter",
+      "shelterTitle": "Shelter Information",
+      "images": "Images",
+      "imageUrl": "Image URL",
+      "addImage": "Add Image",
       "requestInfo": "Request more information",
       "adopt": "I want to adopt ",
       "scheduleVisit": "Schedule a Visit",
-       "visitPrompt": "Want to meet {{name}} in person? Fill out this form and we'll contact you to arrange a visit.",
+      "visitPrompt": "Want to meet {{name}} in person? Fill out this form and we'll contact you to arrange a visit.",
       "infoPrompt": "Please leave your details and the shelter will contact you to provide more information about {{name}}.",
       "adoptPrompt": "Ready to adopt {{name}}? Fill out the form and the shelter will get in touch with you soon."
-    },
+      },
+      "shelter": {
+      "name": "Shelter Name",
+      "province": "Province",
+      "address": "Address",
+      "latitude": "Latitude",
+      "longitude": "Longitude"
+    }
+
+    ,
     "general": {
       "yes": "Yes",
       "no": "No"

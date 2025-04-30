@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -16,14 +16,24 @@ import {
 import { useSelector } from "react-redux";
 import defaultLogo from "../src/assets/azoopta-white.png";
 
-const Sidebar = ({ collapsed, setCollapsed }) => {
-  const toggleSidebar = () => setCollapsed(!collapsed);
+const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => {
+  const toggleSidebar = () => {
+    if (window.innerWidth < 768) {
+      setIsMobileOpen(!isMobileOpen);
+    } else {
+      setCollapsed(!collapsed);
+    }
+  };
+
   const { t } = useTranslation();
-  const [openSection, setOpenSection] = useState(null);
+  const [openSection, setOpenSection] = React.useState(null);
   const { userData } = useSelector((state) => state.auth);
 
-  const toggleSection = (section) => setOpenSection(section);
+  const toggleSection = (section) => setOpenSection((prev) => (prev === section ? null : section));
   const closeSection = () => setOpenSection(null);
+
+  const isMobile = window.innerWidth < 768;
+  const forcedCollapsed = isMobile;
 
   const sections = {
     animales: {
@@ -34,7 +44,6 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
         { to: "/animals/adopted", label: t("sidebar.animals.adopted") },
         { to: "/animals/types", label: t("sidebar.animals.types") },
         { to: "/animals/new-animal", label: t("sidebar.animals.newAnimal") },
-
       ],
     },
     agenda: {
@@ -64,162 +73,180 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
     },
   };
 
-  const logoUrl = userData?.logo
-    ? `http://localhost:3001${userData.logo}`
-    : defaultLogo;
+  const logoUrl = userData?.logo ? `http://localhost:3001${userData.logo}` : defaultLogo;
 
   return (
-    <div
-      className={`sidebar bg-dark text-white d-flex flex-column justify-content-between p-3 ${collapsed ? "collapsed" : ""}`}
-      style={{
-        width: collapsed ? "80px" : "280px",
-        height: "100vh",
-        position: "fixed",
-        left: 0,
-        top: 0,
-        bottom: 0,
-        transition: "width 0.3s",
-        zIndex: 1000,
-      }}
-    >
-      {/* Contenido superior */}
-      <div className="d-flex flex-column gap-3">
-        <button className="btn btn-outline-light align-self-end" onClick={toggleSidebar}>
-          {collapsed ? <FaBars /> : <FaAngleLeft />}
-        </button>
+    <>
+      <button
+        className="btn btn-primary d-md-none"
+        style={{ position: "fixed", top: 10, left: 10, zIndex: 1100 }}
+        onClick={toggleSidebar}
+      >
+        <FaBars />
+      </button>
 
-        {/* Logo superior grande */}
-        {!collapsed && (
-          <div className="d-flex justify-content-center align-items-center mt-3">
+      <div
+        className={`sidebar bg-dark text-white d-flex flex-column justify-content-between p-3
+          ${forcedCollapsed ? "collapsed" : (collapsed ? "collapsed" : "")} 
+          ${isMobileOpen ? "mobile-open d-flex" : "d-none d-md-flex"}`}
+          style={{
+            width: "80px",
+            height: "100vh",
+            position: isMobile ? "fixed" : "relative",
+            left: 0,
+            top: 0,
+            bottom: 0,
+            transition: "width 0.3s",
+            zIndex: isMobile ? 1000 : "auto",
+          }}
+          
+      >
+        <div className="d-flex flex-column gap-3">
+          {!isMobile && (
+            <button
+              className="btn btn-outline-light align-self-end d-md-block"
+              onClick={toggleSidebar}
+            >
+              {collapsed ? <FaBars /> : <FaAngleLeft />}
+            </button>
+          )}
+
+          {!forcedCollapsed && !collapsed && (
+            <div className="d-flex justify-content-center align-items-center mt-3">
+              <img
+                src={logoUrl}
+                alt="Entidad Logo"
+                style={{ height: "120px", objectFit: "contain", maxWidth: "100%" }}
+              />
+            </div>
+          )}
+
+          <Link
+            to="/main"
+            className={`nav-link text-white d-flex align-items-center ${collapsed ? "justify-content-center" : "gap-2"}`}
+            onClick={() => setIsMobileOpen(false)}
+          >
+            <FaHome />
+            {!forcedCollapsed && !collapsed && <span>{t("sidebar.home")}</span>}
+          </Link>
+
+          {Object.entries(sections).map(([key, section]) => (
+            <div key={key} className="sidebar-item">
+              <div
+                className={`nav-link text-white bg-dark d-flex align-items-center ${collapsed ? "justify-content-center" : "justify-content-between"}`}
+                style={{ cursor: "pointer" }}
+                onClick={() => toggleSection(key)}
+              >
+                <div className={`d-flex align-items-center ${collapsed ? "" : "gap-2"}`}>
+                  {section.icon}
+                  {!forcedCollapsed && !collapsed && <span>{section.label}</span>}
+                </div>
+                {!forcedCollapsed && !collapsed && <FaAngleRight />}
+              </div>
+
+              {openSection === key && (
+                <div className="submenu bg-dark">
+                  {section.links.map(({ to, label }) => (
+                    <Link key={to} to={to} onClick={() => setIsMobileOpen(false)}>
+                      {label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+
+          <Link
+            to="/informes"
+            className={`nav-link text-white d-flex align-items-center ${collapsed ? "justify-content-center" : "gap-2"}`}
+            onClick={() => setIsMobileOpen(false)}
+          >
+            <FaChartBar />
+            {!forcedCollapsed && !collapsed && <span>{t("sidebar.reports")}</span>}
+          </Link>
+
+          <Link
+            to="/ajustes"
+            className={`nav-link text-white d-flex align-items-center ${collapsed ? "justify-content-center" : "gap-2"}`}
+            onClick={() => setIsMobileOpen(false)}
+          >
+            <FaCog />
+            {!forcedCollapsed && !collapsed && <span>{t("sidebar.settings")}</span>}
+          </Link>
+        </div>
+
+        {!forcedCollapsed && (
+          <div className="sidebar-logo-wrapper">
             <img
-              src={logoUrl}
-              alt="Entidad Logo"
-              style={{ height: "120px", objectFit: "contain", maxWidth: "100%" }}
+              src={defaultLogo}
+              alt="Azoopta"
+              className={`azoopta-logo ${collapsed ? "vertical" : ""}`}
             />
           </div>
         )}
 
-        {/* Enlaces del sidebar */}
-        <Link
-          to="/main"
-          className={`nav-link text-white d-flex align-items-center ${collapsed ? "justify-content-center" : "gap-2"}`}
-        >
-          <FaHome />
-          {!collapsed && <span>{t("sidebar.home")}</span>}
-        </Link>
+        <style jsx="true">{`
+          .sidebar-item {
+            position: relative;
+          }
 
-        {Object.entries(sections).map(([key, section]) => (
-          <div
-            key={key}
-            className="sidebar-item position-relative"
-            onMouseEnter={() => toggleSection(key)}
-            onMouseLeave={closeSection}
-          >
-            <div
-              className={`nav-link text-white bg-dark d-flex align-items-center ${
-                collapsed ? "justify-content-center" : "justify-content-between"
-              }`}
-              style={{ cursor: "pointer" }}
-            >
-              <div className={`d-flex align-items-center ${collapsed ? "" : "gap-2"}`}>
-                {section.icon}
-                {!collapsed && <span>{section.label}</span>}
-              </div>
-              {!collapsed && <FaAngleRight />}
-            </div>
+         .submenu {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  background-color: #1f1f1f;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+  z-index: 999;
+  min-width: 180px;
+  margin-left: 0.5rem;
+}
 
-            {openSection === key && (
-              <div className="submenu bg-dark">
-                {section.links.map(({ to, label }) => (
-                  <Link key={to} to={to}>
-                    {label}
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
 
-        <Link
-          to="/informes"
-          className={`nav-link text-white d-flex align-items-center ${collapsed ? "justify-content-center" : "gap-2"}`}
-        >
-          <FaChartBar />
-          {!collapsed && <span>{t("sidebar.reports")}</span>}
-        </Link>
+          .submenu a {
+            color: white;
+            padding: 0.25rem 0;
+            text-decoration: none;
+          }
 
-        <Link
-          to="/ajustes"
-          className={`nav-link text-white d-flex align-items-center ${collapsed ? "justify-content-center" : "gap-2"}`}
-        >
-          <FaCog />
-          {!collapsed && <span>{t("sidebar.settings")}</span>}
-        </Link>
+          .submenu a:hover {
+            text-decoration: underline;
+          }
+
+          .sidebar-logo-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 80px;
+            margin-top: auto;
+            margin-bottom: 10px;
+          }
+
+          .azoopta-logo {
+            height: 40px;
+            transition: all 0.3s ease;
+          }
+
+          .azoopta-logo.vertical {
+            transform: rotate(-90deg);
+            transform-origin: center;
+            height: 60px;
+            margin-bottom: 3rem;
+          }
+
+          @media (max-width: 768px) {
+            .sidebar.mobile-open {
+              display: flex !important;
+              width: 80px !important;
+              background-color: #1f1f1f;
+            }
+          }
+        `}</style>
       </div>
-
-      {/* Logo inferior (rotado si está colapsado) */}
-      {/* Logo inferior (no cambia, siempre el logo de Azoopta) */}
-        <div className="sidebar-logo-wrapper">
-          <img
-            src={defaultLogo} // Este es fijo
-            alt="Azoopta"
-            className={`azoopta-logo ${collapsed ? "vertical" : ""}`}
-          />
-        </div>
-
-
-      {/* Estilos internos */}
-      <style jsx="true">{`
-        .sidebar-item {
-          position: relative;
-        }
-
-        .submenu {
-          position: absolute;
-          top: 0;
-          left: 100%;
-          background-color: #1f1f1f;
-          padding: 0.5rem 1rem;
-          border-radius: 4px;
-          display: flex;
-          flex-direction: column;
-          white-space: nowrap;
-          z-index: 999;
-          min-width: 180px;
-        }
-
-        .submenu a {
-          color: white;
-          padding: 0.25rem 0;
-          text-decoration: none;
-        }
-
-        .submenu a:hover {
-          text-decoration: underline;
-        }
-
-        .sidebar-logo-wrapper {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          height: 80px;
-          margin-top: auto;
-          margin-bottom: 10px;
-        }
-
-        .azoopta-logo {
-          height: 40px;
-          transition: all 0.3s ease;
-        }
-
-        .azoopta-logo.vertical {
-          transform: rotate(-90deg);
-          transform-origin: center;
-          height: 60px;
-          margin-bottom: 3rem;
-        }
-      `}</style>
-    </div>
+    </>
   );
 };
 

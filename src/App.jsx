@@ -18,6 +18,7 @@ import PrivateLayout from "../layouts/PrivateLayout";
 import MainPageAdmin from "../pages/MainPageAdmin/MainPageAdmin";
 import HomeComponent from "../layouts/PrivateLayout";
 import FavoritePets from "../pages/FavouritesPage/FavouritesComponent";
+import NewAnimalComponent from "../components/NewAnimalComponent/NewAnimalComponent";
 
 
 
@@ -58,6 +59,14 @@ function App() {
           element={
             <PrivateRoute>
               <MainPageAdmin />
+            </PrivateRoute>
+          }
+        />
+      <Route
+          path="/animals/new-animal"
+          element={
+            <PrivateRoute>
+              <NewAnimalComponent />
             </PrivateRoute>
           }
         />
