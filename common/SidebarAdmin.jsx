@@ -125,6 +125,7 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
             to="/main"
             className={`nav-link text-white d-flex align-items-center ${collapsed ? "justify-content-center" : "gap-2"}`}
             onClick={() => setIsMobileOpen(false)}
+            
           >
             <FaHome />
             {!forcedCollapsed && !collapsed && <span>{t("sidebar.home")}</span>}
@@ -147,7 +148,11 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
               {openSection === key && (
                 <div className="submenu bg-dark">
                   {section.links.map(({ to, label }) => (
-                    <Link key={to} to={to} onClick={() => setIsMobileOpen(false)}>
+                    <Link key={to} to={to}     onClick={() => {
+                      setIsMobileOpen(false);
+                      closeSection();
+                    }}
+                >
                       {label}
                     </Link>
                   ))}
