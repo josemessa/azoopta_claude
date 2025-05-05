@@ -3,11 +3,63 @@ import { Formik, Form, Field } from "formik";
 import { useTranslation } from "react-i18next";
 import { useDropzone } from "react-dropzone";
 import { ReactSortable } from "react-sortablejs";
+import { usePrompt } from "../../customHooks/usePrompt";
+
+const fileToBase64 = (file) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+  });
 
 const NewAnimalComponent = () => {
   const { t } = useTranslation();
   const [successMessage, setSuccessMessage] = useState("");
   const [previews, setPreviews] = useState([]);
+
+  const savedData = JSON.parse(localStorage.getItem("newAnimalForm") || "{}");
+
+  const initialValues = savedData.values || {
+    name: "",
+    type: "",
+    breed: "",
+    size: "",
+    age: "",
+    gender: "",
+    description: "",
+    neutered: false,
+    vaccinated: false,
+    microchip: false,
+    chip_number: "",
+    dog_friendly: false,
+    cat_friendly: false,
+    activity_level: "",
+    has_special_needs: false,
+    special_needs: "",
+    arrival_date: "",
+    images: [],
+    shelter: {
+      name: "",
+      province: "",
+      address: "",
+      coords: ["", ""],
+    },
+  };
+
+  useEffect(() => {
+    if (savedData.previews) {
+      const restoredPreviews = savedData.previews.map((p) => ({
+        id: p.id,
+        file: null,
+        preview: p.base64,
+        base64: p.base64,
+        name: p.name,
+        type: p.type,
+      }));
+      setPreviews(restoredPreviews);
+    }
+  }, []);
 
   return (
     <div className="container-fluid mt-4">
@@ -19,40 +71,17 @@ const NewAnimalComponent = () => {
           )}
 
           <Formik
-            initialValues={{
-              name: "",
-              type: "",
-              breed: "",
-              size: "",
-              age: "",
-              gender: "",
-              description: "",
-              neutered: false,
-              vaccinated: false,
-              microchip: false,
-              chip_number: "",
-              dog_friendly: false,
-              cat_friendly: false,
-              activity_level: "",
-              has_special_needs: false,
-              special_needs: "",
-              arrival_date: "",
-              images: [],
-              shelter: {
-                name: "",
-                province: "",
-                address: "",
-                coords: ["", ""],
-              },
-            }}
+            initialValues={initialValues}
+            enableReinitialize={true}
             onSubmit={async (values, { resetForm }) => {
               try {
                 const formData = new FormData();
                 Object.entries(values).forEach(([key, value]) => {
                   if (key === "images") {
-                    value.forEach((img) => {
-                      if (img instanceof File) {
-                        formData.append("images[]", img);
+                    // Solo enviar archivos válidos
+                    previews.forEach((img) => {
+                      if (img.file instanceof File) {
+                        formData.append("images[]", img.file);
                       }
                     });
                   } else if (typeof value === "object") {
@@ -75,31 +104,39 @@ const NewAnimalComponent = () => {
                 setSuccessMessage(t("animals.success_message"));
                 resetForm();
                 setPreviews([]);
+                localStorage.removeItem("newAnimalForm");
               } catch (error) {
                 console.error(error);
                 alert(t("animals.error_message"));
               }
             }}
           >
-            {({ values, setFieldValue }) => {
-              const onDrop = (acceptedFiles) => {
-                if (values.images.length + acceptedFiles.length > 8) {
+           {({ values, setFieldValue, dirty , resetForm  }) => {
+             usePrompt("Tienes cambios sin guardar. ¿Seguro que quieres salir?", dirty || previews.length > 0);
+              const onDrop = async (acceptedFiles) => {
+                if (previews.length + acceptedFiles.length > 8) {
                   alert("Máximo 8 imágenes permitidas");
                   return;
                 }
 
-                const validFiles = acceptedFiles.filter(file =>
-                  file.size <= 2 * 1024 * 1024 &&
-                  ["image/jpeg", "image/png"].includes(file.type)
+                const validFiles = acceptedFiles.filter(
+                  (file) =>
+                    file.size <= 6 * 1920 * 1080 &&
+                    ["image/jpeg", "image/png"].includes(file.type)
                 );
 
-                const newPreviews = validFiles.map((file, index) => ({
-                  id: `${Date.now()}-${index}`,
-                  file,
-                  preview: URL.createObjectURL(file),
-                }));
+                const newPreviews = await Promise.all(
+                  validFiles.map(async (file, index) => ({
+                    id: `${Date.now()}-${index}`,
+                    file,
+                    preview: URL.createObjectURL(file),
+                    base64: await fileToBase64(file),
+                    name: file.name,
+                    type: file.type,
+                  }))
+                );
 
-                setPreviews(prev => [...prev, ...newPreviews]);
+                setPreviews((prev) => [...prev, ...newPreviews]);
                 setFieldValue("images", [...values.images, ...validFiles]);
               };
 
@@ -110,12 +147,42 @@ const NewAnimalComponent = () => {
                   "image/png": [],
                 },
                 multiple: true,
-                maxSize: 2 * 1024 * 1024,
+                maxSize: 6 * 1920 * 1080,
               });
 
               useEffect(() => {
+                const formDirty = dirty || previews.length > 0;
+              
+                const handleBeforeUnload = (e) => {
+                  if (formDirty) {
+                    e.preventDefault();
+                    e.returnValue = "Tienes cambios sin guardar. ¿Seguro que quieres salir?";
+                  }
+                };
+              
+                window.addEventListener("beforeunload", handleBeforeUnload);
                 return () => {
-                  previews.forEach(p => URL.revokeObjectURL(p.preview));
+                  window.removeEventListener("beforeunload", handleBeforeUnload);
+                };
+              }, [dirty, previews]);
+
+              useEffect(() => {
+                const handleUnload = () => {
+                  const formDirty = dirty || previews.length > 0;
+                  if (formDirty) {
+                    localStorage.removeItem("newAnimalForm");
+                  }
+                };
+              
+                window.addEventListener("unload", handleUnload);
+                return () => {
+                  window.removeEventListener("unload", handleUnload);
+                };
+              }, [dirty, previews]);
+              
+              useEffect(() => {
+                return () => {
+                  previews.forEach((p) => URL.revokeObjectURL(p.preview));
                 };
               }, [previews]);
 
@@ -125,6 +192,23 @@ const NewAnimalComponent = () => {
                 setPreviews(newPreviews);
                 setFieldValue("images", newImages);
               };
+
+              useEffect(() => {
+                const autosave = setTimeout(() => {
+                  const formState = {
+                    values,
+                    previews: previews.map((p) => ({
+                      id: p.id,
+                      base64: p.base64,
+                      name: p.name,
+                      type: p.type,
+                    })),
+                  };
+                  localStorage.setItem("newAnimalForm", JSON.stringify(formState));
+                }, 500);
+
+                return () => clearTimeout(autosave);
+              }, [values, previews]);
 
               return (
                 <Form>
@@ -242,57 +326,91 @@ const NewAnimalComponent = () => {
 
                   <hr />
                   <h6>{t("pet.images") || "Imágenes"}</h6>
-                  <div {...getRootProps({ className: "dropzone border p-3 mb-3 text-center" })}>
+                  <div
+                    {...getRootProps({
+                      className:
+                        "dropzone border border-dashed border-2 rounded p-4 mb-4 text-center bg-light",
+                    })}
+                    style={{ cursor: "pointer" }}
+                  >
                     <input {...getInputProps()} />
-                    <p>{t("pet.addImage") || "Arrastra o haz clic para subir imágenes JPG/PNG (máx. 2MB)"}</p>
-                  </div>
-
+                    <div>
+                      <i className="bi bi-cloud-arrow-up-fill fs-1 text-primary mb-2" />
+                      <p className="mb-0">
+                        {t("pet.addImage") || "Arrastra o haz clic para subir imágenes JPG/PNG (máx. 2MB)"}
+                      </p>
+                    </div>
                   <ReactSortable
                     list={previews}
                     setList={(newState) => {
                       setPreviews(newState);
-                      setFieldValue("images", newState.map(p => p.file));
+                      setFieldValue("images", newState.map((p) => p.file));
                     }}
-                    className="row g-2"
+                    className="row g-3"
                   >
                     {previews.map((img, index) => (
-                      <div key={img.id} className="col-6 col-md-3 position-relative">
-                        <img
-                          src={img.preview}
-                          alt={`preview-${index}`}
-                          className="img-fluid rounded border"
-                          style={{ maxHeight: "150px", objectFit: "cover" }}
-                        />
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-danger"
-                          style={{
-                            position: "absolute",
-                            top: "5px",
-                            right: "5px",
-                            zIndex: 10,
-                            width: "24px",
-                            height: "24px",
-                            padding: 0,
-                            lineHeight: "1",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            fontSize: "16px",
-                            borderRadius: "50%",
-                          }}
-                          onClick={() => removeImage(index)}
-                        >
-                          ×
-                        </button>
-
+                      <div
+                        key={img.id}
+                        className="col-6 col-md-3 position-relative"
+                        style={{ transition: "transform 0.2s" }}
+                      >
+                        <div className="shadow-sm rounded overflow-hidden border position-relative">
+                          <img
+                            src={img.preview}
+                            alt={`preview-${index}`}
+                            className="img-fluid"
+                            style={{  width: "100%" }}
+                          />
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-danger position-absolute"
+                            style={{
+                              top: "5px",
+                              right: "5px",
+                              width: "24px",
+                              height: "24px",
+                              padding: 0,
+                              lineHeight: "1",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              fontSize: "16px",
+                              borderRadius: "50%",
+                              zIndex: 2,
+                            }}
+                            onClick={(e) => {
+                              e.stopPropagation(); 
+                              removeImage(index);
+                            }}
+                            
+                          >
+                            <i className="fa fa-trash" ></i>
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </ReactSortable>
+                  </div>
 
-                  <div className="mt-4">
+
+
+                  <div className="mt-4 d-flex gap-2">
                     <button type="submit" className="btn btn-primary">
                       {t("animals.save")}
+                    </button>
+
+                    <button
+                      type="button"
+                      className="btn btn-outline-danger"
+                      onClick={() => {
+                        if (window.confirm("¿Seguro que quieres borrar todos los datos del formulario?")) {
+                          setPreviews([]);
+                          localStorage.removeItem("newAnimalForm");
+                          resetForm(); // restablece todos los campos
+                        }
+                      }}
+                    >
+                      {t("animals.clear_form") || "Limpiar formulario"}
                     </button>
                   </div>
                 </Form>

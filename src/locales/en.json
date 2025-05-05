@@ -159,7 +159,8 @@
     "add_new": "Add new animal",
     "save": "Save animal",
     "success_message": "Animal added successfully.",
-    "error_message": "Failed to save the animal."
+    "error_message": "Failed to save the animal.",
+     "clear_form" : "Clear Form"
   }
   ,
     "navbar": {
@@ -252,7 +253,7 @@
       "shelterTitle": "Shelter Information",
       "images": "Images",
       "imageUrl": "Image URL",
-      "addImage": "Add Image",
+      "addImage": "Drag or click to upload JPG/PNG images (max. 6MB)",
       "requestInfo": "Request more information",
       "adopt": "I want to adopt ",
       "scheduleVisit": "Schedule a Visit",

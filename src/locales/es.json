@@ -125,7 +125,8 @@
         "add_new": "Añadir nuevo animal",
         "save": "Guardar animal",
         "success_message": "Animal añadido correctamente.",
-        "error_message": "No se pudo guardar el animal"
+        "error_message": "No se pudo guardar el animal",
+        "clear_form" : "Limpiar formulario"
       },
       "shelter": {
         "name": "Nombre del refugio",
@@ -240,7 +241,7 @@
       "shelterTitle": "Datos del refugio",
       "images": "Imágenes",
       "imageUrl": "URL de imagen",
-      "addImage": "Añadir imagen",
+      "addImage": "Arrastra o haz clic para subir imágenes JPG/PNG (máx. 6MB)",
       "requestInfo": "Solicitar información",
       "adopt": "Quiero adoptar a ",
       "scheduleVisit": "Concertar una visita",
