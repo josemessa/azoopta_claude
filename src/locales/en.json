@@ -160,7 +160,8 @@
     "save": "Save animal",
     "success_message": "Animal added successfully.",
     "error_message": "Failed to save the animal.",
-     "clear_form" : "Clear Form"
+     "clear_form" : "Clear Form",
+     "basic_info": "Basic Information"
   }
   ,
     "navbar": {
@@ -259,7 +260,9 @@
       "scheduleVisit": "Schedule a Visit",
       "visitPrompt": "Want to meet {{name}} in person? Fill out this form and we'll contact you to arrange a visit.",
       "infoPrompt": "Please leave your details and the shelter will contact you to provide more information about {{name}}.",
-      "adoptPrompt": "Ready to adopt {{name}}? Fill out the form and the shelter will get in touch with you soon."
+      "adoptPrompt": "Ready to adopt {{name}}? Fill out the form and the shelter will get in touch with you soon.",
+      "formSubtitle": "Fill in the form with as much information about the animal as possible.",
+      "description_help": "Describe their character, routines, fears, or special needs. Be brief and clear: maximum 300 characters."
       },
       "shelter": {
       "name": "Shelter Name",

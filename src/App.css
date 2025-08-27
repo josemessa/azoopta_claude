@@ -40,3 +40,22 @@
 .read-the-docs {
   color: #888;
 }
+/* Dropzone */
+.dropzone {
+  border: 2px dashed var(--bs-primary);
+  border-radius: 0.75rem;
+  background-color: var(--bs-light);
+  padding: 1.5rem;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+.dropzone.is-drag {
+  background-color: rgba(var(--bs-primary-rgb), .05);
+  border-color: var(--bs-primary);
+}
+.dropzone:hover {
+  background-color: var(--bs-body-bg);
+}
+
+/* Thumbnails */
+.preview-tile { aspect-ratio: 1 / 1; }
+.preview-tile img { object-fit: cover; display: block; }

@@ -100,7 +100,7 @@ const PublicLayout = () => {
       {/* Navbar */}
       <Navbar onLoginClick={handleShowLogin} onRegisterClick={handleShowRegisterType} />
       <LanguageSelector />
-      <img  alt="Ofertas en accesorio: -50% en la 2ª unidad en selección de accesorio y súper precio en selección de accesorio" src={banner} title="Ofertas en accesorio: -50% en la 2ª unidad en selección de accesorio y súper precio en selección de accesorio"></img>      
+      {/* <img  alt="Ofertas en accesorio: -50% en la 2ª unidad en selección de accesorio y súper precio en selección de accesorio" src={banner} title="Ofertas en accesorio: -50% en la 2ª unidad en selección de accesorio y súper precio en selección de accesorio"></img>       */}
       {/* Contenido principal */}
       <div className="flex-grow-1 px-4">
         <Outlet />

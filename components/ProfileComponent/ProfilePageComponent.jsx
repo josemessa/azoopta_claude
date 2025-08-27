@@ -31,19 +31,19 @@ const ProfilePage = () => {
   if (!userData) return <p>{t("profile.loading")}</p>;
 
   
-  const fields = [
-    { name: "agency_type", label: t("profile.agency_type") },
-    { name: "name", label: t("profile.name") },
-    { name: "cif", label: t("profile.cif"), readOnly: true },
-    { name: "social_name", label: t("profile.social_name") },
-    { name: "email", label: t("profile.email") },
-    { name: "phone", label: t("profile.phone") },
-    { name: "street", label: t("profile.street") },
-    { name: "street_number", label: t("profile.street_number") },
-    { name: "postal_code", label: t("profile.postal_code") },
-    { name: "city", label: t("profile.city") },
-    { name: "province", label: t("profile.province") },
-  ];
+const fields = [
+  { name: "agency_type",  label: t("profile.agency_type") },
+  { name: "name",         label: t("profile.name") },
+  { name: "cif",          label: t("profile.cif"),          readOnly: true },   // ← bloqueado
+  { name: "social_name",  label: t("profile.social_name"),  readOnly: true },   // ← bloqueado
+  { name: "email",        label: t("profile.email") },
+  { name: "phone",        label: t("profile.phone") },
+  { name: "street",       label: t("profile.street") },
+  { name: "street_number",label: t("profile.street_number") },
+  { name: "postal_code",  label: t("profile.postal_code") },
+  { name: "city",         label: t("profile.city"),         readOnly: true },   // ← bloqueado
+  { name: "province",     label: t("profile.province"),     readOnly: true },   // ← bloqueado
+];
 
   return (
     <div className="container mt-4">
@@ -141,16 +141,18 @@ const ProfilePage = () => {
                             {field.label}:
                           </label>
 
-                          {isEditing ? (
-                            <Field
-                              name={field.name}
-                              className="form-control form-control-sm"
-                              style={{ maxWidth: "300px" }}
-                              readOnly={field.readOnly}
-                            />
-                          ) : (
-                            <span>{values[field.name] || "-"}</span>
-                          )}
+                        {isEditing ? (
+                          <Field
+                            name={field.name}
+                            className="form-control form-control-sm"
+                            style={{ maxWidth: "300px" }}
+                            readOnly={field.readOnly}           // prevención lógica
+                            disabled={field.readOnly}           // prevención visual/UX
+                            title={field.readOnly ? t("profile.readonly_hint") || "Este campo no puede editarse" : undefined}
+                          />
+                        ) : (
+                          <span>{values[field.name] || "-"}</span>
+                        )}
                         </div>
                       ))}
 

@@ -41,28 +41,28 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
       label: t("sidebar.animals.title"),
       links: [
         { to: "/animals/available", label: t("sidebar.animals.available") },
-        { to: "/animals/adopted", label: t("sidebar.animals.adopted") },
-        { to: "/animals/types", label: t("sidebar.animals.types") },
+        // { to: "/animals/adopted", label: t("sidebar.animals.adopted") },
+        // { to: "/animals/types", label: t("sidebar.animals.types") },
         { to: "/animals/new-animal", label: t("sidebar.animals.newAnimal") },
       ],
     },
-    agenda: {
-      icon: <FaCalendarAlt />,
-      label: t("sidebar.vetAgenda.title"),
-      links: [
-        { to: "/agenda/citas", label: t("sidebar.vetAgenda.appointments") },
-        { to: "/agenda/vacunas", label: t("sidebar.vetAgenda.vaccines") },
-        { to: "/agenda/historial", label: t("sidebar.vetAgenda.history") },
-      ],
-    },
-    voluntariado: {
-      icon: <FaUsers />,
-      label: t("sidebar.volunteers.title"),
-      links: [
-        { to: "/voluntarios", label: t("sidebar.volunteers.manage") },
-        { to: "/voluntarios/turnos", label: t("sidebar.volunteers.shifts") },
-      ],
-    },
+    // agenda: {
+    //   icon: <FaCalendarAlt />,
+    //   label: t("sidebar.vetAgenda.title"),
+    //   links: [
+    //     { to: "/agenda/citas", label: t("sidebar.vetAgenda.appointments") },
+    //     { to: "/agenda/vacunas", label: t("sidebar.vetAgenda.vaccines") },
+    //     { to: "/agenda/historial", label: t("sidebar.vetAgenda.history") },
+    //   ],
+    // },
+    // voluntariado: {
+    //   icon: <FaUsers />,
+    //   label: t("sidebar.volunteers.title"),
+    //   links: [
+    //     { to: "/voluntarios", label: t("sidebar.volunteers.manage") },
+    //     { to: "/voluntarios/turnos", label: t("sidebar.volunteers.shifts") },
+    //   ],
+    // },
     adopciones: {
       icon: <FaFileAlt />,
       label: t("sidebar.adoptions.title"),
@@ -181,6 +181,7 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
         </div>
 
         {!forcedCollapsed && (
+          <a href="/">
           <div className="sidebar-logo-wrapper">
             <img
               src={defaultLogo}
@@ -188,6 +189,7 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
               className={`azoopta-logo ${collapsed ? "vertical" : ""}`}
             />
           </div>
+          </a>
         )}
 
         <style jsx="true">{`

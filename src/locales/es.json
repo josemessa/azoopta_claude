@@ -126,7 +126,8 @@
         "save": "Guardar animal",
         "success_message": "Animal añadido correctamente.",
         "error_message": "No se pudo guardar el animal",
-        "clear_form" : "Limpiar formulario"
+        "clear_form" : "Limpiar formulario",
+        "basic_info": "Información básica"
       },
       "shelter": {
         "name": "Nombre del refugio",
@@ -247,7 +248,9 @@
       "scheduleVisit": "Concertar una visita",
       "infoPrompt": "Por favor, déjanos tus datos y la protectora se pondrá en contacto contigo para darte más información sobre {{name}}.",
       "adoptPrompt": "¿Estás listo para adoptar a {{name}}? Rellena el formulario y la protectora contactará contigo pronto.",
-      "visitPrompt": "¿Quieres venir a conocer a {{name}}? Rellena este formulario y nos pondremos en contacto contigo para fijar la cita."
+      "visitPrompt": "¿Quieres venir a conocer a {{name}}? Rellena este formulario y nos pondremos en contacto contigo para fijar la cita.",
+      "formSubtitle": "Rellena el formulario y con el maximo de datos sobre el animal.",
+      "description_help": "Describe su carácter, rutinas, miedos o necesidades especiales. Sé breve y claro: máximo 300 caracteres."
     },
 
       "form": {
