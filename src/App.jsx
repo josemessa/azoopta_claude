@@ -19,6 +19,7 @@ import MainPageAdmin from "../pages/MainPageAdmin/MainPageAdmin";
 import HomeComponent from "../layouts/PrivateLayout";
 import FavoritePets from "../pages/FavouritesPage/FavouritesComponent";
 import NewAnimalComponent from "../components/NewAnimalComponent/NewAnimalComponent";
+import { LoadScript } from "@react-google-maps/api";
 
 
 
@@ -30,6 +31,11 @@ function App() {
     }
   }, []);
   return (
+  <LoadScript
+      googleMapsApiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY} // .env
+      libraries={["places"]}                                      // ⬅️ necesario para Autocomplete
+      language="es"
+    >
     <BrowserRouter>
     <Routes>
       {/* Rutas públicas */}
@@ -73,6 +79,7 @@ function App() {
       </Route>
     </Routes>
   </BrowserRouter>
+  </LoadScript>
   
   );
 }

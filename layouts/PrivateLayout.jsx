@@ -7,6 +7,7 @@ import Sidebar from "../common/SidebarAdmin";
 const PrivateLayout = () => {
   const { t } = useTranslation();
   const { userData } = useSelector((state) => state.auth);
+  console.log("User Data in PrivateLayout:", userData);
   if (!userData) return null;
 
   const [collapsed, setCollapsed] = useState(false);
