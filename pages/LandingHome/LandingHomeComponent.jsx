@@ -1,90 +1,193 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Form, Card, Button, Pagination, Modal, Carousel } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
-import { mockPets } from "../../src/mocks/animales-mock";
 import SummaryStats from "../../components/SummaryStats/SummaryStatsComponent";
 import { Link, useLocation } from "react-router-dom";
 import { FaHeart, FaRegHeart } from "react-icons/fa";
-import selwo from "../../src/assets/selwo.jpg";
-import selwo2 from "../../src/assets/selwo-2.jpg";
+
+const API = "http://localhost:3001";
+
+const fetchJSON = async (url) => {
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${localStorage.getItem("token") || ""}` },
+  });
+  if (!res.ok) throw new Error(`Error fetch: ${url}`);
+  return res.json();
+};
 
 const LandingHome = () => {
   const { t } = useTranslation();
+  const location = useLocation();
+
+  // UI state
   const [showModal, setShowModal] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [selectedPet, setSelectedPet] = useState(null);
   const [favoritePets, setFavoritePets] = useState(() => {
-    const storedFavorites = localStorage.getItem("favoritePets");
-    return storedFavorites ? JSON.parse(storedFavorites) : [];
+    const stored = localStorage.getItem("favoritePets");
+    return stored ? JSON.parse(stored) : [];
   });
 
-  const location = useLocation();
-  const selectedAssociation = location.state?.association || null;
+  // Data
+  const [animals, setAnimals] = useState([]);
+  const [speciesOpts, setSpeciesOpts] = useState([]); // [{value:key,label:name}]
+  const [breedOpts, setBreedOpts] = useState([]);     // depende de species
+  const [sizeOpts, setSizeOpts] = useState([]);       // globales
+  const [ageCatOpts, setAgeCatOpts] = useState([]);   // depende de species+global
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState("");
 
+  // Filtros
   const [filtros, setFiltros] = useState({
-    type: "",
-    breed: "",
-    size: "",
-    ageCategory: "",
+    species: "",       // ← usamos clave de species ("dog","cat",...)
+    breed: "",         // slug
+    size: "",          // slug
+    ageCategory: "",   // slug de ageCategory
   });
 
+  // Paginación
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 18;
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFiltros((prev) => ({
-      ...prev,
-      [name]: value,
-      ...(name === "type" && { breed: "" }),
-    }));
-    setCurrentPage(1);
-  };
+  const selectedAssociation = location.state?.association || null;
 
+  // Persistir favoritos
   useEffect(() => {
     localStorage.setItem("favoritePets", JSON.stringify(favoritePets));
   }, [favoritePets]);
 
-  const razas = () => {
-    if (filtros.type === "Perro") return t("filters.breeds.dog", { returnObjects: true });
-    if (filtros.type === "Gato") return t("filters.breeds.cat", { returnObjects: true });
-    return [];
+  // Cargar catálogos base (species, sizes) + animales
+  useEffect(() => {
+    (async () => {
+      try {
+        setLoading(true);
+        const [sp, sz, an] = await Promise.all([
+          fetchJSON(`${API}/species?active=true`),
+          fetchJSON(`${API}/sizes?active=true`),
+          fetchJSON(`${API}/animals`),
+        ]);
+
+        // species puede venir como array o {data:[]}
+        const _species = Array.isArray(sp) ? sp : (sp.data || []);
+        setSpeciesOpts(_species.map(s => ({ value: s.key, label: s.name_es || s.key })));
+
+        const _sizes = Array.isArray(sz) ? sz : (sz.data || []);
+        setSizeOpts(_sizes.map(s => ({ value: s.slug, label: s.name_es || s.slug })));
+
+        // animales del backend
+        const _animals = Array.isArray(an) ? an : (an.data || []);
+        setAnimals(_animals);
+        setErr("");
+      } catch (e) {
+        console.error(e);
+        setErr("No se pudieron cargar los datos");
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
+  // Cargar dependientes de species: breeds y age-categories (incluye globales)
+  useEffect(() => {
+    (async () => {
+      try {
+        if (!filtros.species) {
+          setBreedOpts([]);
+          setAgeCatOpts([]);
+          return;
+        }
+        const [br, ag] = await Promise.all([
+          fetchJSON(`${API}/breeds?species=${encodeURIComponent(filtros.species)}&active=true`),
+          fetchJSON(`${API}/ages?species=${encodeURIComponent(filtros.species)}&active=true&includeGlobal=true`),
+        ]);
+
+        const _breeds = Array.isArray(br) ? br : (br.data || []);
+        setBreedOpts(_breeds.map(b => ({ value: b.slug, label: b.name_es || b.slug })));
+
+        const _ages = Array.isArray(ag) ? ag : (ag.data || []);
+        // ordenar por rango
+        _ages.sort((a, b) => {
+          const A = a.min_years ?? -Infinity;
+          const B = b.min_years ?? -Infinity;
+          if (A !== B) return A - B;
+          const Am = a.max_years ?? Infinity;
+          const Bm = b.max_years ?? Infinity;
+          return Am - Bm;
+        });
+        setAgeCatOpts(_ages.map(a => ({
+          value: a.slug,
+          label: a.name_es || a.slug,
+          min: a.min_years,
+          max: a.max_years,
+        })));
+      } catch (e) {
+        console.error(e);
+        setBreedOpts([]);
+        setAgeCatOpts([]);
+      }
+    })();
+    // reset dependientes al cambiar species
+  }, [filtros.species]);
+
+  // Handler filtros
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFiltros(prev => {
+      const next = { ...prev, [name]: value };
+      if (name === "species") {
+        next.breed = "";
+        next.ageCategory = "";
+      }
+      return next;
+    });
+    setCurrentPage(1);
   };
 
-  const getAgeCategory = (age) => {
-    if (age < 1) return "Cachorro";
-    if (age < 5) return "Joven";
-    return "Adulto";
+  // Helper: determina si un animal cae en la categoría seleccionada
+  const matchAgeCategory = (animalAge, selectedSlug) => {
+    if (!selectedSlug) return true;
+    const cat = ageCatOpts.find(a => a.value === selectedSlug);
+    if (!cat) return true;
+    const minOk = cat.min == null ? true : animalAge >= cat.min;
+    const maxOk = cat.max == null ? true : animalAge <= cat.max;
+    return minOk && maxOk;
   };
 
-  const animalesBase = selectedAssociation
-    ? mockPets.filter((a) => a.shelter.name === selectedAssociation)
-    : mockPets;
+  // Filtrado
+  const animalesFiltrados = useMemo(() => {
+    const base = selectedAssociation
+      ? animals.filter(a => a.shelter?.name === selectedAssociation || a.shelter_id?.name === selectedAssociation) // por si algún día pobláis
+      : animals;
 
-  const animalesFiltrados = animalesBase.filter((animal) => {
-    const category = getAgeCategory(animal.age);
-    return (
-      (!filtros.type || animal.type === filtros.type) &&
-      (!filtros.breed || animal.breed === filtros.breed) &&
-      (!filtros.size || animal.size === filtros.size) &&
-      (!filtros.ageCategory || filtros.ageCategory === category)
-    );
-  });
+    return base.filter(animal => {
+      // Campos del modelo: species (string), breed (slug), size (slug), age (number)
+      const okSpecies = !filtros.species || animal.species === filtros.species;
+      const okBreed = !filtros.breed || (animal.breed || "") === filtros.breed;
+      const okSize = !filtros.size || (animal.size || "") === filtros.size;
+      const okAge = matchAgeCategory(Number(animal.age || 0), filtros.ageCategory);
+      return okSpecies && okBreed && okSize && okAge;
+    });
+  }, [animals, filtros, ageCatOpts, selectedAssociation]);
 
+  // Paginación
   const totalPages = Math.ceil(animalesFiltrados.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const currentItems = animalesFiltrados.slice(startIndex, startIndex + itemsPerPage);
 
-  const handlePageChange = (pageNumber) => {
-    setCurrentPage(pageNumber);
+  // Favoritos
+  const toggleFavorite = (id) => {
+    setFavoritePets((fav) =>
+      fav.includes(id) ? fav.filter(x => x !== id) : [...fav, id]
+    );
   };
 
-  const toggleFavorite = (id) => {
-    if (favoritePets.includes(id)) {
-      setFavoritePets(favoritePets.filter((favId) => favId !== id));
-    } else {
-      setFavoritePets([...favoritePets, id]);
-    }
+  // Construir URL de imagen (filename -> URL pública)
+  const firstImageUrl = (animal) => {
+    const first = animal.images?.[0];
+    if (!first) return "https://via.placeholder.com/600x400?text=A+Z+O+O+P+T+A";
+    // Si ya es URL absoluta, úsala; si es filename, compón
+    if (/^https?:\/\//i.test(first)) return first;
+    return `${API}/uploads/animals/${first}`;
   };
 
   return (
@@ -110,9 +213,8 @@ const LandingHome = () => {
         </div>
       )}
 
-      {/* Contenedor principal */}
       <div className="container-fluid">
-        {/* Botón para abrir filtros en móvil */}
+        {/* Móvil: botón filtros */}
         <div className="row mt-3 d-lg-none">
           <div className="col-12">
             <button
@@ -129,54 +231,65 @@ const LandingHome = () => {
         </div>
 
         <div className="row min-vh-100">
-          {/* Filtros (colapsable en móvil, fijo en ≥lg). Solo contenedores cambiados. */}
+          {/* Filtros */}
           <div className="col-12 col-lg-2 border-end bg-light order-1 order-lg-1">
             <div id="mobileFilters" className="collapse d-lg-block">
               <h5 className="mt-4">{t("filters.title")}</h5>
+
+              {err && <div className="alert alert-danger">{err}</div>}
+
               <Form>
+                {/* Species desde colección */}
                 <Form.Group className="mb-3">
                   <Form.Label>{t("filters.type")}</Form.Label>
-                  <Form.Select name="type" value={filtros.type} onChange={handleChange}>
+                  <Form.Select name="species" value={filtros.species} onChange={handleChange}>
                     <option value="">{t("filters.all")}</option>
-                    <option value="Perro">{t("filters.dog")}</option>
-                    <option value="Gato">{t("filters.cat")}</option>
-                    <option value="Otro">{t("filters.other")}</option>
-                  </Form.Select>
-                </Form.Group>
-
-                <Form.Group className="mb-3">
-                  <Form.Label>{t("filters.breed")}</Form.Label>
-                  <Form.Select name="breed" value={filtros.breed} onChange={handleChange}>
-                    <option value="">{t("filters.all")}</option>
-                    {razas().map((raza) => (
-                      <option key={raza} value={raza}>
-                        {raza}
-                      </option>
+                    {speciesOpts.map(o => (
+                      <option key={o.value} value={o.value}>{o.label}</option>
                     ))}
                   </Form.Select>
                 </Form.Group>
 
+                {/* Breed dependiente */}
+                <Form.Group className="mb-3">
+                  <Form.Label>{t("filters.breed")}</Form.Label>
+                  <Form.Select
+                    name="breed"
+                    value={filtros.breed}
+                    onChange={handleChange}
+                    disabled={!filtros.species}
+                  >
+                    <option value="">{t("filters.all")}</option>
+                    {breedOpts.map(o => (
+                      <option key={o.value} value={o.value}>{o.label}</option>
+                    ))}
+                  </Form.Select>
+                </Form.Group>
+
+                {/* Size desde colección */}
                 <Form.Group className="mb-3">
                   <Form.Label>{t("filters.size")}</Form.Label>
                   <Form.Select name="size" value={filtros.size} onChange={handleChange}>
                     <option value="">{t("filters.all")}</option>
-                    <option value="Grande">{t("filters.sizes.large")}</option>
-                    <option value="Mediano">{t("filters.sizes.medium")}</option>
-                    <option value="Pequeño">{t("filters.sizes.small")}</option>
+                    {sizeOpts.map(o => (
+                      <option key={o.value} value={o.value}>{o.label}</option>
+                    ))}
                   </Form.Select>
                 </Form.Group>
 
+                {/* AgeCategory desde colección (depende de species + global) */}
                 <Form.Group className="mb-3">
                   <Form.Label>{t("filters.age")}</Form.Label>
                   <Form.Select
                     name="ageCategory"
                     value={filtros.ageCategory}
                     onChange={handleChange}
+                    disabled={!filtros.species}
                   >
                     <option value="">{t("filters.all")}</option>
-                    <option value="Cachorro">{t("filters.ages.puppy")}</option>
-                    <option value="Joven">{t("filters.ages.young")}</option>
-                    <option value="Adulto">{t("filters.ages.adult")}</option>
+                    {ageCatOpts.map(o => (
+                      <option key={o.value} value={o.value}>{o.label}</option>
+                    ))}
                   </Form.Select>
                 </Form.Group>
 
@@ -184,89 +297,76 @@ const LandingHome = () => {
                   🔍 {t("locationSearch.goTo")}
                 </Link>
               </Form>
-
-              {/* Banners/imagen tal cual, sin tocar estilos internos */}
-              {/* <div
-                className="d-flex flex-column justify-content-center align-items-center mt-5"
-                style={{ minHeight: "300px" }}
-              >
-                <img
-                  src={selwo}
-                  alt="selwo banner"
-                  className="d-none d-sm-block"
-                  style={{ width: "90%" }}
-                />
-                <img
-                  src={selwo2}
-                  alt="selwo banner mobile"
-                  className="d-block d-sm-none"
-                  style={{ width: "90%" }}
-                />
-              </div> */}
             </div>
           </div>
 
-          {/* Resultados (solo contenedores cambiados) */}
+          {/* Resultados */}
           <div className="col-12 col-lg-10 order-1 order-lg-2">
-            <div className="row g-3 row-cols-2 row-cols-sm-2 row-cols-md-4 row-cols-lg-6 mt-4">
-              {currentItems.length === 0 ? (
-                <p className="col">{t("filters.noResults")}</p>
-              ) : (
-                currentItems.map((animal) => {
-                  const isFavorite = favoritePets.includes(animal.id);
-                  return (
-                    <div key={animal.id} className="col">
-                      <div className="h-100 shadow-sm">
-                        <Card.Img
-                          variant="top"
-                          src={animal.images?.[0]}
-                          style={{ height: "200px", objectFit: "cover", cursor: "pointer" }}
-                          onClick={() => {
-                            setSelectedPet(animal);
-                            setCurrentImageIndex(0);
-                            setShowModal(true);
-                          }}
-                        />
-                        <Card.Body>
-                          <Card.Title>{animal.name}</Card.Title>
-                          <Card.Text>
-                            <strong>{t("filters.breed")}:</strong> {animal.breed} <br />
-                            <strong>{t("filters.size")}:</strong> {animal.size} <br />
-                            <strong>{t("filters.age")}:</strong> {getAgeCategory(animal.age)}
-                          </Card.Text>
-                          <div className="d-flex gap-2 mt-2">
-                            <Button
-                              variant="white"
-                              onClick={() => toggleFavorite(animal.id)}
-                              title={t("filters.addto")}
-                            >
-                              {isFavorite ? <FaHeart size={20} color="red" /> : <FaRegHeart size={20} />}
-                            </Button>
+            {loading ? (
+              <div className="text-center py-5">{t("common.loading") || "Cargando..."}</div>
+            ) : (
+              <div className="row g-3 row-cols-2 row-cols-sm-2 row-cols-md-4 row-cols-lg-6 mt-4">
+                {currentItems.length === 0 ? (
+                  <p className="col">{t("filters.noResults")}</p>
+                ) : (
+                  currentItems.map((animal) => {
+                    console.log(animal);
+                    const id = animal._id || animal.id;
+                    const isFavorite = favoritePets.includes(id);
+                    return (
+                      <div key={id} className="col">
+                        <div className="h-100 shadow-sm">
+                          <Card.Img
+                            variant="top"
+                            src={firstImageUrl(animal)}
+                            style={{ height: "200px", objectFit: "cover", cursor: "pointer" }}
+                            onClick={() => {
+                              setSelectedPet(animal);
+                              setCurrentImageIndex(0);
+                              setShowModal(true);
+                            }}
+                          />
+                          <Card.Body>
+                            <Card.Title>{animal.name}</Card.Title>
+                            <Card.Text>
+                              <strong>{t("filters.breed")}:</strong> {animal.breed || "-"} <br />
+                              <strong>{t("filters.size")}:</strong> {animal.size || "-"} <br />
+                              <strong>{t("filters.age")}:</strong> {animal.age ?? "-"}
+                            </Card.Text>
+                            <div className="d-flex gap-2 mt-2">
+                              <Button
+                                variant="white"
+                                onClick={() => toggleFavorite(id)}
+                                title={t("filters.addto")}
+                              >
+                                {isFavorite ? <FaHeart size={20} color="red" /> : <FaRegHeart size={20} />}
+                              </Button>
 
-                            <Link
-                              to={`/pet/${animal.id}`}
-                              state={{ pet: animal }}
-                              className="btn btn-warning w-100"
-                            >
-                              {t("filters.viewMore")} {animal.name}
-                            </Link>
-                          </div>
-                        </Card.Body>
+                              <Link
+                                to={`/pet/${id}`}
+                                state={{ pet: animal }}
+                                className="btn btn-warning w-100"
+                              >
+                                {t("filters.viewMore")} {animal.name}
+                              </Link>
+                            </div>
+                          </Card.Body>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
+                    );
+                  })
+                )}
+              </div>
+            )}
 
-            {/* Paginación (sin cambios) */}
-            {totalPages > 1 && (
+            {/* Paginación */}
+            {!loading && totalPages > 1 && (
               <Pagination className="justify-content-center mt-4">
                 {[...Array(totalPages)].map((_, index) => (
                   <Pagination.Item
                     key={index}
                     active={index + 1 === currentPage}
-                    onClick={() => handlePageChange(index + 1)}
+                    onClick={() => setCurrentPage(index + 1)}
                   >
                     {index + 1}
                   </Pagination.Item>
@@ -277,23 +377,26 @@ const LandingHome = () => {
         </div>
       </div>
 
-      {/* Modal slider imágenes (sin cambios) */}
+      {/* Modal imágenes */}
       <Modal show={showModal} onHide={() => setShowModal(false)} centered size="lg">
         <Modal.Header closeButton>
           <Modal.Title>{selectedPet?.name}</Modal.Title>
         </Modal.Header>
         <Modal.Body className="p-0">
           <Carousel interval={3000} indicators={true} defaultActiveIndex={currentImageIndex}>
-            {selectedPet?.images?.map((url, index) => (
-              <Carousel.Item key={index}>
-                <img
-                  src={url}
-                  className="d-block w-100"
-                  style={{ height: "500px", objectFit: "cover" }}
-                  alt={`Imagen ${index + 1}`}
-                />
-              </Carousel.Item>
-            ))}
+            {(selectedPet?.images || []).map((img, index) => {
+              const url = /^https?:\/\//i.test(img) ? img : `${API}/uploads/animals/${img}`;
+              return (
+                <Carousel.Item key={index}>
+                  <img
+                    src={url}
+                    className="d-block w-100"
+                    style={{ height: "500px", objectFit: "cover" }}
+                    alt={`Imagen ${index + 1}`}
+                  />
+                </Carousel.Item>
+              );
+            })}
           </Carousel>
         </Modal.Body>
       </Modal>
