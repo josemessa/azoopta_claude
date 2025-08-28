@@ -1,319 +1,319 @@
 {
-    "login": {
-      "title": "Sign in to your account",
-      "registered" : "Already registered?",
-      "email": "Email address",
-      "password": "Password",
-      "submit": "Sign In",
-      "noAccount": "Don't have an account?",
-      "registerHere": "Register here",
-      "newsletter": "Subscribe to our newsletter",
-      "or_social": "or sign in with:",
-      "banner_title": "You rescue lives,",
-      "banner_highlight": "we help you find them a home.",
-      "forgotPassword": "Forgot your password?",
-      "forgotPasswordLink": "Click here",
-      "banner_text": "A platform built to amplify your impact.",
-      "errors": {
-        "email_required": "Email is required",
-        "email_invalid": "Invalid email format",
-        "password_required": "Password is required",
-        "password_min": "Password must be at least 8 characters long"
-      }
-    },
-    "register": {
-      "welcome": "Welcome to",
-      "description": "Fill out the form to register as an entity or independent user.",
-      "form_title": "Registration Form",
-      "submit": "Register",
-      "name": "First Name",
-      "surname": "Last Name",
-      "manager_data": "Responsible person's information",
-      "caprovince": "State",
-      "entity_data" : "Entity information",
-      "manager_name": "First name",
-      "manager_surname": "Last name",
-      "manager_email": "Email",
-      "manager_phone": "Phone number",
-      "age": "Age",
-      "email": "Email",
-      "phone": "Phone Number",
-      "dni": "ID Number",
-      "use_as": "Register as",
-      "select": "Select an option",
-      "independent": "Independent",
-      "association": "Association",
-      "municipal": "Municipal",
-      "private": "Private",
-      "entity_name": "Entity Name",
-      "cif": "Tax ID (CIF)",
-      "dataadress": "Now enter your fiscal address", 
-      "social_reason": "Corporate Name",
-      "staff_size": "Number of agents",
-      "has_vet": "Do you have a veterinarian?",
-      "success_message": "Registration completed successfully! You will be redirected in a few seconds...",
-      "yes": "Yes",
-      "no": "No",
-      "address": "Address",
-      "entity_phone": "Phone",
-      "entity_email": "Email",
-      "entity_type": "Entity Type",
-      "street": "Street",
-        "street_number": "Number",
-        "city": "City",
-        "postal_code": "Postal Code",
-        "country": "Country",
-        "province": "Province",
-        "chooseType": "How would you like to register?",
-        "asShelter": "As an animal shelter",
-        "asAdopter": "As an adopter",
-        "description_user": "Register as an adopter to find your next furry companion.",
+  "login": {
+    "title": "Sign in to your account",
+    "registered": "Already registered?",
+    "email": "Email address",
+    "password": "Password",
+    "submit": "Sign In",
+    "noAccount": "Don't have an account?",
+    "registerHere": "Register here",
+    "newsletter": "Subscribe to our newsletter",
+    "or_social": "or sign in with:",
+    "banner_title": "You rescue lives,",
+    "banner_highlight": "we help you find them a home.",
+    "forgotPassword": "Forgot your password?",
+    "forgotPasswordLink": "Click here",
+    "banner_text": "A platform built to amplify your impact.",
+    "errors": {
+      "email_required": "Email is required",
+      "email_invalid": "Invalid email format",
+      "password_required": "Password is required",
+      "password_min": "Password must be at least 8 characters long"
+    }
+  },
+  "register": {
+    "welcome": "Welcome to",
+    "description": "Fill out the form to register as an entity or independent user.",
+    "form_title": "Registration Form",
+    "submit": "Register",
+    "name": "First Name",
+    "surname": "Last Name",
+    "manager_data": "Responsible person's information",
+    "caprovince": "State",
+    "entity_data": "Entity information",
+    "manager_name": "First name",
+    "manager_surname": "Last name",
+    "manager_email": "Email",
+    "manager_phone": "Phone number",
+    "age": "Age",
+    "email": "Email",
+    "phone": "Phone Number",
+    "dni": "ID Number",
+    "use_as": "Register as",
+    "select": "Select an option",
+    "independent": "Independent",
+    "association": "Association",
+    "municipal": "Municipal",
+    "private": "Private",
+    "entity_name": "Entity Name",
+    "cif": "Tax ID (CIF)",
+    "dataadress": "Now enter your fiscal address",
+    "social_reason": "Corporate Name",
+    "staff_size": "Number of agents",
+    "has_vet": "Do you have a veterinarian?",
+    "success_message": "Registration completed successfully! You will be redirected in a few seconds...",
+    "yes": "Yes",
+    "no": "No",
+    "address": "Address",
+    "entity_phone": "Phone",
+    "entity_email": "Email",
+    "entity_type": "Entity Type",
+    "street": "Street",
+    "street_number": "Number",
+    "city": "City",
+    "postal_code": "Postal Code",
+    "country": "Country",
+    "province": "Province",
+    "chooseType": "How would you like to register?",
+    "asShelter": "As an animal shelter",
+    "asAdopter": "As an adopter",
+    "description_user": "Register as an adopter to find your next furry companion.",
 
-      "options": {
-        "association": "Association",
-        "foundation": "Foundation",
-        "municipal": "Municipal Body",
-        "other": "Other"
-      },
-      "errors": {
-        "required": "This field is required",
-        "name_length": "Name must be at least 4 characters long",
-        "surname_length": "Surname must be at least 4 characters long",
-        "age_min": "You must be at least 18 years old",
-        "email": "Invalid email format",
-        "phone_format": "Please enter a valid phone number from Spain",
-        "password_weak": "Must contain at least 8 characters, one uppercase, one lowercase, and one number",
-        "password_mismatch": "Passwords do not match",
-        "dni_format": "Invalid format. E.g., 12345678A",
-        "invalid_cif": "Invalid format. E.g., B12345678",
-        "max_chars": "Maximum 60 characters",
-        "invalid_postal": "Invalid postal code",
-        "invalid_credentials": "Invalid credentials",
-        "server_error": "Server error"
-      }
+    "options": {
+      "association": "Association",
+      "foundation": "Foundation",
+      "municipal": "Municipal Body",
+      "other": "Other"
     },
-    "filters": {
-      "title": "Search by features",
-      "type": "Animal type",
-      "province": "State",
-      "city": "City",
-      "breed": "Breed",
-      "size": "Size",
-      "age": "Age",
-      "all": "All",
-      "dog": "Dog",
-      "cat": "Cat",
-      "other": "Other",
-      "viewMore": "Meet ",
-      "noResults": "No results found with these filters.",
-      "showingFrom": "Showing animals from",
-      "backToAll": "Back to full list",
-      "totalFromShelter": "Total: {{count}} animals in this shelter",
-      "addto": "Add to favourites",
-      "removefromfav": "Remove from favourites",
-      "breeds": {
-        "dog": ["Shepherd", "Guard", "Podenco", "Mixed"],
-        "cat": ["Persian", "Siamese", "Bengal", "Mixed"]
-      },
-      "sizes": {
-        "large": "Large",
-        "medium": "Medium",
-        "small": "Small"
-      },
-      "ages": {
-        "puppy": "Puppy",
-        "young": "Young",
-        "adult": "Adult"
-      }
-    },    
-    "sidebar": {
-      "title": "Admin Panel",
-      "home": "Home",
-      "reports": "Reports",
-      "settings": "Settings",
-      "animals": {
-        "title": "Animals",
-        "available": "Available for adoption",
-        "adopted": "Adopted",
-        "newAnimal": "New entry record",
-        "types": "Types and breeds"
-      },
-      "vetAgenda": {
-        "title": "Veterinary agenda",
-        "appointments": "Medical appointments",
-        "vaccines": "Vaccinations",
-        "history": "Medical history"
-      },
-      "volunteers": {
-        "title": "Volunteering",
-        "manage": "Volunteer management",
-        "shifts": "Shifts and schedules"
-      },
-      "adoptions": {
-        "title": "Adoptions",
-        "requests": "Adoption requests",
-        "tracking": "Follow-up"
-      }
-    },   
+    "errors": {
+      "required": "This field is required",
+      "name_length": "Name must be at least 4 characters long",
+      "surname_length": "Surname must be at least 4 characters long",
+      "age_min": "You must be at least 18 years old",
+      "email": "Invalid email format",
+      "phone_format": "Please enter a valid phone number from Spain",
+      "password_weak": "Must contain at least 8 characters, one uppercase, one lowercase, and one number",
+      "password_mismatch": "Passwords do not match",
+      "dni_format": "Invalid format. E.g., 12345678A",
+      "invalid_cif": "Invalid format. E.g., B12345678",
+      "max_chars": "Maximum 60 characters",
+      "invalid_postal": "Invalid postal code",
+      "invalid_credentials": "Invalid credentials",
+      "server_error": "Server error"
+    }
+  },
+  "filters": {
+    "title": "Search by features",
+    "type": "Animal type",
+    "province": "State",
+    "city": "City",
+    "breed": "Breed",
+    "size": "Size",
+    "age": "Age",
+    "all": "All",
+    "dog": "Dog",
+    "cat": "Cat",
+    "other": "Other",
+    "viewMore": "Meet ",
+    "noResults": "No results found with these filters.",
+    "showingFrom": "Showing animals from",
+    "backToAll": "Back to full list",
+    "totalFromShelter": "Total: {{count}} animals in this shelter",
+    "addto": "Add to favourites",
+    "removefromfav": "Remove from favourites",
+    "breeds": {
+      "dog": ["Shepherd", "Guard", "Podenco", "Mixed"],
+      "cat": ["Persian", "Siamese", "Bengal", "Mixed"]
+    },
+    "sizes": {
+      "large": "Large",
+      "medium": "Medium",
+      "small": "Small"
+    },
+    "ages": {
+      "puppy": "Puppy",
+      "young": "Young",
+      "adult": "Adult"
+    }
+  },
+  "sidebar": {
+    "title": "Admin Panel",
+    "home": "Home",
+    "reports": "Reports",
+    "settings": "Settings",
     "animals": {
+      "title": "Animals",
+      "available": "Available for adoption",
+      "adopted": "Adopted",
+      "newAnimal": "New entry record",
+      "types": "Types and breeds"
+    },
+    "vetAgenda": {
+      "title": "Veterinary agenda",
+      "appointments": "Medical appointments",
+      "vaccines": "Vaccinations",
+      "history": "Medical history"
+    },
+    "volunteers": {
+      "title": "Volunteering",
+      "manage": "Volunteer management",
+      "shifts": "Shifts and schedules"
+    },
+    "adoptions": {
+      "title": "Adoptions",
+      "requests": "Adoption requests",
+      "tracking": "Follow-up"
+    }
+  },
+  "animals": {
     "add_new": "Add new animal",
     "save": "Save animal",
     "success_message": "Animal added successfully.",
     "error_message": "Failed to save the animal.",
-     "clear_form" : "Clear Form",
-     "basic_info": "Basic Information"
-  }
-  ,
-    "navbar": {
-      "profile": "Profile",
-      "settings": "Settings",
-      "logout": "Log out",
-      "slogan": "Where every paw matters 🐾"
+    "clear_form": "Clear Form",
+    "basic_info": "Basic Information"
+  },
+  "navbar": {
+    "profile": "Profile",
+    "settings": "Settings",
+    "logout": "Log out",
+    "slogan": "Where every paw matters 🐾"
+  },
+  "logout": {
+    "goodbye": "See you soon!",
+    "redirecting": "You are being redirected to the login..."
+  },
+  "profile": {
+    "title": "Profile data",
+    "edit": "Edit",
+    "save_changes": "Save changes",
+    "cancel": "Cancel",
+    "loading": "Loading...",
+    "agency_type": "Agency Type",
+    "name": "Name",
+    "cif": "CIF",
+    "social_name": "Social Name",
+    "email": "Email",
+    "phone": "Phone",
+    "street": "Street",
+    "street_number": "Street Number",
+    "postal_code": "Postal Code",
+    "city": "City",
+    "province": "Province",
+    "logo_label": "Representative Logo"
+  },
+  "stats": {
+    "title": "🐾 Highlighted Data",
+    "adopted": {
+      "label": "Pets have found a home 🏠",
+      "value": "1,254"
     },
-    "logout": {
-      "goodbye": "See you soon!",
-      "redirecting": "You are being redirected to the login..."
-    } ,
-    "profile": {
-      "title": "Profile data",
-      "edit": "Edit",
-      "save_changes": "Save changes",
-      "cancel": "Cancel",
-      "loading": "Loading...",
-      "agency_type": "Agency Type",
-      "name": "Name",
-      "cif": "CIF",
-      "social_name": "Social Name",
-      "email": "Email",
-      "phone": "Phone",
-      "street": "Street",
-      "street_number": "Street Number",
-      "postal_code": "Postal Code",
-      "city": "City",
-      "province": "Province",
-      "logo_label": "Representative Logo"
+    "new": {
+      "label": "New this week 🐶🐱",
+      "value": "47"
     },
-    "stats": {
-      "title": "🐾 Highlighted Data",
-      "adopted": {
-        "label": "Pets have found a home 🏠",
-        "value": "1,254"
-      },
-      "new": {
-        "label": "New this week 🐶🐱",
-        "value": "47"
-      },
-      "waiting": {
-        "label": "Waiting for a family ❤️",
-        "value": "312"
-      },
-      "shelters": {
-        "label": "Registered shelters 🐕‍🦺",
-        "value": "135"
-      }
+    "waiting": {
+      "label": "Waiting for a family ❤️",
+      "value": "312"
     },
-    "locationSearch": {
-      "title": "Search by location",
-      "goTo": "Go to location search",
-      "province": "Province",
-      "selectProvince": "Select a province",
-      "city": "City",
-      "selectCity": "Select a city",
-      "allProvince": "Entire province",
-      "inProvince": "Shelters in the entire province of {{provincia}}",
-      "inCity": "Shelters in {{municipio}}",
-      "selectLocation": "Select a location",
-      "noShelters": "No registered shelters.",
-      "initialLocation": "Initial location",
-      "seeShelter": "See animals from this shelter"
-    },
-    "back":{
-      "home": "Back to home"
-    },
-    "pet": {
-      "notFound": "Pet not found",
-      "years": "years",
-      "specialNeedsBadge": "Special Needs",
-      "infoTitle": "Animal Information",
-      "name": "Name",
-      "type": "Type (Dog, Cat...)",
-      "breed": "Breed",
-      "size": "Size",
-      "age": "Age",
-      "gender": "Gender",
-      "description": "Description",
-      "neutered": "Neutered",
-      "vaccinated": "Vaccinated",
-      "microchip": "Microchip",
-      "chipNumber": "Chip Number",
-      "dogFriendly": "Dog Friendly",
-      "catFriendly": "Cat Friendly",
-      "activityLevel": "Activity Level",
-      "specialNeeds": "Special Needs",
-      "arrivalDate": "Arrival Date",
-      "shelterTitle": "Shelter Information",
-      "images": "Images",
-      "imageUrl": "Image URL",
-      "addImage": "Drag or click to upload JPG/PNG images (max. 6MB)",
-      "requestInfo": "Request more information",
-      "adopt": "I want to adopt ",
-      "scheduleVisit": "Schedule a Visit",
-      "visitPrompt": "Want to meet {{name}} in person? Fill out this form and we'll contact you to arrange a visit.",
-      "infoPrompt": "Please leave your details and the shelter will contact you to provide more information about {{name}}.",
-      "adoptPrompt": "Ready to adopt {{name}}? Fill out the form and the shelter will get in touch with you soon.",
-      "formSubtitle": "Fill in the form with as much information about the animal as possible.",
-      "description_help": "Describe their character, routines, fears, or special needs. Be brief and clear: maximum 300 characters."
-      },
-      "shelter": {
-      "name": "Shelter Name",
-      "province": "Province",
-      "address": "Address",
-      "latitude": "Latitude",
-      "longitude": "Longitude"
-    },
-    "select": {
+    "shelters": {
+      "label": "Registered shelters 🐕‍🦺",
+      "value": "135"
+    }
+  },
+  "locationSearch": {
+    "title": "Search by location",
+    "goTo": "Go to location search",
+    "province": "Province",
+    "selectProvince": "Select a province",
+    "city": "City",
+    "selectCity": "Select a city",
+    "allProvince": "Entire province",
+    "inProvince": "Shelters in the entire province of {{provincia}}",
+    "inCity": "Shelters in {{municipio}}",
+    "selectLocation": "Select a location",
+    "noShelters": "No registered shelters.",
+    "initialLocation": "Initial location",
+    "seeShelter": "See animals from this shelter"
+  },
+  "back": {
+    "home": "Back to home"
+  },
+  "pet": {
+    "notFound": "Pet not found",
+    "years": "years",
+    "specialNeedsBadge": "Special Needs",
+    "infoTitle": "Animal Information",
+    "name": "Name",
+    "type": "Type (Dog, Cat...)",
+    "breed": "Breed",
+    "size": "Size",
+    "age": "Age",
+    "gender": "Gender",
+    "description": "Description",
+    "neutered": "Neutered",
+    "vaccinated": "Vaccinated",
+    "microchip": "Microchip",
+    "chipNumber": "Chip Number",
+    "dogFriendly": "Dog Friendly",
+    "catFriendly": "Cat Friendly",
+    "activityLevel": "Activity Level",
+    "specialNeeds": "Special Needs",
+    "arrivalDate": "Arrival Date",
+    "shelterTitle": "Shelter Information",
+    "images": "Images",
+    "imageUrl": "Image URL",
+    "addImage": "Drag or click to upload JPG/PNG images (max. 6MB)",
+    "requestInfo": "Request more information",
+    "adopt": "I want to adopt ",
+    "scheduleVisit": "Schedule a Visit",
+    "visitPrompt": "Want to meet {{name}} in person? Fill out this form and we'll contact you to arrange a visit.",
+    "infoPrompt": "Please leave your details and the shelter will contact you to provide more information about {{name}}.",
+    "adoptPrompt": "Ready to adopt {{name}}? Fill out the form and the shelter will get in touch with you soon.",
+    "formSubtitle": "Fill in the form with as much information about the animal as possible.",
+    "description_help": "Describe their character, routines, fears, or special needs. Be brief and clear: maximum 500 characters.",
+    "male": "Male",
+    "female": "Female",
+    "unknown": "Unknown"
+  },
+  "shelter": {
+    "name": "Shelter Name",
+    "province": "Province",
+    "address": "Address",
+    "latitude": "Latitude",
+    "longitude": "Longitude"
+  },
+  "select": {
     "type": "Select a type",
     "breed": "Select a breed",
     "size": "Select a size",
     "age": "Select an age",
     "gender": "Select a gender",
     "activityLevel": "Select activity level"
-  }
+  },
 
-    ,
-    "general": {
-      "yes": "Yes",
-      "no": "No"
-    },
-    "form": {
-      "name": "Name",
-      "namePlaceholder": "Your full name",
-      "email": "Email address",
-      "phone": "Phone number",
-      "dateTime": "Preferred date & time",
-      "message": "Comments",
-      "messagePlaceholder": "Anything else you'd like to add?",
-      "send": "Send request"
-    },
-    
-      "footer": {
-        "description": "Connecting adopters with those who need them most.",
-        "links": "Links",
-        "privacy": "Privacy Policy",
-        "terms": "Terms and Conditions",
-        "contact": "Contact",
-        "follow_us": "Follow us",
-        "rights": "All rights reserved."
-      },
-      "dropdown": {
-        "adminprofile": "Admin Profile",
-        "adminpanel": "Management Panel",
-         "favourites": "My furry candidates"
-      },
-       "favorites": {
-        "title": "My Favorites",
-        "noFavorites": "You have no animals in your favorites list.",
-        "remove": "Remove from favorites"
-      }
+  "general": {
+    "yes": "Yes",
+    "no": "No"
+  },
+  "form": {
+    "name": "Name",
+    "namePlaceholder": "Your full name",
+    "email": "Email address",
+    "phone": "Phone number",
+    "dateTime": "Preferred date & time",
+    "message": "Comments",
+    "messagePlaceholder": "Anything else you'd like to add?",
+    "send": "Send request"
+  },
+
+  "footer": {
+    "description": "Connecting adopters with those who need them most.",
+    "links": "Links",
+    "privacy": "Privacy Policy",
+    "terms": "Terms and Conditions",
+    "contact": "Contact",
+    "follow_us": "Follow us",
+    "rights": "All rights reserved."
+  },
+  "dropdown": {
+    "adminprofile": "Admin Profile",
+    "adminpanel": "Management Panel",
+    "favourites": "My furry candidates"
+  },
+  "favorites": {
+    "title": "My Favorites",
+    "noFavorites": "You have no animals in your favorites list.",
+    "remove": "Remove from favorites"
+  }
 }
-  
