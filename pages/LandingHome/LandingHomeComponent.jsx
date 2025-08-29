@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import SummaryStats from "../../components/SummaryStats/SummaryStatsComponent";
 import { Link, useLocation } from "react-router-dom";
 import { FaHeart, FaRegHeart } from "react-icons/fa";
+import { useSelector } from "react-redux";
 
 const API = "http://localhost:3001";
 
@@ -34,6 +35,8 @@ const LandingHome = () => {
   const [breedOpts, setBreedOpts] = useState([]);     // depende de species
   const [sizeOpts, setSizeOpts] = useState([]);       // globales
   const [ageCatOpts, setAgeCatOpts] = useState([]);   // depende de species+global
+  const lang = useSelector((state) => state.language.lang);
+
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
 
@@ -64,7 +67,7 @@ const LandingHome = () => {
         const [sp, sz, an] = await Promise.all([
           fetchJSON(`${API}/species?active=true`),
           fetchJSON(`${API}/sizes?active=true`),
-          fetchJSON(`${API}/animals`),
+          fetchJSON(`${API}/animals?mode=summary`),
         ]);
 
         // species puede venir como array o {data:[]}
@@ -329,9 +332,9 @@ const LandingHome = () => {
                           <Card.Body>
                             <Card.Title>{animal.name}</Card.Title>
                             <Card.Text>
-                              <strong>{t("filters.breed")}:</strong> {animal.breed || "-"} <br />
-                              <strong>{t("filters.size")}:</strong> {animal.size || "-"} <br />
-                              <strong>{t("filters.age")}:</strong> {animal.age ?? "-"}
+                              <strong>{t("filters.breed")}:</strong> { lang =='es'? animal.breed_label.es : animal.breed_label.en  || "-"} <br />
+                              <strong>{t("filters.size")}:</strong> {lang =='es'? animal.size_label.es : animal.size_label.en || "-"} <br />
+                              <strong>{t("filters.age")}:</strong> {lang =='es'? animal.age_label.es : animal.age_label.en ?? "-"}
                             </Card.Text>
                             <div className="d-flex gap-2 mt-2">
                               <Button

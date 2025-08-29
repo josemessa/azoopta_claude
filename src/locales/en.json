@@ -279,7 +279,8 @@
     "size": "Select a size",
     "age": "Select an age",
     "gender": "Select a gender",
-    "activityLevel": "Select activity level"
+    "activityLevel": "Select activity level",
+    "noBreedsAvailable": "No breeds available"
   },
 
   "general": {

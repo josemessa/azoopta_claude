@@ -6,7 +6,7 @@ import { ReactSortable } from "react-sortablejs";
 import { usePrompt } from "../../customHooks/usePrompt";
 import { useSelector } from "react-redux";
 
-const API = "http://localhost:3001"; // 👈 ajusta base si es distinto
+const API = "http://localhost:3001";
 
 const fileToBase64 = (file) =>
   new Promise((resolve, reject) => {
@@ -37,18 +37,17 @@ const NewAnimalComponent = () => {
   const [sizeOpts, setSizeOpts] = useState([]);
   const [ageCatOpts, setAgeCatOpts] = useState([]);
   const { userData } = useSelector((state) => state.auth);
-  // Control para edad
   const [useAgeCategory, setUseAgeCategory] = useState(true);
 
   const savedData = JSON.parse(localStorage.getItem("newAnimalForm") || "{}");
 
   const initialValues = savedData.values || {
     name: "",
-    species: "", // 👈 cambia "type" → "species"
-    breed: "",
-    size: "",
-    age: "", // años decimales (number en el modelo)
-    age_category: "", // solo para UI
+    species_id: "",
+    breed_id: "",
+    size_id: "",
+    age: "",
+    age_category_id: "",
     gender: "",
     description: "",
     neutered: false,
@@ -62,7 +61,7 @@ const NewAnimalComponent = () => {
     special_needs: "",
     arrival_date: "",
     images: [],
-    shelter_id: userData?._id || "", // 👈 requerido por el modelo
+    shelter_id: userData?._id || "",
   };
 
   // Restaurar previews guardados
@@ -80,78 +79,51 @@ const NewAnimalComponent = () => {
     }
   }, []);
 
-  // Cargar catálogos base: species + shelters
+  // Al inicio (cargar species y sizes globales)
   useEffect(() => {
     (async () => {
       try {
-        const [spRes, shRes] = await Promise.all([fetchJSON(`${API}/species`)]);
-        console.log("Species response:", spRes);
+        const [spRes, szRes] = await Promise.all([
+          fetchJSON(`${API}/species`),
+          fetchJSON(`${API}/sizes?active=true`),
+        ]);
+
         setSpeciesOpts(
-          spRes?.map
-            ? spRes.map((s) => ({ value: s.key, label: s.name_es || s.key }))
-            : (spRes.data || []).map((s) => ({
-                value: s.key,
-                label: s.name_es || s.key,
-              }))
+          (spRes.data || spRes || []).map((s) => ({
+            value: s._id,
+            label: s.name_es || s.key,
+          }))
+        );
+
+        setSizeOpts(
+          (szRes.data || szRes || []).map((s) => ({
+            value: s._id,
+            label: s.name_es,
+          }))
         );
       } catch (e) {
-        console.error("Error loading species:", e);
+        console.error("Error loading base catalogs:", e);
       }
     })();
   }, []);
 
-  // Cargar dependientes por species: breeds, sizes, age-categories
-  const loadDependentCatalogs = async (species) => {
-    if (!species) {
-      setBreedOpts([]);
-      setSizeOpts([]);
-      setAgeCatOpts([]);
-      return;
-    }
-    try {
-      const [bRes, sRes, aRes] = await Promise.all([
-        fetchJSON(
-          `${API}/breeds?species=${encodeURIComponent(species)}&active=true`
-        ),
-        fetchJSON(`${API}/sizes`),
-      ]);
+  // Dependientes por especie: breeds
+const loadDependentCatalogs = async (species_id) => {
+  if (!species_id) {
+    setBreedOpts([]);
+    setAgeCatOpts([]);
+    return;
+  }
+  try {
+    const bRes =await fetchJSON(`${API}/breeds?species_id=${species_id}&active=true`);
 
-      const breeds = bRes?.data || bRes || [];
-      setBreedOpts(
-        breeds.map((b) => ({ value: b.slug, label: b.name_es || b.slug }))
-      );
-
-      // sizes: incluir globales (species:null) — el backend ya los devolverá si así lo configuras,
-      // si no, puedes pedir explícitamente sizes?species=null
-      const sizes = sRes?.data || sRes || [];
-      setSizeOpts(
-        sizes.map((s) => ({ value: s.slug, label: s.name_es || s.slug }))
-      );
-
-      const ages = aRes?.data || aRes || [];
-      // Ordena por min_years asc, luego max_years
-      ages.sort((a, b) => {
-        const A = a.min_years ?? -Infinity;
-        const B = b.min_years ?? -Infinity;
-        if (A !== B) return A - B;
-        const Am = a.max_years ?? Infinity;
-        const Bm = b.max_years ?? Infinity;
-        return Am - Bm;
-      });
-      setAgeCatOpts(
-        ages.map((a) => ({
-          value: a.slug,
-          label:
-            a.name_es ||
-            `${a.slug} (${a.min_years ?? "?"}–${a.max_years ?? "∞"} años)`,
-          min: a.min_years,
-          max: a.max_years,
-        }))
-      );
-    } catch (e) {
-      console.error("Error loading dependent catalogs:", e);
-    }
-  };
+    const breeds = bRes?.data || bRes || [];
+    setBreedOpts(breeds.map((b) => ({ value: b._id, label: b.name_es })));
+  } catch (e) {
+    console.error("Error loading breeds:", e);
+    setBreedOpts([]);
+  }
+};
 
   return (
     <div className="container-xl my-4">
@@ -188,8 +160,7 @@ const NewAnimalComponent = () => {
             enableReinitialize
             onSubmit={async (values, { resetForm }) => {
               try {
-                // Validación mínima clave
-                if (!values.species) {
+                if (!values.species_id) {
                   alert("Selecciona una especie.");
                   return;
                 }
@@ -200,13 +171,13 @@ const NewAnimalComponent = () => {
 
                 const formData = new FormData();
 
-                // Adaptar a modelo backend
                 const payload = {
                   name: values.name,
-                  species: values.species,
-                  breed: values.breed || "",
-                  size: values.size || "",
+                  species_id: values.species_id,
+                  breed_id: values.breed_id || null,
+                  size_id: values.size_id || null,
                   age: Number(values.age),
+                  age_category_id: values.age_category_id || null,
                   gender: values.gender || "unknown",
                   description: values.description || "",
                   neutered: !!values.neutered,
@@ -223,14 +194,13 @@ const NewAnimalComponent = () => {
                     ? values.special_needs || ""
                     : "",
                   arrival_date: values.arrival_date || "",
-                  shelter_id: userData._id, // 👈 SIEMPRE el refugio logueado
+                  shelter_id: userData._id,
                 };
 
                 Object.entries(payload).forEach(([k, v]) => {
                   formData.append(k, v);
                 });
 
-                // Imágenes
                 previews.forEach((img) => {
                   if (img.file instanceof File)
                     formData.append("images[]", img.file);
@@ -262,30 +232,24 @@ const NewAnimalComponent = () => {
                 dirty || previews.length > 0
               );
 
-              // Cuando cambia species, recargar catálogos dependientes
               useEffect(() => {
-                loadDependentCatalogs(values.species);
-                // Al cambiar especie, limpiamos dependientes
-                setFieldValue("breed", "");
-                setFieldValue("size", "");
-                setFieldValue("age_category", "");
-                // Si usamos categoría, resetea edad hasta que elija una
+                loadDependentCatalogs(values.species_id);
+                setFieldValue("breed_id", "");
+                setFieldValue("age_category_id", "");
                 if (useAgeCategory) setFieldValue("age", "");
-              }, [values.species]);
+              }, [values.species_id]);
 
-              // Al seleccionar categoría de edad, propagamos una edad sugerida
               useEffect(() => {
                 if (!useAgeCategory) return;
                 const selected = ageCatOpts.find(
-                  (a) => a.value === values.age_category
+                  (a) => a.value === values.age_category_id
                 );
                 if (!selected) return;
-                // Sugerir la media del rango (o min si max es null)
                 const min = selected.min ?? 0;
                 const max = selected.max ?? min;
                 const suggested = selected.max == null ? min : (min + max) / 2;
                 setFieldValue("age", Number(suggested.toFixed(1)));
-              }, [values.age_category, useAgeCategory, ageCatOpts]);
+              }, [values.age_category_id, useAgeCategory, ageCatOpts]);
 
               const onDrop = async (acceptedFiles) => {
                 if (previews.length + acceptedFiles.length > 8) {
@@ -322,37 +286,6 @@ const NewAnimalComponent = () => {
                 }
               );
 
-              useEffect(() => {
-                const formDirty = dirty || previews.length > 0;
-                const handleBeforeUnload = (e) => {
-                  if (formDirty) {
-                    e.preventDefault();
-                    e.returnValue =
-                      "Tienes cambios sin guardar. ¿Seguro que quieres salir?";
-                  }
-                };
-                window.addEventListener("beforeunload", handleBeforeUnload);
-                return () =>
-                  window.removeEventListener(
-                    "beforeunload",
-                    handleBeforeUnload
-                  );
-              }, [dirty, previews]);
-
-              useEffect(() => {
-                const handleUnload = () => {
-                  const formDirty = dirty || previews.length > 0;
-                  if (formDirty) localStorage.removeItem("newAnimalForm");
-                };
-                window.addEventListener("unload", handleUnload);
-                return () => window.removeEventListener("unload", handleUnload);
-              }, [dirty, previews]);
-
-              useEffect(() => {
-                return () =>
-                  previews.forEach((p) => URL.revokeObjectURL(p.preview));
-              }, [previews]);
-
               const removeImage = (index) => {
                 const newPreviews = previews.filter((_, i) => i !== index);
                 const newImages = values.images.filter((_, i) => i !== index);
@@ -360,33 +293,12 @@ const NewAnimalComponent = () => {
                 setFieldValue("images", newImages);
               };
 
-              // Autosave
-              useEffect(() => {
-                const autosave = setTimeout(() => {
-                  const formState = {
-                    values,
-                    previews: previews.map((p) => ({
-                      id: p.id,
-                      base64: p.base64,
-                      name: p.name,
-                      type: p.type,
-                    })),
-                  };
-                  localStorage.setItem(
-                    "newAnimalForm",
-                    JSON.stringify(formState)
-                  );
-                }, 500);
-                return () => clearTimeout(autosave);
-              }, [values, previews]);
-
               return (
                 <Form className="needs-validation" noValidate>
-                  {/* BLOQUE: Datos principales + checks */}
                   <div className="row g-4">
-                    {/* Columna izquierda */}
                     <div className="col-12 col-lg-12">
                       <div className="row g-3">
+                        {/* Nombre */}
                         <div className="col-12 col-md-4">
                           <div className="form-floating">
                             <Field
@@ -394,19 +306,17 @@ const NewAnimalComponent = () => {
                               className="form-control"
                               placeholder={t("pet.name")}
                             />
-                            <label htmlFor="name" className="form-label">
-                              {t("pet.name")}
-                            </label>
+                            <label htmlFor="name">{t("pet.name")}</label>
                           </div>
                         </div>
 
+                        {/* Fecha llegada */}
                         <div className="col-12 col-md-4">
                           <div className="form-floating">
                             <Field
                               name="arrival_date"
                               type="date"
                               className="form-control"
-                              placeholder={t("pet.arrivalDate")}
                             />
                             <label htmlFor="arrival_date">
                               {t("pet.arrivalDate")}
@@ -414,14 +324,13 @@ const NewAnimalComponent = () => {
                           </div>
                         </div>
 
-                        {/* species */}
+                        {/* Especie */}
                         <div className="col-12 col-md-4">
                           <div className="form-floating">
                             <Field
-                              name="species"
+                              name="species_id"
                               as="select"
                               className="form-select"
-                              placeholder=" "
                             >
                               <option value="">{t("select.type")}</option>
                               {speciesOpts.map((o) => (
@@ -430,38 +339,41 @@ const NewAnimalComponent = () => {
                                 </option>
                               ))}
                             </Field>
-                            <label htmlFor="species">{t("pet.type")}</label>
+                            <label htmlFor="species_id">{t("pet.type")}</label>
                           </div>
                         </div>
 
-                        {/* breed */}
+                        {/* Raza */}
                         <div className="col-12 col-md-4">
                           <div className="form-floating">
                             <Field
-                              name="breed"
+                              name="breed_id"
                               as="select"
                               className="form-select"
-                              placeholder=" "
+                              disabled={breedOpts.length === 0} // 👈 bloquea si no hay razas
                             >
-                              <option value="">{t("select.breed")}</option>
+                              <option value="">
+                                {breedOpts.length === 0
+                                  ? t("select.noBreedsAvailable") || "No disponible"
+                                  : t("select.breed")}
+                              </option>
                               {breedOpts.map((o) => (
                                 <option key={o.value} value={o.value}>
                                   {o.label}
                                 </option>
                               ))}
                             </Field>
-                            <label htmlFor="breed">{t("pet.breed")}</label>
+                            <label htmlFor="breed_id">{t("pet.breed")}</label>
                           </div>
                         </div>
 
-                        {/* size */}
+                        {/* Tamaño */}
                         <div className="col-12 col-md-4">
                           <div className="form-floating">
                             <Field
-                              name="size"
+                              name="size_id"
                               as="select"
                               className="form-select"
-                              placeholder=" "
                             >
                               <option value="">{t("select.size")}</option>
                               {sizeOpts.map((o) => (
@@ -470,34 +382,31 @@ const NewAnimalComponent = () => {
                                 </option>
                               ))}
                             </Field>
-                            <label htmlFor="size">{t("pet.size")}</label>
+                            <label htmlFor="size_id">{t("pet.size")}</label>
                           </div>
                         </div>
 
-                        {/* age / age category */}
+                        {/* Edad */}
                         <div className="col-12 col-md-2">
-                          
-                            <div className="form-floating">
-                              <Field
-                                name="age"
-                                type="number"
-                                step="0.1"
-                                min="0"
-                                className="form-control"
-                                placeholder="Edad (años)"
-                              />
-                              <label htmlFor="age">{t("pet.age")} (años)</label>
-                            </div>
+                          <div className="form-floating">
+                            <Field
+                              name="age"
+                              type="number"
+                              step="0.1"
+                              min="0"
+                              className="form-control"
+                            />
+                            <label htmlFor="age">{t("pet.age")} (años)</label>
+                          </div>
                         </div>
 
-                        {/* gender */}
+                        {/* Género */}
                         <div className="col-12 col-md-2">
                           <div className="form-floating">
                             <Field
                               name="gender"
                               as="select"
                               className="form-select"
-                              placeholder=" "
                             >
                               <option value="">{t("select.gender")}</option>
                               <option value="male">{t("pet.male")}</option>
@@ -509,147 +418,150 @@ const NewAnimalComponent = () => {
                             <label htmlFor="gender">{t("pet.gender")}</label>
                           </div>
                         </div>
+                      </div>
 
-                        {/* checks */}
-                        <div className="col-12">
-                          <div className="row g-3">
-                            <div className="col-12 col-sm-6">
-                              <div className="form-check text-start">
-                                <Field
-                                  type="checkbox"
-                                  name="neutered"
-                                  className="form-check-input"
-                                  id="neutered"
-                                />
-                                <label
-                                  htmlFor="neutered"
-                                  className="form-check-label"
-                                >
-                                  {t("pet.neutered")}
-                                </label>
-                              </div>
-                              <div className="form-check text-start">
-                                <Field
-                                  type="checkbox"
-                                  name="vaccinated"
-                                  className="form-check-input"
-                                  id="vaccinated"
-                                />
-                                <label
-                                  htmlFor="vaccinated"
-                                  className="form-check-label"
-                                >
-                                  {t("pet.vaccinated")}
-                                </label>
-                              </div>
-                              <div className="form-check text-start">
-                                <Field
-                                  type="checkbox"
-                                  name="microchip"
-                                  className="form-check-input"
-                                  id="microchip"
-                                />
-                                <label
-                                  htmlFor="microchip"
-                                  className="form-check-label"
-                                >
-                                  {t("pet.microchip")}
-                                </label>
-                              </div>
-                              {values.microchip && (
-                                <div className="mt-2 mb-2">
-                                  <label
-                                    htmlFor="chip_number"
-                                    className="form-label"
-                                  >
-                                    {t("pet.chipNumber")}
-                                  </label>
-                                  <Field
-                                    name="chip_number"
-                                    className="form-control"
-                                    placeholder={t("pet.chipNumber")}
-                                  />
-                                </div>
-                              )}
+                      {/* Checks */}
+                      <div className="col-12 mt-3">
+                        <div className="row g-3">
+                          <div className="col-12 col-sm-6">
+                            <div className="form-check text-start">
+                              <Field
+                                type="checkbox"
+                                name="neutered"
+                                className="form-check-input"
+                                id="neutered"
+                              />
+                              <label
+                                htmlFor="neutered"
+                                className="form-check-label"
+                              >
+                                {t("pet.neutered")}
+                              </label>
                             </div>
 
-                            <div className="col-12 col-sm-6">
-                              <div className="form-check text-start">
-                                <Field
-                                  type="checkbox"
-                                  name="dog_friendly"
-                                  className="form-check-input"
-                                  id="dog_friendly"
-                                />
-                                <label
-                                  htmlFor="dog_friendly"
-                                  className="form-check-label"
-                                >
-                                  {t("pet.dogFriendly")}
-                                </label>
-                              </div>
-                              <div className="form-check text-start">
-                                <Field
-                                  type="checkbox"
-                                  name="cat_friendly"
-                                  className="form-check-input"
-                                  id="cat_friendly"
-                                />
-                                <label
-                                  htmlFor="cat_friendly"
-                                  className="form-check-label"
-                                >
-                                  {t("pet.catFriendly")}
-                                </label>
-                              </div>
-                              <div className="form-check mb-2 text-start">
-                                <Field
-                                  type="checkbox"
-                                  name="has_special_needs"
-                                  className="form-check-input"
-                                  id="has_special_needs"
-                                />
-                                <label
-                                  htmlFor="has_special_needs"
-                                  className="form-check-label"
-                                >
-                                  {t("pet.specialNeedsBadge")}
-                                </label>
-                              </div>
-
-                              {values.has_special_needs && (
-                                <div className="mt-2 mb-2">
-                                  <label
-                                    htmlFor="special_needs"
-                                    className="form-label"
-                                  >
-                                    {t("pet.specialNeeds")}
-                                  </label>
-                                  <Field
-                                    as="textarea"
-                                    name="special_needs"
-                                    className="form-control"
-                                    rows="5"
-                                    placeholder={t("pet.specialNeeds")}
-                                  />
-                                </div>
-                              )}
+                            <div className="form-check text-start">
+                              <Field
+                                type="checkbox"
+                                name="vaccinated"
+                                className="form-check-input"
+                                id="vaccinated"
+                              />
+                              <label
+                                htmlFor="vaccinated"
+                                className="form-check-label"
+                              >
+                                {t("pet.vaccinated")}
+                              </label>
                             </div>
+
+                            <div className="form-check text-start">
+                              <Field
+                                type="checkbox"
+                                name="microchip"
+                                className="form-check-input"
+                                id="microchip"
+                              />
+                              <label
+                                htmlFor="microchip"
+                                className="form-check-label"
+                              >
+                                {t("pet.microchip")}
+                              </label>
+                            </div>
+
+                            {values.microchip && (
+                              <div className="mt-2 mb-2">
+                                <label
+                                  htmlFor="chip_number"
+                                  className="form-label"
+                                >
+                                  {t("pet.chipNumber")}
+                                </label>
+                                <Field
+                                  name="chip_number"
+                                  className="form-control"
+                                  placeholder={t("pet.chipNumber")}
+                                />
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="col-12 col-sm-6">
+                            <div className="form-check text-start">
+                              <Field
+                                type="checkbox"
+                                name="dog_friendly"
+                                className="form-check-input"
+                                id="dog_friendly"
+                              />
+                              <label
+                                htmlFor="dog_friendly"
+                                className="form-check-label"
+                              >
+                                {t("pet.dogFriendly")}
+                              </label>
+                            </div>
+
+                            <div className="form-check text-start">
+                              <Field
+                                type="checkbox"
+                                name="cat_friendly"
+                                className="form-check-input"
+                                id="cat_friendly"
+                              />
+                              <label
+                                htmlFor="cat_friendly"
+                                className="form-check-label"
+                              >
+                                {t("pet.catFriendly")}
+                              </label>
+                            </div>
+
+                            <div className="form-check mb-2 text-start">
+                              <Field
+                                type="checkbox"
+                                name="has_special_needs"
+                                className="form-check-input"
+                                id="has_special_needs"
+                              />
+                              <label
+                                htmlFor="has_special_needs"
+                                className="form-check-label"
+                              >
+                                {t("pet.specialNeedsBadge")}
+                              </label>
+                            </div>
+
+                            {values.has_special_needs && (
+                              <div className="mt-2 mb-2">
+                                <label
+                                  htmlFor="special_needs"
+                                  className="form-label"
+                                >
+                                  {t("pet.specialNeeds")}
+                                </label>
+                                <Field
+                                  as="textarea"
+                                  name="special_needs"
+                                  className="form-control"
+                                  rows="5"
+                                  placeholder={t("pet.specialNeeds")}
+                                />
+                              </div>
+                            )}
                           </div>
                         </div>
                       </div>
+
                       <hr className="my-4" />
-                      <h6 className="text-start mb-0">{t("pet.description") || "Descripción"}</h6>
-                       <div className=" p-3 h-100">
-                          
-                        
+                      <h6>{t("pet.description") || "Descripción"}</h6>
+                      <div className="p-3 h-100">
                         <Field
                           as="textarea"
                           name="description"
                           className="form-control"
                           rows="8"
                           maxLength={500}
-                          placeholder={t("pet.description")}
                         />
                         <div className="form-text">
                           {t("pet.description_help") ||
@@ -657,11 +569,9 @@ const NewAnimalComponent = () => {
                         </div>
                       </div>
                     </div>
-
-                   
                   </div>
 
-                  {/* BLOQUE: Imágenes */}
+                  {/* Imágenes */}
                   <hr className="my-4" />
                   <div className="d-flex align-items-center gap-2 mb-2">
                     <i className="bi bi-images text-primary" />
@@ -714,7 +624,6 @@ const NewAnimalComponent = () => {
                           <button
                             type="button"
                             className="btn btn-light btn-sm position-absolute top-0 end-0 m-2 rounded-pill shadow-sm"
-                            aria-label="Eliminar"
                             onClick={(e) => {
                               e.stopPropagation();
                               removeImage(index);

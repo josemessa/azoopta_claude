@@ -142,7 +142,8 @@
     "size": "Selecciona un tamaño",
     "age": "Selecciona una edad",
     "gender": "Selecciona un sexo",
-    "activityLevel": "Selecciona nivel de actividad"
+    "activityLevel": "Selecciona nivel de actividad",
+    "noBreedsAvailable": "No hay razas disponibles"
   },
 
   "filters": {
