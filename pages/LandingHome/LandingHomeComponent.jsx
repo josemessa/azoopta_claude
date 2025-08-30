@@ -23,9 +23,29 @@ const fetchJSON = async (url) => {
   return res.json();
 };
 
+// Helpers
+const labelByLang = (obj, lang) =>
+  lang === "en"
+    ? obj?.name_en || obj?.name_es || "-"
+    : obj?.name_es || obj?.name_en || "-";
+
+const fmtYears = (n, lang = "es") => {
+  if (n == null) return "";
+  const v = Number(n);
+  if (lang === "en") return v === 1 ? `${v} year` : `${v} years`;
+  return v === 1 ? `${v} año` : `${v} años`;
+};
+
+const cap1 = (s, locale = "es-ES") => {
+  if (!s) return "";
+  const str = String(s).trim();
+  return str.charAt(0).toLocaleUpperCase(locale) + str.slice(1);
+};
+
 const LandingHome = () => {
   const { t } = useTranslation();
   const location = useLocation();
+  const lang = useSelector((state) => state.language.lang);
 
   // UI state
   const [showModal, setShowModal] = useState(false);
@@ -36,23 +56,22 @@ const LandingHome = () => {
     return stored ? JSON.parse(stored) : [];
   });
 
-  // Data
+  // Data (guardar objetos crudos para poder traducir en render)
   const [animals, setAnimals] = useState([]);
   const [speciesOpts, setSpeciesOpts] = useState([]);
   const [breedOpts, setBreedOpts] = useState([]);
   const [sizeOpts, setSizeOpts] = useState([]);
   const [ageCatOpts, setAgeCatOpts] = useState([]);
-  const lang = useSelector((state) => state.language.lang);
 
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
 
-  // Filtros (trabajamos con IDs)
+  // Filtros por IDs
   const [filtros, setFiltros] = useState({
-    species: "", // species_id
-    breed: "", // breed_id
-    size: "", // size_id
-    ageCategory: "", // age_category_id
+    species: "",
+    breed: "",
+    size: "",
+    ageCategory: "",
   });
 
   // Paginación
@@ -60,37 +79,19 @@ const LandingHome = () => {
   const itemsPerPage = 18;
 
   const selectedAssociation = location.state?.association || null;
-  // 👉 helpers arriba del componente o dentro (antes de usarlos)
-  const fmtYears = (n, lang = "es") => {
-    if (n == null) return "";
-    const v = Number(n);
-    if (lang === "en") return v === 1 ? `${v} year` : `${v} years`;
-    return v === 1 ? `${v} año` : `${v} años`;
-  };
-  const cap1 = (s, locale = "es-ES") => {
-    if (!s) return "";
-    const str = String(s).trim();
-    return str.charAt(0).toLocaleUpperCase(locale) + str.slice(1);
-  };
 
   const ageLabelWithRange = (ageCat, lang = "es") => {
-    const name =
-      lang === "en" ? ageCat.name_en || ageCat.name_es : ageCat.name_es;
+    const name = labelByLang(ageCat, lang);
     const { min_years: min, max_years: max } = ageCat;
 
     let range = "";
     if (min != null && max != null) {
       range = `${fmtYears(min, lang)} – ${fmtYears(max, lang)}`;
     } else if (min != null && max == null) {
-      // ≥ min
-      range =
-        lang === "en" ? `≥ ${fmtYears(min, lang)}` : `≥ ${fmtYears(min, lang)}`;
+      range = `≥ ${fmtYears(min, lang)}`;
     } else if (min == null && max != null) {
-      // ≤ max
-      range =
-        lang === "en" ? `≤ ${fmtYears(max, lang)}` : `≤ ${fmtYears(max, lang)}`;
-    } // si ambos nulos, sin rango
-
+      range = `≤ ${fmtYears(max, lang)}`;
+    }
     return range ? `${name} (${range})` : name;
   };
 
@@ -99,7 +100,7 @@ const LandingHome = () => {
     localStorage.setItem("favoritePets", JSON.stringify(favoritePets));
   }, [favoritePets]);
 
-  // Cargar catálogos base (species, sizes) + animales
+  // Cargar species, sizes, animals (populateados en back)
   useEffect(() => {
     (async () => {
       try {
@@ -107,19 +108,18 @@ const LandingHome = () => {
         const [sp, sz, an] = await Promise.all([
           fetchJSON(`${API}/species?active=true`),
           fetchJSON(`${API}/sizes?active=true`),
-          fetchJSON(`${API}/animals`), // ya devuelve populate
+          fetchJSON(`${API}/animals`),
         ]);
 
         const _species = Array.isArray(sp) ? sp : sp.data || [];
-        setSpeciesOpts(
-          _species.map((s) => ({ value: s._id, label: s.name_es }))
-        );
+        setSpeciesOpts(_species); // guardar crudo
 
         const _sizes = Array.isArray(sz) ? sz : sz.data || [];
-        setSizeOpts(_sizes.map((s) => ({ value: s._id, label: s.name_es })));
+        setSizeOpts(_sizes); // guardar crudo
 
         const _animals = Array.isArray(an) ? an : an.data || [];
         setAnimals(_animals);
+
         setErr("");
       } catch (e) {
         console.error(e);
@@ -130,15 +130,15 @@ const LandingHome = () => {
     })();
   }, []);
 
+  // Cargar breeds (cuando hay species) + edades (depende de species)
   useEffect(() => {
     (async () => {
       try {
-        // Siempre resolvemos EDADES; breeds solo si hay species seleccionada
         const agesURL = filtros.species
           ? `${API}/ages?species_id=${encodeURIComponent(
               filtros.species
             )}&active=true`
-          : `${API}/ages?active=true&scope=global`; // <-- ajusta a tu API: puede ser solo `?active=true` si ya devuelve globales por defecto
+          : `${API}/ages?active=true&scope=global`;
 
         const promises = [fetchJSON(agesURL)];
         if (filtros.species) {
@@ -156,9 +156,7 @@ const LandingHome = () => {
         // breeds
         if (filtros.species) {
           const _breeds = Array.isArray(br) ? br : br?.data || [];
-          setBreedOpts(
-            _breeds.map((b) => ({ value: b._id, label: b.name_es }))
-          );
+          setBreedOpts(_breeds); // crudo
         } else {
           setBreedOpts([]);
         }
@@ -175,18 +173,16 @@ const LandingHome = () => {
         });
 
         const nextAgeOpts = _ages.map((a) => ({
-          value: a._id,
-          label: ageLabelWithRange(a, lang),
-          min: a.min_years,
-          max: a.max_years,
+          ...a,
+          _id: a._id, // asegurar id
         }));
 
         setAgeCatOpts(nextAgeOpts);
 
-        // Si la edad seleccionada ya no existe en el nuevo set, limpiarla
+        // Si la edad seleccionada ya no existe, limpiar
         setFiltros((prev) => {
           if (!prev.ageCategory) return prev;
-          const exists = nextAgeOpts.some((x) => x.value === prev.ageCategory);
+          const exists = nextAgeOpts.some((x) => x._id === prev.ageCategory);
           return exists ? prev : { ...prev, ageCategory: "" };
         });
       } catch (e) {
@@ -195,7 +191,7 @@ const LandingHome = () => {
         setAgeCatOpts([]);
       }
     })();
-  }, [filtros.species, lang]);
+  }, [filtros.species]);
 
   // Handler filtros
   const handleChange = (e) => {
@@ -214,10 +210,10 @@ const LandingHome = () => {
   // Helper: determina si un animal cae en la categoría seleccionada
   const matchAgeCategory = (animalAge, selectedId) => {
     if (!selectedId) return true;
-    const cat = ageCatOpts.find((a) => a.value === selectedId);
+    const cat = ageCatOpts.find((a) => a._id === selectedId);
     if (!cat) return true;
-    const minOk = cat.min == null ? true : animalAge >= cat.min;
-    const maxOk = cat.max == null ? true : animalAge <= cat.max;
+    const minOk = cat.min_years == null ? true : animalAge >= cat.min_years;
+    const maxOk = cat.max_years == null ? true : animalAge <= cat.max_years;
     return minOk && maxOk;
   };
 
@@ -234,10 +230,7 @@ const LandingHome = () => {
 
       const okBreed = !filtros.breed || animal.breed_id?._id === filtros.breed;
       const okSize = !filtros.size || animal.size_id?._id === filtros.size;
-      const okAge = matchAgeCategory(
-        Number(animal.age || 0),
-        filtros.ageCategory
-      );
+      const okAge = matchAgeCategory(Number(animal.age || 0), filtros.ageCategory);
       return okSpecies && okBreed && okSize && okAge;
     });
   }, [animals, filtros, ageCatOpts, selectedAssociation]);
@@ -286,9 +279,9 @@ const LandingHome = () => {
                   onChange={handleChange}
                 >
                   <option value="">{t("filters.all")}</option>
-                  {speciesOpts.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
+                  {speciesOpts.map((s) => (
+                    <option key={s._id} value={s._id}>
+                      {labelByLang(s, lang)}
                     </option>
                   ))}
                 </Form.Select>
@@ -304,9 +297,9 @@ const LandingHome = () => {
                   disabled={!filtros.species}
                 >
                   <option value="">{t("filters.all")}</option>
-                  {breedOpts.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
+                  {breedOpts.map((b) => (
+                    <option key={b._id} value={b._id}>
+                      {labelByLang(b, lang)}
                     </option>
                   ))}
                 </Form.Select>
@@ -321,9 +314,9 @@ const LandingHome = () => {
                   onChange={handleChange}
                 >
                   <option value="">{t("filters.all")}</option>
-                  {sizeOpts.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
+                  {sizeOpts.map((s) => (
+                    <option key={s._id} value={s._id}>
+                      {labelByLang(s, lang)}
                     </option>
                   ))}
                 </Form.Select>
@@ -338,9 +331,9 @@ const LandingHome = () => {
                   onChange={handleChange}
                 >
                   <option value="">{t("filters.all")}</option>
-                  {ageCatOpts.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
+                  {ageCatOpts.map((a) => (
+                    <option key={a._id} value={a._id}>
+                      {ageLabelWithRange(a, lang)}
                     </option>
                   ))}
                 </Form.Select>
@@ -361,10 +354,7 @@ const LandingHome = () => {
                     const id = animal._id || animal.id;
                     const isFavorite = favoritePets.includes(id);
                     return (
-                      <div
-                        key={id}
-                        className="col-6 col-md-4 col-lg-2 px-1 mb-2"
-                      >
+                      <div key={id} className="col-6 col-md-4 col-lg-2 px-1 mb-2">
                         <Card className="h-100 shadow-sm p-0">
                           {/* Contenedor de imagen con overlay */}
                           <div
@@ -403,38 +393,24 @@ const LandingHome = () => {
                               }
                             >
                               {isFavorite ? (
-                                <FaHeart
-                                  size={18}
-                                  color="red"
-                                  style={{ display: "block" }}
-                                />
+                                <FaHeart size={18} color="red" style={{ display: "block" }} />
                               ) : (
-                                <FaRegHeart
-                                  size={18}
-                                  style={{ display: "block" }}
-                                />
+                                <FaRegHeart size={18} style={{ display: "block" }} />
                               )}
                             </button>
                           </div>
 
                           <Card.Body className="p-2">
                             <Card.Title className="fs-6">
-                              {cap1(
-                                animal.name,
-                                lang === "en" ? "en-US" : "es-ES"
-                              )}
+                              {cap1(animal.name, lang === "en" ? "en-US" : "es-ES")}
                             </Card.Title>
 
                             <Card.Text className="mb-1">
                               <strong>{t("filters.breed")}:</strong>{" "}
-                              {lang === "es"
-                                ? animal.breed_id?.name_es
-                                : animal.breed_id?.name_en || "-"}
+                              {labelByLang(animal.breed_id, lang)}
                               <br />
                               <strong>{t("filters.size")}:</strong>{" "}
-                              {lang === "es"
-                                ? animal.size_id?.name_es
-                                : animal.size_id?.name_en || "-"}
+                              {labelByLang(animal.size_id, lang)}
                               <br />
                               <strong>{t("filters.age")}:</strong>{" "}
                               {animal.age ?? "-"}
@@ -474,23 +450,14 @@ const LandingHome = () => {
       </div>
 
       {/* Modal imágenes */}
-      <Modal
-        show={showModal}
-        onHide={() => setShowModal(false)}
-        centered
-        size="lg"
-      >
+      <Modal show={showModal} onHide={() => setShowModal(false)} centered size="lg">
         <Modal.Header closeButton>
           <Modal.Title>
             {cap1(selectedPet?.name, lang === "en" ? "en-US" : "es-ES")}
           </Modal.Title>
         </Modal.Header>
         <Modal.Body className="p-0">
-          <Carousel
-            interval={3000}
-            indicators
-            defaultActiveIndex={currentImageIndex}
-          >
+          <Carousel interval={3000} indicators defaultActiveIndex={currentImageIndex}>
             {(selectedPet?.images || []).map((img, index) => {
               const url = /^https?:\/\//i.test(img)
                 ? img
