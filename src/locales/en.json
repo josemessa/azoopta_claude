@@ -1,4 +1,11 @@
 {
+  "common": {
+    "cancel": "Cancel",
+    "redirecting": "Redirecting in 3 seconds...",
+    "existing": "Existing",
+    "confirm": "Yes, continue",
+    "confirm_unavailable": "Confirm change in availability"
+  },
   "login": {
     "title": "Sign in to your account",
     "registered": "Already registered?",
@@ -68,7 +75,6 @@
     "asShelter": "As an animal shelter",
     "asAdopter": "As an adopter",
     "description_user": "Register as an adopter to find your next furry companion.",
-
     "options": {
       "association": "Association",
       "foundation": "Foundation",
@@ -95,6 +101,7 @@
   "filters": {
     "reset": "Reset filters",
     "available": "By availability",
+    "byavailable": "Availability",
     "onlyAvailable": "Only available animals",
     "onlyUnavailable": "Only already adopted animals",
     "byname": "Search by name or description",
@@ -147,7 +154,8 @@
       "adopted": "Adopted",
       "newAnimal": "New entry record",
       "types": "Types and breeds",
-      "myanimals": "My animals"
+      "myanimals": "My animals",
+      "unavailable": "No disponible "
     },
     "vetAgenda": {
       "title": "Veterinary agenda",
@@ -172,7 +180,16 @@
     "success_message": "Animal added successfully.",
     "error_message": "Failed to save the animal.",
     "clear_form": "Clear Form",
-    "basic_info": "Basic Information"
+    "basic_info": "Basic Information",
+    "available": "Available for adoption",
+    "unavailable": "Not available",
+    "edit": "Edit animal",
+    "edit_subtitle": "Make the necessary changes and click save.",
+    "save_changes": "Save changes",
+    "updated_ok": "Animal successfully updated",
+    "success_update": "The animal has been successfully updated.",
+    "redirecting": "Redirecting to the animal's profile",
+    "confirm_unavailable": "By marking this animal as Unavailable, its listing will no longer be visible to users on the platform."
   },
   "navbar": {
     "profile": "Profile",
@@ -201,7 +218,8 @@
     "postal_code": "Postal Code",
     "city": "City",
     "province": "Province",
-    "logo_label": "Representative Logo"
+    "logo_label": "Representative Logo",
+    "location": "Location"
   },
   "stats": {
     "title": "🐾 Highlighted Data",
@@ -305,7 +323,6 @@
     "noBreedsAvailable": "No breeds available",
     "activity": "Seleccione nivel"
   },
-
   "general": {
     "yes": "Yes",
     "no": "No"
@@ -320,7 +337,6 @@
     "messagePlaceholder": "Anything else you'd like to add?",
     "send": "Send request"
   },
-
   "footer": {
     "description": "Connecting adopters with those who need them most.",
     "links": "Links",

@@ -657,7 +657,7 @@ const NewAnimalComponent = () => {
                               removeImage(index);
                             }}
                           >
-                            <i className="bi bi-trash3" />
+                            <i className="fa fa-trash3" />
                           </button>
                         </div>
                       </div>
@@ -685,7 +685,7 @@ const NewAnimalComponent = () => {
                         }
                       }}
                     >
-                      <i className="bi bi-trash me-1" />
+                      <i className="fa fa-trash me-1" />
                       {t("animals.clear_form") || "Limpiar formulario"}
                     </button>
                   </div>

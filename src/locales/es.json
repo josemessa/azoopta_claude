@@ -1,4 +1,11 @@
 {
+   "common":{
+    "cancel":"Cancelar",
+    "redirecting": "Redirigiendo",
+    "existing": "Existente",
+    "confirm": "Si, continuar",
+    "confirm_unavailable": "Confirmar cambio de disponibilidad"
+  },
   "login": {
     "title": "Inicia sesión en tu cuenta",
     "registered": "¿Ya estas registrado?",
@@ -118,7 +125,8 @@
     "postal_code": "Código postal",
     "city": "Ciudad",
     "province": "Provincia",
-    "logo_label": "Logo representativo"
+    "logo_label": "Logo representativo",
+    "location": "Ubicación"
   },
   "animals": {
     "add_new": "Añadir nuevo animal",
@@ -126,7 +134,16 @@
     "success_message": "Animal añadido correctamente.",
     "error_message": "No se pudo guardar el animal",
     "clear_form": "Limpiar formulario",
-    "basic_info": "Información básica"
+    "basic_info": "Información básica",
+    "available": "Disponible para adopción",
+    "unavailable": "No disponible" ,
+    "edit":"Editar animal",
+    "edit_subtitle": "Realice los cambios necesarios y haga click en guardar",
+    "save_changes":"Guardar cambios",
+    "updated_ok": "Animal actualizado correctamente",
+    "success_update": "El animal se ha actualizado correctamente" ,
+    "redirecting": "Redirigiendo a la ficha del animal"   ,
+    "confirm_unavailable": "Al marcar este animal como No disponible, su ficha dejará de ser visible en la plataforma para los usuarios."
   },
   "shelter": {
     "name": "Nombre del refugio",
@@ -153,6 +170,7 @@
     "byname": "Buscar por nombre o descripción",
     "searchnamePlaceholder": "Escriba para buscar coincidencias",
     "setFilters": "Prueba a quitar algunos filtros o buscar por ubicación",
+    "byavailable": "Disponibilidad",
     "title": "Busqueda por caracteristicas",
     "type": "Tipo de animal",
     "province": "Provincia",

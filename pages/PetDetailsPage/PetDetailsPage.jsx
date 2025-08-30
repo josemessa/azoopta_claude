@@ -92,8 +92,7 @@ const PetDetails = () => {
   const [showInfoModal, setShowInfoModal] = useState(false);
   const [showAdoptModal, setShowAdoptModal] = useState(false);
   const [showVisitModal, setShowVisitModal] = useState(false);
-  const isAdmin = userData?.role !== "admin"; // corregido
-
+  const isAdmin = userData?.role !== "admin"; // visible para usuarios no admin
 
   // Favoritos (localStorage)
   const [favoritePets, setFavoritePets] = useState(() => {
@@ -120,12 +119,11 @@ const PetDetails = () => {
           headers: authHeaders(),
         });
         if (!res.ok) {
-          // Muestra 404 en UI si el backend no encuentra el animal
           throw new Error(String(res.status));
         }
         const data = await res.json();
         if (abort) return;
-        setPet(data?.data || data); // por si devuelves {data: animal} o el animal plano
+        setPet(data?.data || data);
         setError("");
       } catch (e) {
         if (!abort) setError(t("pet.notFound") || "No encontrado");
@@ -168,8 +166,11 @@ const PetDetails = () => {
     special_needs,
     arrival_date,
     images = [],
-    shelter_id, // <- objeto con name, full_address, location
+    shelter_id, // objeto
+    available = true,
   } = pet;
+
+  const unavailable = available === false;
 
   // Imágenes
   const imageUrls = images.length
@@ -191,23 +192,40 @@ const PetDetails = () => {
 
   return (
     <div className="container my-4">
+
       <Row className="mb-4">
         {/* Imagen principal + thumbs */}
         <Col md={6}>
           <div
-            className="rounded overflow-hidden mb-3 border shadow-sm d-flex align-items-center justify-content-center bg-black"
-            style={{ minHeight: 320 }} // solo da algo de altura al contenedor; ajústalo si quieres
+            className="rounded overflow-hidden mb-3 border shadow-sm d-flex align-items-center justify-content-center bg-black position-relative"
+            style={{ minHeight: 320 }}
             onClick={() => setShowModal(true)}
           >
+            {/* Cinta/Banner superior si no disponible */}
+            {unavailable && (
+              <div
+                className="position-absolute top-0 start-0 w-100 text-center text-white fw-bold"
+                style={{
+                  background: "#dc3545",
+                  opacity: 0.95,
+                  letterSpacing: 0.5,
+                  padding: "8px 0",
+                  zIndex: 2,
+                }}
+              >
+                {t("animals.unavailable") || "NO DISPONIBLE"}
+              </div>
+            )}
+
             <img
               src={mainImage}
               alt={`Imagen ${currentImageIndex + 1}`}
               style={{
                 maxWidth: "100%",
-                maxHeight: "60vh", // límite de alto en viewport
+                maxHeight: "60vh",
                 width: "auto",
                 height: "auto",
-                objectFit: "contain", // mantiene proporción sin recortar
+                objectFit: "contain",
                 display: "block",
               }}
             />
@@ -222,9 +240,7 @@ const PetDetails = () => {
                   alt={`Thumb ${index + 1}`}
                   onClick={() => setCurrentImageIndex(index)}
                   className={`rounded border ${
-                    index === currentImageIndex
-                      ? "border-primary"
-                      : "border-light"
+                    index === currentImageIndex ? "border-primary" : "border-light"
                   }`}
                   style={{
                     height: "70px",
@@ -243,24 +259,16 @@ const PetDetails = () => {
         <Col md={6}>
           <Card.Body>
             <Card.Title className="mb-3 text-center fs-3 fw-bold d-flex justify-content-center align-items-center gap-3">
-              {cap1(name, lang === "en" ? "en-US" : "es-ES")}
+              {cap1(name, lang === "en" ? "en-US" : "es-ES")}             
               <button
                 type="button"
                 className="ms-1 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"
                 style={{ width: 36, height: 36, lineHeight: 1, padding: 0 }}
                 onClick={() => toggleFavorite(_id)}
-                aria-label={
-                  isFavorite ? t("filters.removefromfav") : t("filters.addto")
-                }
-                title={
-                  isFavorite ? t("filters.removefromfav") : t("filters.addto")
-                }
+                aria-label={isFavorite ? t("filters.removefromfav") : t("filters.addto")}
+                title={isFavorite ? t("filters.removefromfav") : t("filters.addto")}
               >
-                {isFavorite ? (
-                  <FaHeart size={18} color="red" />
-                ) : (
-                  <FaRegHeart size={18} />
-                )}
+                {isFavorite ? <FaHeart size={18} color="red" /> : <FaRegHeart size={18} />}
               </button>
             </Card.Title>
 
@@ -348,20 +356,28 @@ const PetDetails = () => {
 
           {/* Acciones */}
           {isAdmin && (
-          <div className="d-grid gap-2 d-md-flex justify-content-md-center mt-3">
-            <button
-              className="btn btn-info w-100 w-md-auto"
-              onClick={() => setShowInfoModal(true)}
-            >
-              📩 {t("pet.requestInfo")}
-            </button>
-            <button
-              className="btn btn-warning w-100 w-md-auto"
-              onClick={() => setShowAdoptModal(true)}
-            >
-              ❤️ {t("pet.adopt")} {cap1(name)}
-            </button>
-          </div>)}
+            <div className="d-grid gap-2 d-md-flex justify-content-md-center mt-3">
+              <button
+                className="btn btn-info w-100 w-md-auto"
+                onClick={() => setShowInfoModal(true)}
+                title={t("pet.requestInfo")}
+              >
+                📩 {t("pet.requestInfo")}
+              </button>
+              <button
+                className="btn btn-warning w-100 w-md-auto"
+                onClick={() => setShowAdoptModal(true)}
+                disabled={unavailable}
+                title={
+                  unavailable
+                    ? t("animals.unavailable_cta") || "No disponible para adopción"
+                    : t("pet.adopt")
+                }
+              >
+                ❤️ {t("pet.adopt")} {cap1(name)}
+              </button>
+            </div>
+          )}
         </Col>
       </Row>
 
@@ -418,7 +434,6 @@ const PetDetails = () => {
           <Modal.Title>{cap1(name)}</Modal.Title>
         </Modal.Header>
 
-        {/* Fondo oscuro opcional para que destaque la imagen */}
         <Modal.Body className="p-0 bg-black">
           <Carousel
             interval={3000}
@@ -428,15 +443,13 @@ const PetDetails = () => {
           >
             {imageUrls.map((url, index) => (
               <Carousel.Item key={index}>
-                {/* Contenedor que centra la imagen y le da altura disponible */}
                 <div
                   className="d-flex justify-content-center align-items-center"
-                  style={{ minHeight: "60vh" }} // ajusta si quieres más/menos alto
+                  style={{ minHeight: "60vh" }}
                 >
                   <img
                     src={url}
                     alt={`Imagen ${index + 1}`}
-                    // Mantener proporción real y que se ajuste al modal
                     style={{
                       maxWidth: "100%",
                       maxHeight: "80vh",

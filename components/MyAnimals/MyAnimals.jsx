@@ -68,14 +68,10 @@ const MyAnimals = () => {
   // 🔎 Saca shelterId de forma robusta: Redux -> token payload
   const payload = getTokenPayload();
   const shelterId =
-    // casos típicos en tu store
     userData?.entity_id ||
     userData?.shelter_id ||
-    // si el que inició sesión es la entidad, su _id suele ser el refugio
     (userData && userData.type === "entity" ? userData?._id : undefined) ||
-    // desde el token
     (payload?.type === "entity" ? payload?.userId : payload?.entity_id) ||
-    // fallback extremo (no ideal, pero por si acaso)
     userData?._id;
 
   // UI
@@ -102,7 +98,7 @@ const MyAnimals = () => {
     size: "",
     ageCategory: "",
     gender: "",
-    available: "", // "", "true", "false"
+    available: true, // "", "true", "false"
   });
 
   // Paginación
@@ -117,7 +113,7 @@ const MyAnimals = () => {
       size: "",
       ageCategory: "",
       gender: "",
-      available: "",
+      available: true,
     });
     setCurrentPage(1);
   };
@@ -179,7 +175,6 @@ const MyAnimals = () => {
   const buildQuery = () => {
     const params = new URLSearchParams();
 
-    // ❗ Solo filtramos por refugio si TENEMOS un id válido
     if (shelterId) params.append("shelter_id", shelterId);
 
     if (filtros.q) params.append("q", filtros.q.trim());
@@ -208,12 +203,10 @@ const MyAnimals = () => {
         setErr("");
 
         const qs = buildQuery();
-        // Si NO tenemos shelterId, de momento no filtramos por refugio
         const url = `${API}/animals?${qs}`;
         const res = await fetchJSON(url);
 
         const _animals = res.data || res;
-        console.log("Animales cargados:", _animals);
         setAnimals(_animals);
         setTotalPages(res.pagination?.pages || 1);
       } catch (e) {
@@ -248,11 +241,46 @@ const MyAnimals = () => {
 
   return (
     <div className="container-fluid px-0">
+      {/* estilos para sticky condicional (no sticky en móvil) y banner */}
+      <style jsx="true">{`
+      select[name="breed"]:disabled {
+  background-color: #e2e3e5 !important; /* un gris más oscuro que bg-light */
+}
+        .filters-sticky {
+          position: sticky;
+          top: 0;
+          z-index: 1020;
+        }
+        @media (max-width: 767.98px) {
+          .filters-sticky {
+            position: static !important;
+            top: auto !important;
+          }
+          .filters-actions {
+            justify-content: center !important;
+          }
+        }
+        .availability-banner {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          background: #dc3545;
+          color: #fff;
+          font-weight: 700;
+          text-align: center;
+          padding: 6px 8px;
+          letter-spacing: 0.5px;
+          opacity: 0.95;
+          z-index: 2;
+        }
+      `}</style>
+
       {/* BARRA DE FILTROS HORIZONTAL */}
-      <div className="position-sticky top-0" style={{ zIndex: 1020 }}>
-        <div className="bg-primary text-white py-2 px-3 shadow-sm">
+      <div className="filters-sticky">
+        <div className="bg-primary text-white p-2 shadow-sm rounded-2">
           <Form>
-            <Row className="g-2 align-items-end">
+            <Row className="g-2 align-items-end justify-content-between">
               <Col xs={12} md={3} lg={3}>
                 <Form.Label className="mb-1">{t("filters.byname") || "Buscar"}</Form.Label>
                 <InputGroup>
@@ -364,7 +392,8 @@ const MyAnimals = () => {
                 </Form.Select>
               </Col>
 
-              <Col xs={6} md={"auto"} className="d-flex gap-2">
+              {/* Botones: centrados en móvil */}
+              <Col xs={12} md={"auto"} className="d-flex gap-2 filters-actions">
                 <Button
                   variant="light"
                   size="sm"
@@ -377,7 +406,7 @@ const MyAnimals = () => {
 
                 <Button
                   as={Link}
-                  to="/animals/new"
+                  to="/animals/new-animal"
                   variant="warning"
                   size="sm"
                   className="mt-3 mt-md-0 d-flex align-items-center gap-2 fw-semibold"
@@ -388,8 +417,6 @@ const MyAnimals = () => {
               </Col>
             </Row>
           </Form>
-
-         
         </div>
       </div>
 
@@ -411,6 +438,8 @@ const MyAnimals = () => {
               animals.map((animal) => {
                 const id = animal._id || animal.id;
                 const img = firstImageUrl(animal);
+                const unavailable = animal.available === false;
+
                 return (
                   <div key={id} className="col-6 col-md-4 col-lg-2 px-1 mb-2">
                     <Card className="h-100 shadow-sm p-0">
@@ -423,19 +452,19 @@ const MyAnimals = () => {
                           setShowModal(true);
                         }}
                       >
+                        {/* Banner arriba si NO disponible */}
+                        {unavailable && (
+                          <div className="availability-banner">
+                            {t("animals.unavailable") || "NO DISPONIBLE"}
+                          </div>
+                        )}
+
                         <Card.Img
                           variant="top"
                           src={img}
                           style={{ height: "200px", objectFit: "cover" }}
+                          alt={animal.name}
                         />
-                        <Badge
-                          bg={animal.available ? "success" : "secondary"}
-                          className="position-absolute top-0 start-0 m-2"
-                        >
-                          {animal.available
-                            ? t("animals.available") || "Disponible"
-                            : t("animals.unavailable") || "No disp."}
-                        </Badge>
                       </div>
 
                       <Card.Body className="p-2">

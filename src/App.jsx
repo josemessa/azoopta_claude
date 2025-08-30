@@ -21,6 +21,7 @@ import FavoritePets from "../pages/FavouritesPage/FavouritesComponent";
 import NewAnimalComponent from "../components/NewAnimalComponent/NewAnimalComponent";
 import { LoadScript } from "@react-google-maps/api";
 import MyAnimals from "../components/MyAnimals/MyAnimals";
+import EditAnimalComponent from "../components/EditAnimalComponent/EditAnimalComponent";
 
 function App() {
   useEffect(() => {
@@ -76,7 +77,7 @@ function App() {
                 </PrivateRoute>
               }
             />
-             <Route
+            <Route
               path="/animals/myanimals"
               element={
                 <PrivateRoute>
@@ -84,8 +85,15 @@ function App() {
                 </PrivateRoute>
               }
             />
+            <Route
+              path="/animals/:id/edit"
+              element={
+                <PrivateRoute>
+                  <EditAnimalComponent />
+                </PrivateRoute>
+              }
+            />
           </Route>
-          
         </Routes>
       </BrowserRouter>
     </LoadScript>
