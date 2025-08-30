@@ -86,7 +86,7 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
       </button>
 
       <div
-        className={`sidebar bg-dark text-white d-flex flex-column justify-content-between p-3
+        className={`sidebar bg-primary text-white d-flex flex-column justify-content-between p-3
           ${forcedCollapsed ? "collapsed" : (collapsed ? "collapsed" : "")} 
           ${isMobileOpen ? "mobile-open d-flex" : "d-none d-md-flex"}`}
           style={{
@@ -134,7 +134,7 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
           {Object.entries(sections).map(([key, section]) => (
             <div key={key} className="sidebar-item">
               <div
-                className={`nav-link text-white bg-dark d-flex align-items-center ${collapsed ? "justify-content-center" : "justify-content-between"}`}
+                className={`nav-link text-white bg-primary d-flex align-items-center ${collapsed ? "justify-content-center" : "justify-content-between"}`}
                 style={{ cursor: "pointer" }}
                 onClick={() => toggleSection(key)}
               >
@@ -146,7 +146,7 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
               </div>
 
               {openSection === key && (
-                <div className="submenu bg-dark">
+                <div className="submenu bg-primary">
                   {section.links.map(({ to, label }) => (
                     <Link key={to} to={to}     onClick={() => {
                       setIsMobileOpen(false);

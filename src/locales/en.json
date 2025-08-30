@@ -93,6 +93,8 @@
     }
   },
   "filters": {
+    "reset": "Reset filters",
+    "setFilters": "Try removing some filters or searching by location",
     "title": "Search by features",
     "type": "Animal type",
     "province": "State",
@@ -105,7 +107,7 @@
     "cat": "Cat",
     "other": "Other",
     "viewMore": "Meet ",
-    "noResults": "No results found with these filters.",
+    "noResults": "Oops! We couldn't find any furry friends with those features.",
     "showingFrom": "Showing animals from",
     "backToAll": "Back to full list",
     "totalFromShelter": "Total: {{count}} animals in this shelter",
@@ -128,6 +130,7 @@
   },
   "sidebar": {
     "title": "Admin Panel",
+    "logout": "Log out",
     "home": "Home",
     "reports": "Reports",
     "settings": "Settings",
@@ -211,6 +214,9 @@
       "value": "135"
     }
   },
+  "loading": {
+    "searching": "Searching..."
+  },
   "locationSearch": {
     "title": "Search by location",
     "goTo": "Go to location search",
@@ -240,6 +246,9 @@
     "size": "Size",
     "age": "Age",
     "gender": "Gender",
+    "gender_male": "Male",
+    "gender_female": "Female",
+    "gender_unknown": "Unknown",
     "description": "Description",
     "neutered": "Neutered",
     "vaccinated": "Vaccinated",
@@ -264,7 +273,12 @@
     "description_help": "Describe their character, routines, fears, or special needs. Be brief and clear: maximum 500 characters.",
     "male": "Male",
     "female": "Female",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "activity": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    }
   },
   "shelter": {
     "name": "Shelter Name",
@@ -280,7 +294,8 @@
     "age": "Select an age",
     "gender": "Select a gender",
     "activityLevel": "Select activity level",
-    "noBreedsAvailable": "No breeds available"
+    "noBreedsAvailable": "No breeds available",
+    "activity": "Seleccione nivel"
   },
 
   "general": {
@@ -310,7 +325,7 @@
   "dropdown": {
     "adminprofile": "Admin Profile",
     "adminpanel": "Management Panel",
-    "favourites": "My furry candidates"
+    "favourites": "My favorites"
   },
   "favorites": {
     "title": "My Favorites",

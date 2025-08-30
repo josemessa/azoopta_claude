@@ -108,22 +108,24 @@ const NewAnimalComponent = () => {
   }, []);
 
   // Dependientes por especie: breeds
-const loadDependentCatalogs = async (species_id) => {
-  if (!species_id) {
-    setBreedOpts([]);
-    setAgeCatOpts([]);
-    return;
-  }
-  try {
-    const bRes =await fetchJSON(`${API}/breeds?species_id=${species_id}&active=true`);
+  const loadDependentCatalogs = async (species_id) => {
+    if (!species_id) {
+      setBreedOpts([]);
+      setAgeCatOpts([]);
+      return;
+    }
+    try {
+      const bRes = await fetchJSON(
+        `${API}/breeds?species_id=${species_id}&active=true`
+      );
 
-    const breeds = bRes?.data || bRes || [];
-    setBreedOpts(breeds.map((b) => ({ value: b._id, label: b.name_es })));
-  } catch (e) {
-    console.error("Error loading breeds:", e);
-    setBreedOpts([]);
-  }
-};
+      const breeds = bRes?.data || bRes || [];
+      setBreedOpts(breeds.map((b) => ({ value: b._id, label: b.name_es })));
+    } catch (e) {
+      console.error("Error loading breeds:", e);
+      setBreedOpts([]);
+    }
+  };
 
   return (
     <div className="container-xl my-4">
@@ -308,21 +310,7 @@ const loadDependentCatalogs = async (species_id) => {
                             />
                             <label htmlFor="name">{t("pet.name")}</label>
                           </div>
-                        </div>
-
-                        {/* Fecha llegada */}
-                        <div className="col-12 col-md-4">
-                          <div className="form-floating">
-                            <Field
-                              name="arrival_date"
-                              type="date"
-                              className="form-control"
-                            />
-                            <label htmlFor="arrival_date">
-                              {t("pet.arrivalDate")}
-                            </label>
-                          </div>
-                        </div>
+                        </div>                      
 
                         {/* Especie */}
                         <div className="col-12 col-md-4">
@@ -354,7 +342,8 @@ const loadDependentCatalogs = async (species_id) => {
                             >
                               <option value="">
                                 {breedOpts.length === 0
-                                  ? t("select.noBreedsAvailable") || "No disponible"
+                                  ? t("select.noBreedsAvailable") ||
+                                    "No disponible"
                                   : t("select.breed")}
                               </option>
                               {breedOpts.map((o) => (
@@ -416,6 +405,45 @@ const loadDependentCatalogs = async (species_id) => {
                               </option>
                             </Field>
                             <label htmlFor="gender">{t("pet.gender")}</label>
+                          </div>
+                        </div>
+                        {/* Nivel de actividad */}
+                        <div className="col-12 col-md-2">
+                          <div className="form-floating">
+                            <Field
+                              name="activity_level"
+                              as="select"
+                              className="form-select"
+                            >
+                              <option value="">
+                                {t("select.activity") || "Selecciona nivel"}
+                              </option>
+                              <option value="low">
+                                {t("pet.activity.low") || "Bajo"}
+                              </option>
+                              <option value="medium">
+                                {t("pet.activity.medium") || "Medio"}
+                              </option>
+                              <option value="high">
+                                {t("pet.activity.high") || "Alto"}
+                              </option>
+                            </Field>
+                            <label htmlFor="activity_level">
+                              {t("pet.activityLevel") || "Nivel de actividad"}
+                            </label>
+                          </div>
+                        </div>
+                          {/* Fecha llegada */}
+                        <div className="col-12 col-md-2">
+                          <div className="form-floating">
+                            <Field
+                              name="arrival_date"
+                              type="date"
+                              className="form-control"
+                            />
+                            <label htmlFor="arrival_date">
+                              {t("pet.arrivalDate")}
+                            </label>
                           </div>
                         </div>
                       </div>

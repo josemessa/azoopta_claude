@@ -44,7 +44,28 @@ const getLabel = (obj, lang) => {
 const authHeaders = () => ({
   Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
 });
-
+// ⚙️ actividad: helper que traduce low/medium/high con fallback
+const activityLabel = (t, level) => {
+  if (!level) return "-";
+  const key = String(level).toLowerCase();
+  const map = {
+    low: t("pet.activity.low", "Bajo"),
+    medium: t("pet.activity.medium", "Medio"),
+    high: t("pet.activity.high", "Alto"),
+  };
+  return map[key] ?? key;
+};
+// ⚙️ Helper género
+const genderLabel = (t, gender) => {
+  if (!gender) return "-";
+  const key = String(gender).toLowerCase();
+  const map = {
+    male: t("pet.gender_male", "Macho"),
+    female: t("pet.gender_female", "Hembra"),
+    unknown: t("pet.gender_unknown", "Desconocido"),
+  };
+  return map[key] ?? key;
+};
 // Lee [lat, lng] desde entity.location.coordinates = [lng, lat]
 const getLatLngFromEntity = (entity) => {
   const coords = entity?.location?.coordinates;
@@ -260,7 +281,7 @@ const PetDetails = () => {
               <Col sm={6} className="d-flex justify-content-center">
                 <ul className="list-unstyled text-start mb-0">
                   <li>
-                    <strong>{t("pet.gender")}:</strong> {gender || "-"}
+                    <strong>{t("pet.gender")}:</strong> {genderLabel(t, gender)}
                   </li>
                   <li>
                     <strong>{t("pet.neutered")}:</strong>{" "}
@@ -308,7 +329,7 @@ const PetDetails = () => {
                   </li>
                   <li>
                     <strong>{t("pet.activityLevel")}:</strong>{" "}
-                    {activity_level || "-"}
+                    {activityLabel(t, activity_level)}
                   </li>
                   {has_special_needs && (
                     <li className="text-danger">

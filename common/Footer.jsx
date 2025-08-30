@@ -9,7 +9,7 @@ const Footer = () => {
   const { t } = useTranslation();
 
   return (
-    <footer className="bg-dark text-white pt-4 pb-3 mt-auto"
+    <footer className="bg-primary text-white pt-4 pb-3 mt-auto"
     style={{
         backgroundImage: `url(${huellas})`,
         backgroundRepeat: "no-repeat",

@@ -54,8 +54,8 @@ const Navbar = ({ onLoginClick, onRegisterClick }) => {
 
               <Dropdown.Menu>
                 {userData.role === "admin" && (
-                  <Dropdown.Item onClick={() => handleRedirect("/profile")}>s
-                    {t("dropdown.adminprofile")}
+                  <Dropdown.Item onClick={() => handleRedirect("/main")}>
+                    {t("dropdown.adminpanel")}
                   </Dropdown.Item>
                 )}                
                 {userData.role === "user" && (

@@ -91,7 +91,6 @@
       "phone_format": "Introduce un número de teléfono válido de España"
     }
   },
-
   "logout": {
     "goodbye": "¡Hasta pronto!",
     "redirecting": "Estás siendo redirigido al inicio de sesión..."
@@ -143,10 +142,12 @@
     "age": "Selecciona una edad",
     "gender": "Selecciona un sexo",
     "activityLevel": "Selecciona nivel de actividad",
-    "noBreedsAvailable": "No hay razas disponibles"
+    "noBreedsAvailable": "No hay razas disponibles",
+    "activity": "Seleccione nivel"
   },
-
   "filters": {
+    "reset": "Borrar filtros",
+    "setFilters": "Prueba a quitar algunos filtros o buscar por ubicación",
     "title": "Busqueda por caracteristicas",
     "type": "Tipo de animal",
     "province": "Provincia",
@@ -164,7 +165,7 @@
     "showingFrom": "Mostrando animales de",
     "backToAll": "Volver al listado general",
     "totalFromShelter": "Total: {{count}} animales en esta protectora",
-    "noResults": "No hay resultados con estos filtros.",
+    "noResults": "¡Ups! No encontramos ningún peludo con esas caracteristicas.",
     "breeds": {
       "dog": ["Pastor", "Guarda", "Podenco", "Mestizo"],
       "cat": ["Persa", "Siamés", "Bengalí", "Mestizo"]
@@ -198,6 +199,8 @@
       "label": "Protectoras registradas 🐕‍🦺",
       "value": "135"
     }
+  },"loading": {
+    "searching": "Buscando..."
   },
   "locationSearch": {
     "title": "Buscar por ubicación",
@@ -217,7 +220,6 @@
   "back": {
     "home": "Volver al inicio"
   },
-
   "pet": {
     "notFound": "Mascota no encontrada",
     "years": "años",
@@ -229,6 +231,9 @@
     "size": "Tamaño",
     "age": "Edad",
     "gender": "Sexo",
+    "gender_male": "Macho",
+    "gender_female": "Hembra",
+    "gender_unknown": "Desconocido",
     "description": "Descripción",
     "neutered": "Esterilizado",
     "vaccinated": "Vacunado",
@@ -253,9 +258,13 @@
     "description_help": "Describe su carácter, rutinas, miedos o necesidades especiales. Sé breve y claro: máximo 500 caracteres.",
     "male": "Macho",
     "female": "Hembra",
-    "unknown": "Desconocido"
+    "unknown": "Desconocido",
+    "activity": {
+      "low": "Bajo",
+      "medium": "Medio",
+      "high": "Alto"
+    }
   },
-
   "form": {
     "name": "Nombre",
     "namePlaceholder": "Tu nombre completo",
@@ -282,7 +291,7 @@
   "dropdown": {
     "adminprofile": "Perfil de administrador",
     "adminpanel": "Panel de gestión",
-    "favourites": "Mis candidatos peludos"
+    "favourites": "Mis favoritos"
   },
   "favorites": {
     "title": "Mis favoritos",
@@ -292,6 +301,7 @@
   "sidebar": {
     "title": "Panel de administración",
     "home": "Inicio",
+    "logout": "Cerrar sesión",
     "reports": "Informes",
     "settings": "Ajustes",
     "animals": {
