@@ -91,7 +91,9 @@ const PetDetails = () => {
     (async () => {
       try {
         setLoading(true);
-        const res = await fetch(`${API}/animals/${id}`, { headers: authHeaders() });
+        const res = await fetch(`${API}/animals/${id}`, {
+          headers: authHeaders(),
+        });
         if (!res.ok) {
           // Muestra 404 en UI si el backend no encuentra el animal
           throw new Error(String(res.status));
@@ -106,7 +108,9 @@ const PetDetails = () => {
         if (!abort) setLoading(false);
       }
     })();
-    return () => { abort = true; };
+    return () => {
+      abort = true;
+    };
   }, [id, t]);
 
   const isFavorite = useMemo(
@@ -115,7 +119,8 @@ const PetDetails = () => {
   );
 
   if (loading) return <p className="text-center my-5">{t("common.loading")}</p>;
-  if (error || !pet) return <p className="text-center my-5">{t("pet.notFound")}</p>;
+  if (error || !pet)
+    return <p className="text-center my-5">{t("pet.notFound")}</p>;
 
   // Datos del pet (ya populateado)
   const {
@@ -148,7 +153,10 @@ const PetDetails = () => {
   const mainImage = imageUrls[currentImageIndex] || imageUrls[0];
 
   // Labels traducidos
-  const lang = typeof navigator !== "undefined" && navigator.language?.startsWith("en") ? "en" : "es";
+  const lang =
+    typeof navigator !== "undefined" && navigator.language?.startsWith("en")
+      ? "en"
+      : "es";
   const speciesLabel = getLabel(species_id, lang);
   const breedLabel = getLabel(breed_id, lang);
   const sizeLabel = getLabel(size_id, lang);
@@ -161,13 +169,22 @@ const PetDetails = () => {
       <Row className="mb-4">
         {/* Imagen principal + thumbs */}
         <Col md={6}>
-          <div className="rounded overflow-hidden mb-3 border shadow-sm">
+          <div
+            className="rounded overflow-hidden mb-3 border shadow-sm d-flex align-items-center justify-content-center bg-black"
+            style={{ minHeight: 320 }} // solo da algo de altura al contenedor; ajústalo si quieres
+            onClick={() => setShowModal(true)}
+          >
             <img
               src={mainImage}
               alt={`Imagen ${currentImageIndex + 1}`}
-              className="img-fluid w-100"
-              style={{ height: "400px", objectFit: "cover", cursor: "pointer" }}
-              onClick={() => setShowModal(true)}
+              style={{
+                maxWidth: "100%",
+                maxHeight: "60vh", // límite de alto en viewport
+                width: "auto",
+                height: "auto",
+                objectFit: "contain", // mantiene proporción sin recortar
+                display: "block",
+              }}
             />
           </div>
 
@@ -179,7 +196,11 @@ const PetDetails = () => {
                   src={url}
                   alt={`Thumb ${index + 1}`}
                   onClick={() => setCurrentImageIndex(index)}
-                  className={`rounded border ${index === currentImageIndex ? "border-primary" : "border-light"}`}
+                  className={`rounded border ${
+                    index === currentImageIndex
+                      ? "border-primary"
+                      : "border-light"
+                  }`}
                   style={{
                     height: "70px",
                     width: "100px",
@@ -203,10 +224,18 @@ const PetDetails = () => {
                 className="ms-1 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"
                 style={{ width: 36, height: 36, lineHeight: 1, padding: 0 }}
                 onClick={() => toggleFavorite(_id)}
-                aria-label={isFavorite ? t("filters.removefromfav") : t("filters.addto")}
-                title={isFavorite ? t("filters.removefromfav") : t("filters.addto")}
+                aria-label={
+                  isFavorite ? t("filters.removefromfav") : t("filters.addto")
+                }
+                title={
+                  isFavorite ? t("filters.removefromfav") : t("filters.addto")
+                }
               >
-                {isFavorite ? <FaHeart size={18} color="red" /> : <FaRegHeart size={18} />}
+                {isFavorite ? (
+                  <FaHeart size={18} color="red" />
+                ) : (
+                  <FaRegHeart size={18} />
+                )}
               </button>
             </Card.Title>
 
@@ -214,30 +243,79 @@ const PetDetails = () => {
               <Badge bg="primary">{speciesLabel}</Badge>
               {breedLabel !== "-" && <Badge bg="secondary">{breedLabel}</Badge>}
               {sizeLabel !== "-" && <Badge bg="info">{sizeLabel}</Badge>}
-              <Badge bg="dark">{age} {t("pet.years")}</Badge>
-              {has_special_needs && <Badge bg="danger">{t("pet.specialNeedsBadge")}</Badge>}
+              <Badge bg="dark">
+                {age} {t("pet.years")}
+              </Badge>
+              {has_special_needs && (
+                <Badge bg="danger">{t("pet.specialNeedsBadge")}</Badge>
+              )}
             </div>
 
-            {description && <Card.Text className="text-center mb-4">{description}</Card.Text>}
+            {description && (
+              <Card.Text className="text-center mb-4">{description}</Card.Text>
+            )}
 
             <h5 className="fw-semibold mt-3">{t("pet.infoTitle")}</h5>
             <Row>
               <Col sm={6} className="d-flex justify-content-center">
                 <ul className="list-unstyled text-start mb-0">
-                  <li><strong>{t("pet.gender")}:</strong> {gender || "-"}</li>
-                  <li><strong>{t("pet.neutered")}:</strong> {neutered ? t("general.yes") : t("general.no")}</li>
-                  <li><strong>{t("pet.vaccinated")}:</strong> {vaccinated ? t("general.yes") : t("general.no")}</li>
-                  <li><strong>{t("pet.microchip")}:</strong> {microchip ? t("general.yes") : t("general.no")}</li>
-                  {microchip && <li><strong>{t("pet.chipNumber") || "Chip:"}</strong> {chip_number || "-"}</li>}
-                  {arrival_date && <li><strong>{t("pet.arrivalDate")}:</strong> {new Date(arrival_date).toLocaleDateString()}</li>}
+                  <li>
+                    <strong>{t("pet.gender")}:</strong> {gender || "-"}
+                  </li>
+                  <li>
+                    <strong>{t("pet.neutered")}:</strong>{" "}
+                    {neutered ? t("general.yes") : t("general.no")}
+                  </li>
+                  <li>
+                    <strong>{t("pet.vaccinated")}:</strong>{" "}
+                    {vaccinated ? t("general.yes") : t("general.no")}
+                  </li>
+                  <li>
+                    <strong>{t("pet.microchip")}:</strong>{" "}
+                    {microchip ? t("general.yes") : t("general.no")}
+                  </li>
+                  {microchip && (
+                    <li>
+                      <strong>{t("pet.chipNumber") || "Chip:"}</strong>{" "}
+                      {chip_number || "-"}
+                    </li>
+                  )}
+                  {arrival_date && (
+                    <li>
+                      <strong>{t("pet.arrivalDate")}:</strong>{" "}
+                      {new Date(arrival_date).toLocaleDateString()}
+                    </li>
+                  )}
                 </ul>
               </Col>
               <Col sm={6} className="d-flex justify-content-center">
                 <ul className="list-unstyled text-start mb-0">
-                  <li><strong>{t("pet.dogFriendly")}:</strong> {dog_friendly === null ? "-" : dog_friendly ? t("general.yes") : t("general.no")}</li>
-                  <li><strong>{t("pet.catFriendly")}:</strong> {cat_friendly === null ? "-" : cat_friendly ? t("general.yes") : t("general.no")}</li>
-                  <li><strong>{t("pet.activityLevel")}:</strong> {activity_level || "-"}</li>
-                  {has_special_needs && <li className="text-danger"><strong>{t("pet.specialNeeds")}:</strong> {special_needs || "-"}</li>}
+                  <li>
+                    <strong>{t("pet.dogFriendly")}:</strong>{" "}
+                    {dog_friendly === null
+                      ? "-"
+                      : dog_friendly
+                      ? t("general.yes")
+                      : t("general.no")}
+                  </li>
+                  <li>
+                    <strong>{t("pet.catFriendly")}:</strong>{" "}
+                    {cat_friendly === null
+                      ? "-"
+                      : cat_friendly
+                      ? t("general.yes")
+                      : t("general.no")}
+                  </li>
+                  <li>
+                    <strong>{t("pet.activityLevel")}:</strong>{" "}
+                    {activity_level || "-"}
+                  </li>
+                  {has_special_needs && (
+                    <li className="text-danger">
+                      <strong>{t("pet.specialNeeds")}:</strong>{" "}
+                      {special_needs || "-"}
+                    </li>
+                  )}
                 </ul>
               </Col>
             </Row>
@@ -245,20 +323,28 @@ const PetDetails = () => {
 
           {/* Acciones */}
           <div className="d-grid gap-2 d-md-flex justify-content-md-center mt-3">
-            <button className="btn btn-info w-100 w-md-auto" onClick={() => setShowInfoModal(true)}>
+            <button
+              className="btn btn-info w-100 w-md-auto"
+              onClick={() => setShowInfoModal(true)}
+            >
               📩 {t("pet.requestInfo")}
             </button>
-            <button className="btn btn-warning w-100 w-md-auto" onClick={() => setShowAdoptModal(true)}>
+            <button
+              className="btn btn-warning w-100 w-md-auto"
+              onClick={() => setShowAdoptModal(true)}
+            >
               ❤️ {t("pet.adopt")} {cap1(name)}
             </button>
-          
           </div>
         </Col>
       </Row>
 
       {/* Mapa (solo si hay coords) */}
       {coords && (
-        <div style={{ height: "300px", position: "relative" }} className="mb-4 rounded overflow-hidden shadow-sm">
+        <div
+          style={{ height: "300px", position: "relative" }}
+          className="mb-4 rounded overflow-hidden shadow-sm"
+        >
           <MapContainer
             center={coords}
             zoom={13}
@@ -279,30 +365,62 @@ const PetDetails = () => {
 
           <div
             className="bg-white text-dark border shadow-sm rounded-3 p-2"
-            style={{ position: "absolute", bottom: "10px", left: "10px", zIndex: 1000 }}
+            style={{
+              position: "absolute",
+              bottom: "10px",
+              left: "10px",
+              zIndex: 1000,
+            }}
           >
             <strong>{shelter_id?.name || t("pet.shelter")}</strong>
             <br />
-            <small className="text-muted">{shelter_id?.full_address || ""}</small>
+            <small className="text-muted">
+              {shelter_id?.full_address || ""}
+            </small>
           </div>
         </div>
       )}
 
       {/* Modal slider imágenes */}
-      <Modal show={showModal} onHide={() => setShowModal(false)} centered size="lg">
+      <Modal
+        show={showModal}
+        onHide={() => setShowModal(false)}
+        centered
+        size="lg"
+      >
         <Modal.Header closeButton>
           <Modal.Title>{cap1(name)}</Modal.Title>
         </Modal.Header>
-        <Modal.Body className="p-0">
-          <Carousel interval={3000} indicators defaultActiveIndex={currentImageIndex}>
+
+        {/* Fondo oscuro opcional para que destaque la imagen */}
+        <Modal.Body className="p-0 bg-black">
+          <Carousel
+            interval={3000}
+            indicators
+            defaultActiveIndex={currentImageIndex}
+            variant="dark"
+          >
             {imageUrls.map((url, index) => (
               <Carousel.Item key={index}>
-                <img
-                  src={url}
-                  className="d-block w-100"
-                  style={{ height: "500px", objectFit: "cover" }}
-                  alt={`Imagen ${index + 1}`}
-                />
+                {/* Contenedor que centra la imagen y le da altura disponible */}
+                <div
+                  className="d-flex justify-content-center align-items-center"
+                  style={{ minHeight: "60vh" }} // ajusta si quieres más/menos alto
+                >
+                  <img
+                    src={url}
+                    alt={`Imagen ${index + 1}`}
+                    // Mantener proporción real y que se ajuste al modal
+                    style={{
+                      maxWidth: "100%",
+                      maxHeight: "80vh",
+                      width: "auto",
+                      height: "auto",
+                      objectFit: "contain",
+                      display: "block",
+                    }}
+                  />
+                </div>
               </Carousel.Item>
             ))}
           </Carousel>
@@ -310,38 +428,86 @@ const PetDetails = () => {
       </Modal>
 
       {/* Modal: Solicitar Información */}
-      <Modal show={showInfoModal} onHide={() => setShowInfoModal(false)} centered>
+      <Modal
+        show={showInfoModal}
+        onHide={() => setShowInfoModal(false)}
+        centered
+      >
         <Modal.Header closeButton>
           <Modal.Title>{t("pet.requestInfo")}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <p>{t("pet.infoPrompt", { name: cap1(name) })}</p>
           <form onSubmit={(e) => e.preventDefault()}>
-            <input className="form-control mb-2" placeholder={t("form.name")} required />
-            <input className="form-control mb-2" type="tel" placeholder={t("form.phone")} required />
-            <input className="form-control mb-2" type="email" placeholder={t("form.email")} required />
-            <textarea className="form-control mb-2" placeholder={t("form.message")} />
-            <button className="btn btn-primary w-100" type="submit">{t("form.send")}</button>
+            <input
+              className="form-control mb-2"
+              placeholder={t("form.name")}
+              required
+            />
+            <input
+              className="form-control mb-2"
+              type="tel"
+              placeholder={t("form.phone")}
+              required
+            />
+            <input
+              className="form-control mb-2"
+              type="email"
+              placeholder={t("form.email")}
+              required
+            />
+            <textarea
+              className="form-control mb-2"
+              placeholder={t("form.message")}
+            />
+            <button className="btn btn-primary w-100" type="submit">
+              {t("form.send")}
+            </button>
           </form>
         </Modal.Body>
       </Modal>
 
       {/* Modal: Quiero Adoptar */}
-      <Modal show={showAdoptModal} onHide={() => setShowAdoptModal(false)} centered>
+      <Modal
+        show={showAdoptModal}
+        onHide={() => setShowAdoptModal(false)}
+        centered
+      >
         <Modal.Header closeButton>
-          <Modal.Title>{t("pet.adopt")} {cap1(name)}</Modal.Title>
+          <Modal.Title>
+            {t("pet.adopt")} {cap1(name)}
+          </Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <p>{t("pet.adoptPrompt", { name: cap1(name) })}</p>
           <form onSubmit={(e) => e.preventDefault()}>
-            <input className="form-control mb-2" placeholder={t("form.name")} required />
-            <input className="form-control mb-2" type="tel" placeholder={t("form.phone")} required />
-            <input className="form-control mb-2" type="email" placeholder={t("form.email")} required />
-            <textarea className="form-control mb-2" placeholder={t("form.message")} />
-            <button className="btn btn-success w-100" type="submit">{t("form.send")}</button>
+            <input
+              className="form-control mb-2"
+              placeholder={t("form.name")}
+              required
+            />
+            <input
+              className="form-control mb-2"
+              type="tel"
+              placeholder={t("form.phone")}
+              required
+            />
+            <input
+              className="form-control mb-2"
+              type="email"
+              placeholder={t("form.email")}
+              required
+            />
+            <textarea
+              className="form-control mb-2"
+              placeholder={t("form.message")}
+            />
+            <button className="btn btn-success w-100" type="submit">
+              {t("form.send")}
+            </button>
           </form>
         </Modal.Body>
-      </Modal>      
+      </Modal>
     </div>
   );
 };

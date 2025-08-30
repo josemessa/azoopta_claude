@@ -449,33 +449,48 @@ const LandingHome = () => {
         </div>
       </div>
 
-      {/* Modal imágenes */}
-      <Modal show={showModal} onHide={() => setShowModal(false)} centered size="lg">
-        <Modal.Header closeButton>
-          <Modal.Title>
-            {cap1(selectedPet?.name, lang === "en" ? "en-US" : "es-ES")}
-          </Modal.Title>
-        </Modal.Header>
-        <Modal.Body className="p-0">
-          <Carousel interval={3000} indicators defaultActiveIndex={currentImageIndex}>
-            {(selectedPet?.images || []).map((img, index) => {
-              const url = /^https?:\/\//i.test(img)
-                ? img
-                : `${API}/uploads/animals/${img}`;
-              return (
-                <Carousel.Item key={index}>
-                  <img
-                    src={url}
-                    className="d-block w-100"
-                    style={{ height: "500px", objectFit: "cover" }}
-                    alt={`Imagen ${index + 1}`}
-                  />
-                </Carousel.Item>
-              );
-            })}
-          </Carousel>
-        </Modal.Body>
-      </Modal>
+     {/* Modal imágenes */}
+<Modal show={showModal} onHide={() => setShowModal(false)} centered size="lg">
+  <Modal.Header closeButton>
+    <Modal.Title>
+      {cap1(selectedPet?.name, lang === "en" ? "en-US" : "es-ES")}
+    </Modal.Title>
+  </Modal.Header>
+
+  <Modal.Body className="p-0">
+    <Carousel interval={3000} indicators defaultActiveIndex={currentImageIndex}>
+      {(selectedPet?.images || []).map((img, index) => {
+        const url = /^https?:\/\//i.test(img) ? img : `${API}/uploads/animals/${img}`;
+        return (
+          <Carousel.Item key={index}>
+            <div
+              className="d-flex align-items-center justify-content-center bg-black"
+              style={{
+                height: "70vh",     // alto visible del modal
+                maxHeight: "80vh",
+                overflow: "hidden",
+              }}
+            >
+              <img
+                src={url}
+                alt={`Imagen ${index + 1}`}
+                style={{
+                  maxWidth: "100%",
+                  maxHeight: "100%",
+                  width: "auto",
+                  height: "auto",
+                  objectFit: "contain", // mantiene proporción sin recorte
+                  display: "block",
+                }}
+              />
+            </div>
+          </Carousel.Item>
+        );
+      })}
+    </Carousel>
+  </Modal.Body>
+</Modal>
+
     </>
   );
 };
