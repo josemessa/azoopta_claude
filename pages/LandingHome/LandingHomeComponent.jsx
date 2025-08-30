@@ -67,6 +67,11 @@ const LandingHome = () => {
     if (lang === "en") return v === 1 ? `${v} year` : `${v} years`;
     return v === 1 ? `${v} año` : `${v} años`;
   };
+  const cap1 = (s, locale = "es-ES") => {
+    if (!s) return "";
+    const str = String(s).trim();
+    return str.charAt(0).toLocaleUpperCase(locale) + str.slice(1);
+  };
 
   const ageLabelWithRange = (ageCat, lang = "es") => {
     const name =
@@ -356,25 +361,71 @@ const LandingHome = () => {
                     const id = animal._id || animal.id;
                     const isFavorite = favoritePets.includes(id);
                     return (
-                      <div key={id} className="col-md-2">
-                        <Card className="h-100 shadow-sm">
-                          <Card.Img
-                            variant="top"
-                            src={firstImageUrl(animal)}
-                            style={{
-                              height: "200px",
-                              objectFit: "cover",
-                              cursor: "pointer",
-                            }}
+                      <div
+                        key={id}
+                        className="col-6 col-md-4 col-lg-2 px-1 mb-2"
+                      >
+                        <Card className="h-100 shadow-sm p-0">
+                          {/* Contenedor de imagen con overlay */}
+                          <div
+                            className="position-relative"
+                            style={{ cursor: "pointer" }}
                             onClick={() => {
                               setSelectedPet(animal);
                               setCurrentImageIndex(0);
                               setShowModal(true);
                             }}
-                          />
-                          <Card.Body>
-                            <Card.Title>{animal.name}</Card.Title>
-                            <Card.Text>
+                          >
+                            <Card.Img
+                              variant="top"
+                              src={firstImageUrl(animal)}
+                              style={{ height: "200px", objectFit: "cover" }}
+                            />
+
+                            {/* Botón favorito overlay */}
+                            <button
+                              type="button"
+                              className="position-absolute bottom-0 end-0 m-2 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"
+                              style={{
+                                width: 36,
+                                height: 36,
+                                padding: 0,
+                                lineHeight: 1,
+                              }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleFavorite(id);
+                              }}
+                              aria-label={
+                                isFavorite
+                                  ? t("filters.removeFav")
+                                  : t("filters.addto")
+                              }
+                            >
+                              {isFavorite ? (
+                                <FaHeart
+                                  size={18}
+                                  color="red"
+                                  style={{ display: "block" }}
+                                />
+                              ) : (
+                                <FaRegHeart
+                                  size={18}
+                                  style={{ display: "block" }}
+                                />
+                              )}
+                            </button>
+                          </div>
+
+                          <Card.Body className="p-2">
+                            <Card.Title className="fs-6">
+                              {cap1(
+                                animal.name,
+                                lang === "en" ? "en-US" : "es-ES"
+                              )}
+                            </Card.Title>
+
+                            <Card.Text className="mb-1">
                               <strong>{t("filters.breed")}:</strong>{" "}
                               {lang === "es"
                                 ? animal.breed_id?.name_es
@@ -388,26 +439,13 @@ const LandingHome = () => {
                               <strong>{t("filters.age")}:</strong>{" "}
                               {animal.age ?? "-"}
                             </Card.Text>
-                            <div className="d-flex gap-2 mt-2">
-                              <Button
-                                variant="white"
-                                onClick={() => toggleFavorite(id)}
-                                title={t("filters.addto")}
-                              >
-                                {isFavorite ? (
-                                  <FaHeart size={20} color="red" />
-                                ) : (
-                                  <FaRegHeart size={20} />
-                                )}
-                              </Button>
-                              <Link
-                                to={`/pet/${id}`}
-                                state={{ pet: animal }}
-                                className="btn btn-warning w-100"
-                              >
-                                {t("filters.viewMore")} {animal.name}
-                              </Link>
-                            </div>
+                            <Link
+                              to={`/pet/${id}`}
+                              state={{ pet: animal }}
+                              className="btn btn-warning w-100 btn-sm"
+                            >
+                              {t("filters.viewMore")} {animal.name}
+                            </Link>
                           </Card.Body>
                         </Card>
                       </div>
@@ -443,7 +481,9 @@ const LandingHome = () => {
         size="lg"
       >
         <Modal.Header closeButton>
-          <Modal.Title>{selectedPet?.name}</Modal.Title>
+          <Modal.Title>
+            {cap1(selectedPet?.name, lang === "en" ? "en-US" : "es-ES")}
+          </Modal.Title>
         </Modal.Header>
         <Modal.Body className="p-0">
           <Carousel
