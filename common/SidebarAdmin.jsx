@@ -40,7 +40,7 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
       icon: <FaPaw />,
       label: t("sidebar.animals.title"),
       links: [
-        { to: "/animals/available", label: t("sidebar.animals.available") },
+        { to: "/animals/myanimals", label: t("sidebar.animals.myanimals") },
         // { to: "/animals/adopted", label: t("sidebar.animals.adopted") },
         // { to: "/animals/types", label: t("sidebar.animals.types") },
         { to: "/animals/new-animal", label: t("sidebar.animals.newAnimal") },

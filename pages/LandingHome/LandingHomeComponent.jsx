@@ -50,7 +50,7 @@ const LandingHome = () => {
   const { userData } = useSelector((state) => state.auth || {});
   const token = localStorage.getItem("token") || "";
   const isAuthenticated = Boolean(token);
-  const isAdmin = userData?.role === "admin"; // corregido
+  const isAdmin = userData?.role !== "admin"; // corregido
 
   // UI State
   const [showModal, setShowModal] = useState(false);
@@ -442,7 +442,7 @@ const toggleFavorite = async (id) => {
                             <Card.Img variant="top" src={firstImageUrl(animal)} style={{ height: "200px", objectFit: "cover" }} />
 
                             {/* Botón favoritos: lo mostramos si hay sesión */}
-                            {isAuthenticated && (
+                            {isAuthenticated && isAdmin &&(
                               <button
                                 type="button"
                                 className="position-absolute bottom-0 end-0 m-2 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"

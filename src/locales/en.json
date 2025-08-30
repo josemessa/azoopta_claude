@@ -94,6 +94,11 @@
   },
   "filters": {
     "reset": "Reset filters",
+    "available": "By availability",
+    "onlyAvailable": "Only available animals",
+    "onlyUnavailable": "Only already adopted animals",
+    "byname": "Search by name or description",
+    "searchnamePlaceholder": "Type to search for matches",
     "setFilters": "Try removing some filters or searching by location",
     "title": "Search by features",
     "type": "Animal type",
@@ -107,6 +112,7 @@
     "cat": "Cat",
     "other": "Other",
     "viewMore": "Meet ",
+    "viewData": "View profile",
     "noResults": "Oops! We couldn't find any furry friends with those features.",
     "showingFrom": "Showing animals from",
     "backToAll": "Back to full list",
@@ -136,10 +142,12 @@
     "settings": "Settings",
     "animals": {
       "title": "Animals",
+      "add_new": "Add new animal",
       "available": "Available for adoption",
       "adopted": "Adopted",
       "newAnimal": "New entry record",
-      "types": "Types and breeds"
+      "types": "Types and breeds",
+      "myanimals": "My animals"
     },
     "vetAgenda": {
       "title": "Veterinary agenda",

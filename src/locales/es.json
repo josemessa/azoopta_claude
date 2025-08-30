@@ -147,6 +147,11 @@
   },
   "filters": {
     "reset": "Borrar filtros",
+    "available": "Por disponibilidad",
+    "onlyAvailable": "Solo animales disponibles",
+    "onlyUnavailable": "Solo animales ya adoptados",
+    "byname": "Buscar por nombre o descripción",
+    "searchnamePlaceholder": "Escriba para buscar coincidencias",
     "setFilters": "Prueba a quitar algunos filtros o buscar por ubicación",
     "title": "Busqueda por caracteristicas",
     "type": "Tipo de animal",
@@ -160,6 +165,7 @@
     "cat": "Gato",
     "other": "Otro",
     "viewMore": "Conoce a ",
+    "viewData": "Ver ficha",
     "addto": "Añadir a favoritos",
     "removefromfav": "Quitar de favoritos",
     "showingFrom": "Mostrando animales de",
@@ -313,7 +319,8 @@
       "add_new": "Añadir nuevo animal",
       "save": "Guardar animal",
       "success_message": "Animal añadido correctamente.",
-      "error_message": "No se pudo guardar el animal"
+      "error_message": "No se pudo guardar el animal",
+      "myanimals": "Mis animales"
     },
     "vetAgenda": {
       "title": "Agenda veterinaria",

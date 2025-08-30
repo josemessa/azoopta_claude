@@ -11,6 +11,7 @@ import L from "leaflet";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
+import { useSelector } from "react-redux";
 
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -78,6 +79,7 @@ const getLatLngFromEntity = (entity) => {
 
 /* ----------------- Componente ----------------- */
 const PetDetails = () => {
+  const { userData } = useSelector((state) => state.auth || {});
   const { t } = useTranslation();
   const { id } = useParams();
 
@@ -90,6 +92,8 @@ const PetDetails = () => {
   const [showInfoModal, setShowInfoModal] = useState(false);
   const [showAdoptModal, setShowAdoptModal] = useState(false);
   const [showVisitModal, setShowVisitModal] = useState(false);
+  const isAdmin = userData?.role !== "admin"; // corregido
+
 
   // Favoritos (localStorage)
   const [favoritePets, setFavoritePets] = useState(() => {
@@ -343,6 +347,7 @@ const PetDetails = () => {
           </Card.Body>
 
           {/* Acciones */}
+          {isAdmin && (
           <div className="d-grid gap-2 d-md-flex justify-content-md-center mt-3">
             <button
               className="btn btn-info w-100 w-md-auto"
@@ -356,7 +361,7 @@ const PetDetails = () => {
             >
               ❤️ {t("pet.adopt")} {cap1(name)}
             </button>
-          </div>
+          </div>)}
         </Col>
       </Row>
 
