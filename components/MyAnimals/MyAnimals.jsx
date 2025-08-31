@@ -7,7 +7,6 @@ import {
   Modal,
   Carousel,
   Spinner,
-  Badge,
   InputGroup,
   Row,
   Col,
@@ -15,6 +14,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
+import notfound from "../../src/assets/notfound.png";
 
 const API = "http://localhost:3001";
 
@@ -47,7 +47,7 @@ const cap1 = (s, locale = "es-ES") => {
   return str.charAt(0).toLocaleUpperCase(locale) + str.slice(1);
 };
 
-// 👇 decodifica el payload del JWT sin libs
+// JWT decode sin libs
 function getTokenPayload() {
   try {
     const raw = localStorage.getItem("token");
@@ -60,12 +60,52 @@ function getTokenPayload() {
   }
 }
 
+// === Estados numéricos (modelo backend) ===
+const STATUS = Object.freeze({
+  DRAFT: 0,
+  AVAILABLE: 1,
+  RESERVED: 2,
+  ADOPTED: 3,
+  MEDICAL: 4,
+});
+
+// keys de i18n con fallback
+const STATUS_FALLBACK = {
+  [STATUS.DRAFT]: "Borrador",
+  [STATUS.AVAILABLE]: "Disponible",
+  [STATUS.RESERVED]: "En proceso",
+  [STATUS.ADOPTED]: "Adoptado",
+  [STATUS.MEDICAL]: "Médico",
+};
+const STATUS_TKEY = {
+  [STATUS.DRAFT]: "animals.status.draft",
+  [STATUS.AVAILABLE]: "animals.status.available",
+  [STATUS.RESERVED]: "animals.status.reserved",
+  [STATUS.ADOPTED]: "animals.status.adopted",
+  [STATUS.MEDICAL]: "animals.status.medical",
+};
+const getStatusUI = (s) => {
+  switch (Number(s)) {
+    case STATUS.AVAILABLE:
+      return { bg: "bg-success", icon: "fa-check-circle" };
+    case STATUS.RESERVED:
+      return { bg: "bg-warning", icon: "fa-clock-o" };
+    case STATUS.ADOPTED:
+      return { bg: "bg-primary", icon: "fa-heart" };
+    case STATUS.MEDICAL:
+      return { bg: "bg-danger", icon: "fa-medkit" };
+    case STATUS.DRAFT:
+    default:
+      return { bg: "bg-secondary", icon: "fa-file-text-o" };
+  }
+};
+
 const MyAnimals = () => {
   const { t } = useTranslation();
   const lang = useSelector((state) => state.language?.lang || "es");
   const { userData } = useSelector((state) => state.auth || {});
 
-  // 🔎 Saca shelterId de forma robusta: Redux -> token payload
+  // shelter id robusto
   const payload = getTokenPayload();
   const shelterId =
     userData?.entity_id ||
@@ -90,7 +130,7 @@ const MyAnimals = () => {
   const [err, setErr] = useState("");
   const [totalPages, setTotalPages] = useState(1);
 
-  // Filtros
+  // Filtros -> AHORA usa status y por defecto 1
   const [filtros, setFiltros] = useState({
     q: "",
     species: "",
@@ -98,7 +138,7 @@ const MyAnimals = () => {
     size: "",
     ageCategory: "",
     gender: "",
-    available: true, // "", "true", "false"
+    status: String(STATUS.AVAILABLE), // default = 1
   });
 
   // Paginación
@@ -113,7 +153,7 @@ const MyAnimals = () => {
       size: "",
       ageCategory: "",
       gender: "",
-      available: true,
+      status: String(STATUS.AVAILABLE), // vuelve al 1
     });
     setCurrentPage(1);
   };
@@ -182,7 +222,11 @@ const MyAnimals = () => {
     if (filtros.breed) params.append("breed_id", filtros.breed);
     if (filtros.size) params.append("size_id", filtros.size);
     if (filtros.gender) params.append("gender", filtros.gender);
-    if (filtros.available) params.append("available", filtros.available);
+
+    // 👇 status numérico
+    if (filtros.status !== "" && filtros.status != null) {
+      params.append("status", Number(filtros.status));
+    }
 
     if (filtros.ageCategory) {
       const cat = ageCatOpts.find((c) => c._id === filtros.ageCategory);
@@ -227,6 +271,10 @@ const MyAnimals = () => {
         next.breed = "";
         next.ageCategory = "";
       }
+      if (name === "status") {
+        // nada especial, solo asegurar string/num manejable
+        next.status = value; // "" o "0..4"
+      }
       return next;
     });
     setCurrentPage(1);
@@ -239,13 +287,20 @@ const MyAnimals = () => {
     return `${API}/uploads/animals/${first}`;
   };
 
+  // label traducida de estado
+  const statusLabel = (s) => {
+    const key = STATUS_TKEY[s];
+    const fallback = STATUS_FALLBACK[s] || "";
+    return key ? t(key, { defaultValue: fallback }) : fallback;
+  };
+
   return (
     <div className="container-fluid px-0">
-      {/* estilos para sticky condicional (no sticky en móvil) y banner */}
+      {/* estilos */}
       <style jsx="true">{`
-      select[name="breed"]:disabled {
-  background-color: #e2e3e5 !important; /* un gris más oscuro que bg-light */
-}
+        select[name="breed"]:disabled {
+          background-color: #e2e3e5 !important;
+        }
         .filters-sticky {
           position: sticky;
           top: 0;
@@ -260,13 +315,12 @@ const MyAnimals = () => {
             justify-content: center !important;
           }
         }
-        .availability-banner {
+        /* Banner de estado (sin color fijo; lo pone la clase bg-*) */
+        .status-banner {
           position: absolute;
           top: 0;
           left: 0;
           width: 100%;
-          background: #dc3545;
-          color: #fff;
           font-weight: 700;
           text-align: center;
           padding: 6px 8px;
@@ -276,7 +330,7 @@ const MyAnimals = () => {
         }
       `}</style>
 
-      {/* BARRA DE FILTROS HORIZONTAL */}
+      {/* BARRa DE FILTROS */}
       <div className="filters-sticky">
         <div className="bg-primary text-white p-2 shadow-sm rounded-2">
           <Form>
@@ -378,17 +432,21 @@ const MyAnimals = () => {
                 </Form.Select>
               </Col>
 
+              {/* 👇 NUEVO: filtro por status (default = 1) */}
               <Col xs={6} md={2} lg={2}>
-                <Form.Label className="mb-1">{t("filters.available") || "Disponibilidad"}</Form.Label>
+                <Form.Label className="mb-1">{t("animals.statusselect") || "Estado"}</Form.Label>
                 <Form.Select
-                  name="available"
-                  value={filtros.available}
+                  name="status"
+                  value={filtros.status}
                   onChange={handleChange}
                   className="bg-light text-dark"
                 >
                   <option value="">{t("filters.all")}</option>
-                  <option value="true">{t("filters.onlyAvailable") || "Solo disponibles"}</option>
-                  <option value="false">{t("filters.onlyUnavailable") || "Solo no disponibles"}</option>
+                  <option value={STATUS.AVAILABLE}>{statusLabel(STATUS.AVAILABLE)}</option>
+                  <option value={STATUS.RESERVED}>{statusLabel(STATUS.RESERVED)}</option>
+                  <option value={STATUS.ADOPTED}>{statusLabel(STATUS.ADOPTED)}</option>
+                  <option value={STATUS.MEDICAL}>{statusLabel(STATUS.MEDICAL)}</option>
+                  <option value={STATUS.DRAFT}>{statusLabel(STATUS.DRAFT)}</option>
                 </Form.Select>
               </Col>
 
@@ -433,12 +491,34 @@ const MyAnimals = () => {
         ) : (
           <div className="row g-3 mt-3">
             {animals.length === 0 ? (
-              <p className="col text-muted">{t("filters.noResults") || "Sin resultados"}</p>
-            ) : (
+                              <div className="col-12 d-flex flex-column align-items-center justify-content-center py-5">
+                                <img
+                                  src={notfound}
+                                  alt="No animals found"
+                                  className="mb-3 rounded"
+                                  style={{ maxWidth: "500px", height: "auto" }}
+                                />
+                                <h5 className="text-center text-muted">
+                                    {t("filters.noResults") || "¡Ups! No encontramos ningún peludo con esos filtros."}
+                                </h5>
+                                <p className="text-center text-secondary">
+                                  {t("filters.setFiltersAdmin") || "Prueba a quitar algunos filtros o buscar por ubicación"} 
+                                </p>
+                              </div>
+                            ) : (
               animals.map((animal) => {
                 const id = animal._id || animal.id;
                 const img = firstImageUrl(animal);
-                const unavailable = animal.available === false;
+
+                // Compatibilidad con docs legacy con "available"
+                const statusNum =
+                  typeof animal.status === "number"
+                    ? animal.status
+                    : animal.available === true
+                    ? STATUS.AVAILABLE
+                    : STATUS.DRAFT;
+
+                const isVisible = statusNum === STATUS.AVAILABLE;
 
                 return (
                   <div key={id} className="col-6 col-md-4 col-lg-2 px-1 mb-2">
@@ -452,10 +532,11 @@ const MyAnimals = () => {
                           setShowModal(true);
                         }}
                       >
-                        {/* Banner arriba si NO disponible */}
-                        {unavailable && (
-                          <div className="availability-banner">
-                            {t("animals.unavailable") || "NO DISPONIBLE"}
+                        {/* Banner de estado si NO es Disponible */}
+                        {!isVisible && (
+                          <div className={`status-banner ${getStatusUI(statusNum).bg} text-white`}>
+                            <i className={`fa ${getStatusUI(statusNum).icon} me-1`} />
+                            {statusLabel(statusNum)}
                           </div>
                         )}
 
@@ -521,45 +602,26 @@ const MyAnimals = () => {
       </div>
 
       {/* Modal imágenes */}
-      <Modal
-        show={showModal}
-        onHide={() => setShowModal(false)}
-        centered
-        size="lg"
-      >
+      <Modal show={showModal} onHide={() => setShowModal(false)} centered size="lg">
         <Modal.Header closeButton>
           <Modal.Title>
             {cap1(selectedPet?.name, lang === "en" ? "en-US" : "es-ES")}
           </Modal.Title>
         </Modal.Header>
         <Modal.Body className="p-0">
-          <Carousel
-            interval={3000}
-            indicators
-            defaultActiveIndex={currentImageIndex}
-          >
+          <Carousel interval={3000} indicators defaultActiveIndex={currentImageIndex}>
             {(selectedPet?.images || []).map((img, index) => {
-              const url = /^https?:\/\//i.test(img)
-                ? img
-                : `${API}/uploads/animals/${img}`;
+              const url = /^https?:\/\//i.test(img) ? img : `${API}/uploads/animals/${img}`;
               return (
                 <Carousel.Item key={index}>
                   <div
                     className="d-flex align-items-center justify-content-center bg-black"
-                    style={{
-                      height: "70vh",
-                      maxHeight: "80vh",
-                      overflow: "hidden",
-                    }}
+                    style={{ height: "70vh", maxHeight: "80vh", overflow: "hidden" }}
                   >
                     <img
                       src={url}
                       alt={`Imagen ${index + 1}`}
-                      style={{
-                        maxWidth: "100%",
-                        maxHeight: "100%",
-                        objectFit: "contain",
-                      }}
+                      style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }}
                     />
                   </div>
                 </Carousel.Item>

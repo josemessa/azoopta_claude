@@ -197,7 +197,7 @@ const PublicLayout = () => {
             className="w-100"
             onClick={() => handleRegisterChoice("protectora")}
           >
-            🐾 {t("register.asShelter")}
+              {t("register.asShelter")}
           </Button>
           <Button
             variant="secondary"

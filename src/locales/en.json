@@ -4,6 +4,7 @@
     "redirecting": "Redirecting in 3 seconds...",
     "existing": "Existing",
     "confirm": "Yes, continue",
+    "edit":"Edit animal",
     "confirm_unavailable": "Confirm change in availability"
   },
   "login": {
@@ -107,6 +108,7 @@
     "byname": "Search by name or description",
     "searchnamePlaceholder": "Type to search for matches",
     "setFilters": "Try removing some filters or searching by location",
+    "setFiltersAdmin": "Try removing some filters",
     "title": "Search by features",
     "type": "Animal type",
     "province": "State",
@@ -189,13 +191,22 @@
     "updated_ok": "Animal successfully updated",
     "success_update": "The animal has been successfully updated.",
     "redirecting": "Redirecting to the animal's profile",
-    "confirm_unavailable": "By marking this animal as Unavailable, its listing will no longer be visible to users on the platform."
+   "visibility_after_change_hidden":  "This profile will no longer be visible to users on the platform.",
+    "confirm_status_change_text": "El estado de diponibilidad ha sido modificado",
+     "statusselect": "Indicate animal availability",
+    "status": {
+      "available": "Available for adoption",
+      "reserved": "In the process of adoption",
+      "draft": "Not available / retired",
+      "adopted": "Adopted",
+      "medical": "Veterinary leave"
+    }
   },
   "navbar": {
     "profile": "Profile",
     "settings": "Settings",
     "logout": "Log out",
-    "slogan": "Where every paw matters 🐾"
+    "slogan": "Where every paw matters  "
   },
   "logout": {
     "goodbye": "See you soon!",
@@ -222,7 +233,7 @@
     "location": "Location"
   },
   "stats": {
-    "title": "🐾 Highlighted Data",
+    "title": "  Highlighted Data",
     "adopted": {
       "label": "Pets have found a home 🏠",
       "value": "1,254"
@@ -300,6 +311,9 @@
     "male": "Male",
     "female": "Female",
     "unknown": "Unknown",
+     "general": "General info",
+    "temperament" : "Temperament",
+    "breedGroups": "Working group",
     "activity": {
       "low": "Low",
       "medium": "Medium",

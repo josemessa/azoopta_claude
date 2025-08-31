@@ -1,10 +1,11 @@
 {
-   "common":{
-    "cancel":"Cancelar",
+  "common": {
+    "cancel": "Cancelar",
     "redirecting": "Redirigiendo",
     "existing": "Existente",
     "confirm": "Si, continuar",
-    "confirm_unavailable": "Confirmar cambio de disponibilidad"
+    "edit":"Editar animal",
+    "confirm_status_change": "Confirmar cambio de disponibilidad"
   },
   "login": {
     "title": "Inicia sesión en tu cuenta",
@@ -106,7 +107,7 @@
     "profile": "Perfil",
     "settings": "Configuración",
     "logout": "Cerrar sesión",
-    "slogan": "Donde cada patita cuenta 🐾"
+    "slogan": "Donde cada patita cuenta  "
   },
   "profile": {
     "title": "Datos del perfil",
@@ -136,14 +137,24 @@
     "clear_form": "Limpiar formulario",
     "basic_info": "Información básica",
     "available": "Disponible para adopción",
-    "unavailable": "No disponible" ,
-    "edit":"Editar animal",
+    "unavailable": "No disponible",
+    "edit": "Editar animal",
     "edit_subtitle": "Realice los cambios necesarios y haga click en guardar",
-    "save_changes":"Guardar cambios",
+    "save_changes": "Guardar cambios",
     "updated_ok": "Animal actualizado correctamente",
-    "success_update": "El animal se ha actualizado correctamente" ,
-    "redirecting": "Redirigiendo a la ficha del animal"   ,
-    "confirm_unavailable": "Al marcar este animal como No disponible, su ficha dejará de ser visible en la plataforma para los usuarios."
+    "success_update": "El animal se ha actualizado correctamente",
+    "redirecting": "Redirigiendo a la ficha del animal",
+    "visibility_after_change_hidden":  "La ficha dejará de ser visible en la plataforma para los usuarios.",
+    "confirm_status_change_text": "El estado de diponibilidad ha sido modificado",
+
+    "statusselect": "Indique disponibilidad del animal",
+    "status": {
+      "available": "Disponible para adopción",
+      "reserved": "En proceso de adopción",
+      "draft": "No disponible / baja",
+      "adopted": "Adoptado",
+      "medical": "Baja veterinaria"
+    }
   },
   "shelter": {
     "name": "Nombre del refugio",
@@ -170,6 +181,7 @@
     "byname": "Buscar por nombre o descripción",
     "searchnamePlaceholder": "Escriba para buscar coincidencias",
     "setFilters": "Prueba a quitar algunos filtros o buscar por ubicación",
+    "setFiltersAdmin": "Prueba a quitar algunos filtros",
     "byavailable": "Disponibilidad",
     "title": "Busqueda por caracteristicas",
     "type": "Tipo de animal",
@@ -206,7 +218,7 @@
     }
   },
   "stats": {
-    "title": "🐾 Datos destacados",
+    "title": "  Datos destacados",
     "adopted": {
       "label": "Peluditos ya tienen hogar 🏠",
       "value": "1,254"
@@ -223,7 +235,8 @@
       "label": "Protectoras registradas 🐕‍🦺",
       "value": "135"
     }
-  },"loading": {
+  },
+  "loading": {
     "searching": "Buscando..."
   },
   "locationSearch": {
@@ -283,6 +296,9 @@
     "male": "Macho",
     "female": "Hembra",
     "unknown": "Desconocido",
+    "general": "Datos generales",
+    "temperament" : "Comportamiento",
+    "breedGroups": "Grupo de trabajo",
     "activity": {
       "low": "Bajo",
       "medium": "Medio",

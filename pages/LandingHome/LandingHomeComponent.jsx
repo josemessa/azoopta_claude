@@ -25,6 +25,15 @@ const fetchJSON = async (url) => {
   return res.json();
 };
 
+// === NUEVO: Mapa de estados (coherente con el modelo) ===
+const STATUS = Object.freeze({
+  DRAFT: 0,
+  AVAILABLE: 1,
+  RESERVED: 2,
+  ADOPTED: 3,
+  MEDICAL: 4,
+});
+
 // Helpers
 const labelByLang = (obj, lang) =>
   lang === "en"
@@ -50,14 +59,14 @@ const LandingHome = () => {
   const { userData } = useSelector((state) => state.auth || {});
   const token = localStorage.getItem("token") || "";
   const isAuthenticated = Boolean(token);
-  const isAdmin = userData?.role !== "admin"; // corregido
+  const isAdmin = userData?.role !== "admin"; // tu lógica original
 
   // UI State
   const [showModal, setShowModal] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [selectedPet, setSelectedPet] = useState(null);
 
-  // Favoritos: guardamos array de IDs (strings)
+  // Favoritos
   const [favoritePets, setFavoritePets] = useState(() => {
     const stored = localStorage.getItem("favoritePets");
     return stored ? JSON.parse(stored) : [];
@@ -81,6 +90,7 @@ const LandingHome = () => {
     size: "",
     ageCategory: "",
     gender: "",
+    // 👇 si quisieras incluir también “RESERVED”, podrías añadir un flag aquí (p.ej. includeReserved: false)
   });
 
   // Paginación
@@ -109,12 +119,10 @@ const LandingHome = () => {
     return range ? `${name} (${range})` : name;
   };
 
-  // Persistir favoritos local solo como backup
   useEffect(() => {
     localStorage.setItem("favoritePets", JSON.stringify(favoritePets));
   }, [favoritePets]);
 
-  // Cargar favoritos reales del usuario (si hay token)
   useEffect(() => {
     if (!isAuthenticated) return;
     (async () => {
@@ -124,7 +132,6 @@ const LandingHome = () => {
         });
         if (!res.ok) throw new Error("Favs fetch failed");
         const data = await res.json();
-        // backend devuelve { data: [ids] }
         const ids = (data?.data || []).map((id) => String(id));
         setFavoritePets(ids);
       } catch (e) {
@@ -133,7 +140,6 @@ const LandingHome = () => {
     })();
   }, [isAuthenticated, token]);
 
-  // Cargar species y sizes al inicio
   useEffect(() => {
     (async () => {
       try {
@@ -150,7 +156,6 @@ const LandingHome = () => {
     })();
   }, []);
 
-  // Cargar breeds y categorías de edad según especie
   useEffect(() => {
     (async () => {
       try {
@@ -174,9 +179,16 @@ const LandingHome = () => {
     })();
   }, [filtros.species]);
 
-  // Query string para backend
+  // ⬇️ Query string: ahora enviamos status=AVAILABLE (1) por defecto
   const buildQuery = () => {
     const params = new URLSearchParams();
+
+    // 👇 Siempre mostramos solo “Disponibles”
+    params.append("status", STATUS.AVAILABLE);
+
+    // Si quisieras incluir también “En proceso”, y tu backend soporta múltiple (p.ej. status_in=1,2):
+    // params.append("status_in", `${STATUS.AVAILABLE},${STATUS.RESERVED}`);
+
     if (filtros.species) params.append("species_id", filtros.species);
     if (filtros.breed) params.append("breed_id", filtros.breed);
     if (filtros.size) params.append("size_id", filtros.size);
@@ -194,14 +206,13 @@ const LandingHome = () => {
     return params.toString();
   };
 
-  // Cargar animales según filtros y página
   useEffect(() => {
     (async () => {
       try {
         setLoading(true);
         const qs = buildQuery();
         const res = await fetchJSON(`${API}/animals?${qs}`);
-        const _animals = res.data || res; // Soporta array plano o {data:[]}
+        const _animals = res.data || res;
         setAnimals(_animals);
         setTotalPages(res.pagination?.pages || 1);
         setErr("");
@@ -214,7 +225,6 @@ const LandingHome = () => {
     })();
   }, [filtros, currentPage, selectedAssociation]);
 
-  // Eventos
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFiltros((prev) => {
@@ -228,39 +238,22 @@ const LandingHome = () => {
     setCurrentPage(1);
   };
 
-  // Toggle favorito (optimista). Si hay token -> backend /favorites/:id/toggle
-// en LandingHomeComponent.jsx
-const toggleFavorite = async (id) => {
-  try {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      // opcional: redirigir a login
-      console.warn("No token, requiere login");
-      return;
+  const toggleFavorite = async (id) => {
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) return;
+      const resp = await fetch(`${API}/favorites/${id}/toggle`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!resp.ok) throw new Error(await resp.text());
+      setFavoritePets((prev) =>
+        prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+      );
+    } catch (err) {
+      console.error("Error toggle fav:", err);
     }
-
-    const resp = await fetch(`${API}/favorites/${id}/toggle`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    if (!resp.ok) {
-      const msg = await resp.text();
-      console.error("toggle fav backend says:", msg);
-      throw new Error("Toggle fav failed");
-    }
-
-    // UI: reflejar el cambio localmente
-    setFavoritePets((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
-  } catch (err) {
-    console.error("Error toggle fav:", err);
-  }
-};
-
+  };
 
   const firstImageUrl = (animal) => {
     const first = animal.images?.[0];
@@ -370,7 +363,6 @@ const toggleFavorite = async (id) => {
                   </Form.Select>
                 </Form.Group>
 
-                {/* Reset filtros */}
                 <Button
                   variant="light"
                   size="sm"
@@ -384,7 +376,6 @@ const toggleFavorite = async (id) => {
 
               <hr className="border-light" />
 
-              {/* Buscar por ubicación */}
               <Button
                 as={Link}
                 to="/search-location"
@@ -417,10 +408,10 @@ const toggleFavorite = async (id) => {
                       style={{ maxWidth: "500px", height: "auto" }}
                     />
                     <h5 className="text-center text-muted">
-                      🐾 {t("filters.noResults") || "¡Ups! No encontramos ningún peludo con esos filtros."}
+                        {t("filters.noResults") || "¡Ups! No encontramos ningún peludo con esos filtros."}
                     </h5>
                     <p className="text-center text-secondary">
-                      {t("filters.setFilters") || "Prueba a quitar algunos filtros o buscar por ubicación"} 🐶🐱
+                      {t("filters.setFilters") || "Prueba a quitar algunos filtros o buscar por ubicación"}
                     </p>
                   </div>
                 ) : (
@@ -439,10 +430,13 @@ const toggleFavorite = async (id) => {
                               setShowModal(true);
                             }}
                           >
-                            <Card.Img variant="top" src={firstImageUrl(animal)} style={{ height: "200px", objectFit: "cover" }} />
+                            <Card.Img
+                              variant="top"
+                              src={firstImageUrl(animal)}
+                              style={{ height: "200px", objectFit: "cover" }}
+                            />
 
-                            {/* Botón favoritos: lo mostramos si hay sesión */}
-                            {isAuthenticated && isAdmin &&(
+                            {isAuthenticated && isAdmin && (
                               <button
                                 type="button"
                                 className="position-absolute bottom-0 end-0 m-2 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"
@@ -460,7 +454,9 @@ const toggleFavorite = async (id) => {
                           </div>
 
                           <Card.Body className="p-2">
-                            <Card.Title className="fs-6">{cap1(animal.name, lang === "en" ? "en-US" : "es-ES")}</Card.Title>
+                            <Card.Title className="fs-6">
+                              {cap1(animal.name, lang === "en" ? "en-US" : "es-ES")}
+                            </Card.Title>
                             <Card.Text className="mb-1">
                               <strong>{t("filters.breed")}:</strong> {labelByLang(animal.breed_id, lang)}
                               <br />
@@ -480,7 +476,6 @@ const toggleFavorite = async (id) => {
               </div>
             )}
 
-            {/* Paginación */}
             {!loading && totalPages > 1 && (
               <Pagination className="justify-content-center mt-4">
                 {[...Array(totalPages)].map((_, index) => (

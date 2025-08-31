@@ -8,7 +8,7 @@ const MainPageAdmin = () => {
         <Col md={8} lg={6}>
           <Card className="shadow-lg text-center">
             <Card.Body>
-              <h1 className="mb-3">🐾 ¡Bienvenido/a al panel de administración!</h1>
+              <h1 className="mb-3">  ¡Bienvenido/a al panel de administración!</h1>
               <p className="lead">
                 Desde aquí podrás gestionar las protectoras de animales registradas, revisar
                 sus publicaciones, y mantener el control de la plataforma.

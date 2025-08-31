@@ -30,43 +30,87 @@ const authFetchJSON = async (url, options = {}) => {
   return res.json();
 };
 
+// === Estados ===
+const STATUS = Object.freeze({
+  DRAFT: 0,
+  AVAILABLE: 1,
+  RESERVED: 2,
+  ADOPTED: 3,
+  MEDICAL: 4,
+});
+
+const STATUS_FALLBACK = {
+  [STATUS.DRAFT]: "Borrador",
+  [STATUS.AVAILABLE]: "Disponible",
+  [STATUS.RESERVED]: "En proceso",
+  [STATUS.ADOPTED]: "Adoptado",
+  [STATUS.MEDICAL]: "Médico",
+};
+
+const normId = (v) => {
+  if (!v) return "";
+  if (typeof v === "object" && v._id) return String(v._id);
+  return String(v);
+};
+
 const EditAnimalComponent = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { id } = useParams(); // /animals/:id/edit
+  const { id } = useParams();
   const { userData } = useSelector((state) => state.auth || {});
 
-  // Catálogos
+  const STATUS_TKEY = {
+    [STATUS.DRAFT]: "animals.status.draft",
+    [STATUS.AVAILABLE]: "animals.status.available",
+    [STATUS.RESERVED]: "animals.status.reserved",
+    [STATUS.ADOPTED]: "animals.status.adopted",
+    [STATUS.MEDICAL]: "animals.status.medical",
+  };
+  const statusLabel = (s) => {
+    if (s === null || s === undefined) return "";
+    const key = STATUS_TKEY[s];
+    const fallback = STATUS_FALLBACK[s] || "";
+    return key ? t(key, { defaultValue: fallback }) : fallback;
+  };
+
   const [speciesOpts, setSpeciesOpts] = useState([]);
   const [breedOpts, setBreedOpts] = useState([]);
   const [sizeOpts, setSizeOpts] = useState([]);
-  const [ageCatOpts, setAgeCatOpts] = useState([]); // reservado si lo usas más adelante
 
-  // Estado de carga / error
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [showSuccess, setShowSuccess] = useState(false);
 
-  // Imágenes (mezcla de existentes y nuevas)
-  // Estructura item: { id, file|null, preview, origin: "existing"|"new", rawValue?, name?, type? }
   const [previews, setPreviews] = useState([]);
-
-  // Datos cargados del animal
   const [initial, setInitial] = useState(null);
 
-  // Confirmación para cambio a "no disponible"
   const [showConfirm, setShowConfirm] = useState(false);
   const pendingSubmitRef = useRef(null);
 
-  // Helpers
   const firstImageUrl = (img) => {
     if (!img) return "";
     if (/^https?:\/\//i.test(img)) return img;
     return `${API}/uploads/animals/${img}`;
   };
 
-  // Cargar catálogos base (species, sizes)
+  const getStatusUI = (s) => {
+    switch (Number(s)) {
+      case STATUS.AVAILABLE:
+        return { bg: "bg-success", icon: "fa-check-circle" };
+      case STATUS.RESERVED:
+        return { bg: "bg-warning", icon: "fa-clock" };
+      case STATUS.ADOPTED:
+        return { bg: "bg-primary", icon: "fa-heart" };
+      case STATUS.MEDICAL:
+        return { bg: "bg-danger", icon: "fa-medkit" };
+      case STATUS.DRAFT:
+      default:
+        return { bg: "bg-secondary", icon: "fa-file-text-o" };
+    }
+  };
+
+  // Cargar catálogos base
   useEffect(() => {
     (async () => {
       try {
@@ -74,16 +118,15 @@ const EditAnimalComponent = () => {
           authFetchJSON(`${API}/species?active=true`),
           authFetchJSON(`${API}/sizes?active=true`),
         ]);
-
         setSpeciesOpts(
           (spRes.data || spRes || []).map((s) => ({
-            value: s._id,
+            value: String(s._id),
             label: s.name_es || s.key,
           }))
         );
         setSizeOpts(
           (szRes.data || szRes || []).map((s) => ({
-            value: s._id,
+            value: String(s._id),
             label: s.name_es,
           }))
         );
@@ -94,6 +137,34 @@ const EditAnimalComponent = () => {
     })();
   }, []);
 
+  // Cargar razas de una especie (con opción de reset)
+  const loadBreeds = async (species_id, setFieldValue, { reset = false, ensureValue } = {}) => {
+    if (!species_id) {
+      setBreedOpts([]);
+      if (reset && setFieldValue) setFieldValue("breed_id", "");
+      return;
+    }
+    try {
+      const bRes = await authFetchJSON(
+        `${API}/breeds?species_id=${species_id}&active=true`
+      );
+      const breeds = bRes?.data || bRes || [];
+      setBreedOpts(breeds.map((b) => ({ value: String(b._id), label: b.name_es })));
+
+      if (reset && setFieldValue) {
+        setFieldValue("breed_id", "");
+      } else if (ensureValue) {
+        // si traemos un breed de DB, lo mantenemos solo si existe en el catálogo
+        const exists = breeds.some((b) => String(b._id) === String(ensureValue));
+        if (!exists && setFieldValue) setFieldValue("breed_id", "");
+      }
+    } catch (e) {
+      console.error("Error loading breeds:", e);
+      setBreedOpts([]);
+      if (reset && setFieldValue) setFieldValue("breed_id", "");
+    }
+  };
+
   // Cargar datos del animal
   useEffect(() => {
     (async () => {
@@ -102,13 +173,20 @@ const EditAnimalComponent = () => {
         const res = await authFetchJSON(`${API}/animals/${id}`);
         const a = res.data || res;
 
+        const statusValue =
+          typeof a.status === "number"
+            ? a.status
+            : a.available === true
+            ? STATUS.AVAILABLE
+            : STATUS.DRAFT;
+
         const initialValues = {
           name: a.name || "",
-          species_id: a.species_id?._id || a.species_id || "",
-          breed_id: a.breed_id?._id || a.breed_id || "",
-          size_id: a.size_id?._id || a.size_id || "",
+          species_id: normId(a.species_id),
+          breed_id: normId(a.breed_id),
+          size_id: normId(a.size_id),
           age: a.age ?? "",
-          age_category_id: a.age_category_id?._id || a.age_category_id || "",
+          age_category_id: normId(a.age_category_id),
           gender: a.gender || "",
           description: a.description || "",
           neutered: !!a.neutered,
@@ -120,12 +198,10 @@ const EditAnimalComponent = () => {
           activity_level: a.activity_level || "medium",
           has_special_needs: !!a.has_special_needs,
           special_needs: a.special_needs || "",
-          arrival_date: a.arrival_date
-            ? String(a.arrival_date).substring(0, 10)
-            : "",
-          available: a.available ?? true,
-          images: [], // SOLO nuevas (File)
-          shelter_id: a.shelter_id?._id || a.shelter_id || userData?._id || "",
+          arrival_date: a.arrival_date ? String(a.arrival_date).substring(0, 10) : "",
+          status: statusValue,
+          images: [],
+          shelter_id: normId(a.shelter_id) || normId(userData?._id),
         };
 
         setInitial(initialValues);
@@ -138,17 +214,18 @@ const EditAnimalComponent = () => {
             file: null,
             preview: firstImageUrl(img),
             origin: "existing",
-            rawValue: img, // para keep_images[]
+            rawValue: img,
           }))
         );
 
-        // Cargar razas de la especie actual (si aplica)
+        // Cargar razas de la especie inicial SIN reset y conservando breed si existe
         if (initialValues.species_id) {
-          const bRes = await authFetchJSON(
-            `${API}/breeds?species_id=${initialValues.species_id}&active=true`
-          );
-          const breeds = bRes?.data || bRes || [];
-          setBreedOpts(breeds.map((b) => ({ value: b._id, label: b.name_es })));
+          await loadBreeds(initialValues.species_id, null, {
+            reset: false,
+            ensureValue: initialValues.breed_id,
+          });
+        } else {
+          setBreedOpts([]);
         }
 
         setLoading(false);
@@ -160,38 +237,10 @@ const EditAnimalComponent = () => {
     })();
   }, [id, userData?._id]);
 
-  // Cargar razas si cambia species_id
-  const loadBreeds = async (species_id, setFieldValue) => {
-    if (!species_id) {
-      setBreedOpts([]);
-      setFieldValue("breed_id", "");
-      return;
-    }
-    try {
-      const bRes = await authFetchJSON(
-        `${API}/breeds?species_id=${species_id}&active=true`
-      );
-      const breeds = bRes?.data || bRes || [];
-      setBreedOpts(breeds.map((b) => ({ value: b._id, label: b.name_es })));
-    } catch (e) {
-      console.error("Error loading breeds:", e);
-      setBreedOpts([]);
-    } finally {
-      setFieldValue("breed_id", "");
-    }
-  };
-
-  // Envío real al servidor
+  // Envío al servidor
   const doSubmit = async (values, { setSubmitting }) => {
     try {
       const formData = new FormData();
-
-      // Coaccionar available a boolean real
-      const availableBool =
-        values.available === true ||
-        values.available === "true" ||
-        values.available === 1 ||
-        values.available === "1";
 
       const payload = {
         name: values.name,
@@ -212,8 +261,8 @@ const EditAnimalComponent = () => {
         has_special_needs: !!values.has_special_needs,
         special_needs: values.has_special_needs ? values.special_needs || "" : "",
         arrival_date: values.arrival_date || "",
-        available: availableBool,
-        shelter_id: values.shelter_id || userData?._id || "",
+        status: Number(values.status),
+        shelter_id: values.shelter_id || normId(userData?._id) || "",
       };
 
       Object.entries(payload).forEach(([k, v]) => {
@@ -221,10 +270,11 @@ const EditAnimalComponent = () => {
         else formData.append(k, v);
       });
 
-      // Imágenes EXISTENTES que se mantienen (en el orden actual)
+      // Imágenes EXISTENTES que se mantienen
       const keepImages = previews
         .filter((p) => p.origin === "existing")
         .map((p) => p.rawValue);
+      formData.append("keep_images_present", "1");
       keepImages.forEach((img) => formData.append("keep_images[]", img));
 
       // Imágenes NUEVAS
@@ -235,49 +285,38 @@ const EditAnimalComponent = () => {
 
       const res = await fetch(`${API}/animals/${id}`, {
         method: "PUT",
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
-        },
+        headers: { Authorization: `Bearer ${localStorage.getItem("token") || ""}` },
         body: formData,
       });
-
       if (!res.ok) throw new Error(await res.text());
 
-      setSuccessMessage(t("animals.updated_ok") || "Animal actualizado correctamente");
+      setSuccessMessage(
+        t("animals.updated_ok", { defaultValue: "Animal actualizado correctamente" })
+      );
       setShowSuccess(true);
       setTimeout(() => navigate(`/pet/${id}`), 3000);
     } catch (e) {
       console.error(e);
-      alert(t("animals.error_update") || "No se pudo actualizar el animal");
+      alert(t("animals.error_update", { defaultValue: "No se pudo actualizar el animal" }));
     } finally {
       setSubmitting(false);
     }
   };
 
-  // Interceptor de submit: abre confirm si pasa de disponible -> no disponible
   const handleSubmit = (values, helpers) => {
-    const oldAvailable = initial?.available ?? true;
-    const newAvailable =
-      values.available === true ||
-      values.available === "true" ||
-      values.available === 1 ||
-      values.available === "1";
-
-    if (oldAvailable && !newAvailable) {
-      // Guardar envío pendiente y abrir modal
-      pendingSubmitRef.current = { values: { ...values, available: newAvailable }, helpers };
+    const oldStatus = Number(initial?.status ?? STATUS.AVAILABLE);
+    const newStatus = Number(values.status);
+    if (oldStatus !== newStatus) {
+      pendingSubmitRef.current = { values: { ...values, status: newStatus }, helpers };
       setShowConfirm(true);
     } else {
-      // Envío normal
-      doSubmit({ ...values, available: newAvailable }, helpers);
+      doSubmit({ ...values, status: newStatus }, helpers);
     }
   };
 
-  // Borrar una imagen del array visual (si era existing, simplemente no se envía en keep_images[])
   const removeImageAt = (index, values, setFieldValue) => {
     const next = previews.filter((_, i) => i !== index);
     setPreviews(next);
-    // Reconstituir values.images solo con las nuevas en el orden actual
     setFieldValue(
       "images",
       next.filter((p) => p.origin === "new").map((p) => p.file)
@@ -305,9 +344,9 @@ const EditAnimalComponent = () => {
         has_special_needs: false,
         special_needs: "",
         arrival_date: "",
-        available: true,
+        status: STATUS.AVAILABLE,
         images: [],
-        shelter_id: userData?._id || "",
+        shelter_id: normId(userData?._id),
       },
     [initial, userData?._id]
   );
@@ -330,12 +369,11 @@ const EditAnimalComponent = () => {
 
   return (
     <div className="container-xl my-4">
-      {/* Header */}
       <div className="d-flex align-items-center justify-content-start mb-3">
         <div className="w-100 text-center">
-          <h3 className="mb-1">{t("animals.edit") || "Editar animal"}</h3>
+          <h3 className="mb-1">{t("animals.edit", { defaultValue: "Editar animal" })}</h3>
           <p className="text-secondary mb-0">
-            {t("animals.edit_subtitle") || "Actualiza los datos y las fotos (máx. 8)."}
+            {t("animals.edit_subtitle", { defaultValue: "Actualiza los datos y las fotos (máx. 8)." })}
           </p>
         </div>
       </div>
@@ -345,38 +383,24 @@ const EditAnimalComponent = () => {
           <div className="d-flex align-items-center gap-2">
             <i className="bi bi-journal-text fs-5 text-primary" />
             <span className="fw-semibold">
-              {t("animals.basic_info") || "Información básica"}
+              {t("animals.basic_info", { defaultValue: "Información básica" })}
             </span>
           </div>
         </div>
 
         <div className="card-body">
-          {successMessage && (
-            <div className="alert alert-success" role="alert">
-              {successMessage}
-            </div>
-          )}
+          {successMessage && <div className="alert alert-success">{successMessage}</div>}
 
           <Formik initialValues={initialValues} enableReinitialize onSubmit={handleSubmit}>
             {({ values, setFieldValue, dirty, isSubmitting }) => {
               usePrompt(
-                t("common.unsaved_changes") ||
-                  "Tienes cambios sin guardar. ¿Seguro que quieres salir?",
+                t("common.unsaved_changes", {
+                  defaultValue: "Tienes cambios sin guardar. ¿Seguro que quieres salir?",
+                }),
                 dirty || previews.length > 0
               );
 
-              // Si cambia species_id en edición, recarga razas
-              useEffect(() => {
-                if (values.species_id) {
-                  loadBreeds(values.species_id, setFieldValue);
-                } else {
-                  setBreedOpts([]);
-                  setFieldValue("breed_id", "");
-                }
-                // eslint-disable-next-line react-hooks/exhaustive-deps
-              }, [values.species_id]);
-
-              // === Dropzone dentro del render de Formik ===
+              // Dropzone
               const handleDrop = async (acceptedFiles) => {
                 const maxTotal = 8;
                 if (previews.length + acceptedFiles.length > maxTotal) {
@@ -414,17 +438,17 @@ const EditAnimalComponent = () => {
 
               return (
                 <Form className="needs-validation" noValidate>
-                  {/* Disponibilidad (movido arriba para visibilidad) */}
                   <div className="row g-4">
                     <div className="col-12 col-md-4">
                       <div className="form-floating">
-                        <Field name="available" as="select" className="form-select">
-                          <option value={true}>{t("animals.available") || "Disponible"}</option>
-                          <option value={false}>{t("animals.unavailable") || "No disponible"}</option>
+                        <Field name="status" as="select" className="form-select">
+                          <option value={STATUS.DRAFT}>{statusLabel(STATUS.DRAFT)}</option>
+                          <option value={STATUS.AVAILABLE}>{statusLabel(STATUS.AVAILABLE)}</option>
+                          <option value={STATUS.RESERVED}>{statusLabel(STATUS.RESERVED)}</option>
+                          <option value={STATUS.ADOPTED}>{statusLabel(STATUS.ADOPTED)}</option>
+                          <option value={STATUS.MEDICAL}>{statusLabel(STATUS.MEDICAL)}</option>
                         </Field>
-                        <label htmlFor="available">
-                          {t("filters.byavailable") || "Disponibilidad"}
-                        </label>
+                        <label htmlFor="status">{t("animals.statusselect", { defaultValue: "Estado" })}</label>
                       </div>
                     </div>
 
@@ -438,10 +462,19 @@ const EditAnimalComponent = () => {
                           </div>
                         </div>
 
-                        {/* Especie */}
+                        {/* Especie (dispara carga de razas, reseteando la raza) */}
                         <div className="col-12 col-md-4">
                           <div className="form-floating">
-                            <Field name="species_id" as="select" className="form-select">
+                            <Field
+                              name="species_id"
+                              as="select"
+                              className="form-select"
+                              onChange={(e) => {
+                                const v = e.target.value;
+                                setFieldValue("species_id", v);
+                                loadBreeds(v, setFieldValue, { reset: true });
+                              }}
+                            >
                               <option value="">{t("select.type")}</option>
                               {speciesOpts.map((o) => (
                                 <option key={o.value} value={o.value}>
@@ -453,7 +486,7 @@ const EditAnimalComponent = () => {
                           </div>
                         </div>
 
-                        {/* Raza */}
+                        {/* Raza (se mantiene la de DB si existe en catálogo) */}
                         <div className="col-12 col-md-4">
                           <div className="form-floating">
                             <Field
@@ -464,7 +497,7 @@ const EditAnimalComponent = () => {
                             >
                               <option value="">
                                 {breedOpts.length === 0
-                                  ? t("select.noBreedsAvailable") || "No disponible"
+                                  ? t("select.noBreedsAvailable", { defaultValue: "No disponible" })
                                   : t("select.breed")}
                               </option>
                               {breedOpts.map((o) => (
@@ -517,12 +550,12 @@ const EditAnimalComponent = () => {
                         <div className="col-12 col-md-2">
                           <div className="form-floating">
                             <Field name="activity_level" as="select" className="form-select">
-                              <option value="low">{t("pet.activity.low") || "Bajo"}</option>
-                              <option value="medium">{t("pet.activity.medium") || "Medio"}</option>
-                              <option value="high">{t("pet.activity.high") || "Alto"}</option>
+                              <option value="low">{t("pet.activity.low", { defaultValue: "Bajo" })}</option>
+                              <option value="medium">{t("pet.activity.medium", { defaultValue: "Medio" })}</option>
+                              <option value="high">{t("pet.activity.high", { defaultValue: "Alto" })}</option>
                             </Field>
                             <label htmlFor="activity_level">
-                              {t("pet.activityLevel") || "Nivel de actividad"}
+                              {t("pet.activityLevel", { defaultValue: "Nivel de actividad" })}
                             </label>
                           </div>
                         </div>
@@ -548,12 +581,7 @@ const EditAnimalComponent = () => {
                             </div>
 
                             <div className="form-check text-start">
-                              <Field
-                                type="checkbox"
-                                name="vaccinated"
-                                className="form-check-input"
-                                id="vaccinated"
-                              />
+                              <Field type="checkbox" name="vaccinated" className="form-check-input" id="vaccinated" />
                               <label htmlFor="vaccinated" className="form-check-label">
                                 {t("pet.vaccinated")}
                               </label>
@@ -578,24 +606,14 @@ const EditAnimalComponent = () => {
 
                           <div className="col-12 col-sm-6">
                             <div className="form-check text-start">
-                              <Field
-                                type="checkbox"
-                                name="dog_friendly"
-                                className="form-check-input"
-                                id="dog_friendly"
-                              />
+                              <Field type="checkbox" name="dog_friendly" className="form-check-input" id="dog_friendly" />
                               <label htmlFor="dog_friendly" className="form-check-label">
                                 {t("pet.dogFriendly")}
                               </label>
                             </div>
 
                             <div className="form-check text-start">
-                              <Field
-                                type="checkbox"
-                                name="cat_friendly"
-                                className="form-check-input"
-                                id="cat_friendly"
-                              />
+                              <Field type="checkbox" name="cat_friendly" className="form-check-input" id="cat_friendly" />
                               <label htmlFor="cat_friendly" className="form-check-label">
                                 {t("pet.catFriendly")}
                               </label>
@@ -632,12 +650,13 @@ const EditAnimalComponent = () => {
                       </div>
 
                       <hr className="my-4" />
-                      <h6>{t("pet.description") || "Descripción"}</h6>
+                      <h6>{t("pet.description", { defaultValue: "Descripción" })}</h6>
                       <div className="p-3 h-100">
                         <Field as="textarea" name="description" className="form-control" rows="8" maxLength={500} />
                         <div className="form-text">
-                          {t("pet.description_help") ||
-                            "Cuenta su carácter, rutinas, miedos o necesidades."}
+                          {t("pet.description_help", {
+                            defaultValue: "Cuenta su carácter, rutinas, miedos o necesidades.",
+                          })}
                         </div>
                       </div>
                     </div>
@@ -647,7 +666,7 @@ const EditAnimalComponent = () => {
                   <hr className="my-4" />
                   <div className="d-flex align-items-center gap-2 mb-2">
                     <i className="bi bi-images text-primary" />
-                    <h6 className="mb-0">{t("pet.images") || "Imágenes"}</h6>
+                    <h6 className="mb-0">{t("pet.images", { defaultValue: "Imágenes" })}</h6>
                     <span className="text-secondary small">({previews.length}/8)</span>
                   </div>
 
@@ -656,12 +675,11 @@ const EditAnimalComponent = () => {
                       className: `dropzone dz-hover mb-3 ${isDragActive ? "is-drag" : ""}`,
                     })}
                   >
-                    {/* input gestionado por react-dropzone: el clic en toda el área abre el diálogo */}
                     <input {...getInputProps()} />
                     <div className="text-center p-3 border rounded-3 bg-light">
                       <i className="bi bi-cloud-arrow-up-fill fs-1 text-primary mb-2" />
                       <p className="mb-1 fw-semibold">
-                        {t("pet.addImage") || "Arrastra o haz clic para subir imágenes JPG/PNG"}
+                        {t("pet.addImage", { defaultValue: "Arrastra o haz clic para subir imágenes JPG/PNG" })}
                       </p>
                       <small className="text-secondary d-block mb-2">
                         Máx. 8 imágenes • Tamaño recomendado 1920×1080 • Hasta ~2–3MB/imagen
@@ -673,7 +691,6 @@ const EditAnimalComponent = () => {
                     list={previews}
                     setList={(newState) => {
                       setPreviews(newState);
-                      // Reconstituye values.images con los Files (solo de los "new") en el nuevo orden
                       const newFiles = newState.filter((p) => p.origin === "new").map((p) => p.file);
                       setFieldValue("images", newFiles);
                     }}
@@ -685,13 +702,13 @@ const EditAnimalComponent = () => {
                           <img src={img.preview} alt={`preview-${index}`} className="w-100 h-100" />
                           {img.origin === "existing" && (
                             <span className="badge bg-secondary position-absolute start-0 top-0 m-2">
-                              {t("common.existing") || "Existente"}
+                              {t("common.existing", { defaultValue: "Existente" })}
                             </span>
                           )}
                           <button
                             type="button"
                             className="btn btn-light btn-sm position-absolute top-0 end-0 m-2 rounded-pill shadow-sm"
-                            title={t("common.remove") || "Eliminar"}
+                            title={t("common.remove", { defaultValue: "Eliminar" })}
                             onClick={(e) => {
                               e.stopPropagation();
                               removeImageAt(index, values, setFieldValue);
@@ -704,15 +721,14 @@ const EditAnimalComponent = () => {
                     ))}
                   </ReactSortable>
 
-                  {/* Acciones */}
                   <div className="mt-4 d-flex flex-wrap gap-2">
                     <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
                       <i className="bi bi-check2-circle me-1" />
-                      {t("animals.save_changes") || "Guardar cambios"}
+                      {t("animals.save_changes", { defaultValue: "Guardar cambios" })}
                     </button>
                     <button type="button" className="btn btn-outline-secondary" onClick={() => navigate(-1)}>
                       <i className="bi bi-arrow-left me-1" />
-                      {t("common.cancel") || "Volver"}
+                      {t("common.cancel", { defaultValue: "Volver" })}
                     </button>
                   </div>
                 </Form>
@@ -722,24 +738,65 @@ const EditAnimalComponent = () => {
         </div>
       </div>
 
-      {/* Modal de confirmación de cambio a No disponible */}
+      {/* Modal confirmación de estado */}
       <Modal
         show={showConfirm}
         onHide={() => {
           setShowConfirm(false);
-          // liberar bloqueo de envío si cancelan
           pendingSubmitRef.current?.helpers?.setSubmitting(false);
           pendingSubmitRef.current = null;
         }}
         centered
       >
         <Modal.Header closeButton>
-          <Modal.Title>{t("common.confirm_unavailable") || "Confirmar cambio"}</Modal.Title>
+          <Modal.Title>
+            {t("common.confirm_status_change", { defaultValue: "Confirmar cambio de estado" })}
+          </Modal.Title>
         </Modal.Header>
+
         <Modal.Body>
-          {t("animals.confirm_unavailable") ||
-            "¿Seguro que quieres marcar este animal como No disponible? Esta acción puede ocultarlo del listado público."}
+          {(() => {
+            const pending = pendingSubmitRef.current;
+            const targetStatus = pending ? Number(pending.values.status) : null;
+            const oldStatus = Number(initial?.status ?? STATUS.AVAILABLE);
+            const oldLabel = statusLabel(oldStatus);
+            const newLabel = statusLabel(targetStatus);
+            const willBeVisible = targetStatus === STATUS.AVAILABLE;
+
+            return (
+              <>
+                <p className="mt-2 text-center mb-3">
+                  {t("animals.confirm_status_change_text", {
+                    from: oldLabel,
+                    to: newLabel,
+                    defaultValue: `Vas a cambiar el estado de "${oldLabel}" a "${newLabel}".`,
+                  })}
+                </p>
+                <div className="d-flex align-items-center justify-content-center gap-2 mb-3">
+                  <span className={`badge ${getStatusUI(oldStatus).bg}`}>
+                    <i className={`fa ${getStatusUI(oldStatus).icon} me-1`} aria-hidden="true" />
+                    {oldLabel}
+                  </span>
+                  <i className="fa fa-arrow-right" aria-hidden="true" />
+                  <span className={`badge ${getStatusUI(targetStatus).bg}`}>
+                    <i className={`fa ${getStatusUI(targetStatus).icon} me-1`} aria-hidden="true" />
+                    {newLabel}
+                  </span>
+                </div>
+                <p className="text-center text-muted mb-0">
+                  {willBeVisible
+                    ? t("animals.visibility_after_change_visible", {
+                        defaultValue: "Tras el cambio, el animal pasará a estar visible en la plataforma.",
+                      })
+                    : t("animals.visibility_after_change_hidden", {
+                        defaultValue: "Tras el cambio, el animal no será visible en la plataforma.",
+                      })}
+                </p>
+              </>
+            );
+          })()}
         </Modal.Body>
+
         <Modal.Footer>
           <Button
             variant="secondary"
@@ -749,7 +806,7 @@ const EditAnimalComponent = () => {
               pendingSubmitRef.current = null;
             }}
           >
-            {t("common.cancel") || "Cancelar"}
+            {t("common.cancel", { defaultValue: "Cancelar" })}
           </Button>
           <Button
             variant="danger"
@@ -762,7 +819,7 @@ const EditAnimalComponent = () => {
               }
             }}
           >
-            {t("common.confirm") || "Sí, continuar"}
+            {t("common.confirm", { defaultValue: "Sí, continuar" })}
           </Button>
         </Modal.Footer>
       </Modal>
@@ -772,15 +829,18 @@ const EditAnimalComponent = () => {
         <Modal.Body className="text-center">
           <div className="d-flex flex-column align-items-center">
             <Spinner animation="border" variant="primary" role="status" className="mb-3">
-              <span className="visually-hidden">{t("common.loading") || "Cargando..."}</span>
+              <span className="visually-hidden">
+                {t("common.loading", { defaultValue: "Cargando..." })}
+              </span>
             </Spinner>
-
             <div>
-              {successMessage || t("animals.success_update") || "El animal se ha actualizado correctamente."}
+              {successMessage ||
+                t("animals.success_update", {
+                  defaultValue: "El animal se ha actualizado correctamente.",
+                })}
             </div>
-
             <p className="mt-2 text-muted">
-              {t("animals.redirecting") || "Redirigiendo ..."}
+              {t("animals.redirecting", { defaultValue: "Redirigiendo ..." })}
             </p>
           </div>
         </Modal.Body>
