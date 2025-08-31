@@ -173,7 +173,8 @@ const PetDetails = () => {
   );
 
   if (loading) return <p className="text-center my-5">{t("common.loading")}</p>;
-  if (error || !pet) return <p className="text-center my-5">{t("pet.notFound")}</p>;
+  if (error || !pet)
+    return <p className="text-center my-5">{t("pet.notFound")}</p>;
 
   // Datos del animal
   const {
@@ -214,7 +215,9 @@ const PetDetails = () => {
 
   const petShelterId = shelter_id?._id || shelter_id;
   const sameShelter =
-    userShelterId && petShelterId && String(userShelterId) === String(petShelterId);
+    userShelterId &&
+    petShelterId &&
+    String(userShelterId) === String(petShelterId);
   const canEdit = isAdmin && sameShelter;
 
   // Contacto visible solo para NO admin y si está AVAILABLE
@@ -251,9 +254,6 @@ const PetDetails = () => {
 
   // Mapa
   const coords = getLatLngFromEntity(shelter_id);
-
-  // Grupos de raza
-  const breedGroups = Array.isArray(breed_id?.groups) ? breed_id.groups : [];
 
   return (
     <div className="container my-4">
@@ -305,7 +305,9 @@ const PetDetails = () => {
                   alt={`Thumb ${index + 1}`}
                   onClick={() => setCurrentImageIndex(index)}
                   className={`rounded border ${
-                    index === currentImageIndex ? "border-primary" : "border-light"
+                    index === currentImageIndex
+                      ? "border-primary"
+                      : "border-light"
                   }`}
                   style={{
                     height: "70px",
@@ -331,10 +333,18 @@ const PetDetails = () => {
                   className="ms-1 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"
                   style={{ width: 36, height: 36, lineHeight: 1, padding: 0 }}
                   onClick={() => toggleFavorite(_id)}
-                  aria-label={isFavorite ? t("filters.removefromfav") : t("filters.addto")}
-                  title={isFavorite ? t("filters.removefromfav") : t("filters.addto")}
+                  aria-label={
+                    isFavorite ? t("filters.removefromfav") : t("filters.addto")
+                  }
+                  title={
+                    isFavorite ? t("filters.removefromfav") : t("filters.addto")
+                  }
                 >
-                  {isFavorite ? <FaHeart size={18} color="red" /> : <FaRegHeart size={18} />}
+                  {isFavorite ? (
+                    <FaHeart size={18} color="red" />
+                  ) : (
+                    <FaRegHeart size={18} />
+                  )}
                 </button>
               )}
             </Card.Title>
@@ -347,7 +357,9 @@ const PetDetails = () => {
               <Badge bg="dark">
                 {age} {t("pet.years")}
               </Badge>
-              {has_special_needs && <Badge bg="danger">{t("pet.specialNeedsBadge")}</Badge>}
+              {has_special_needs && (
+                <Badge bg="danger">{t("pet.specialNeedsBadge")}</Badge>
+              )}
             </div>
 
             {/* Descripción con estilo */}
@@ -355,8 +367,10 @@ const PetDetails = () => {
               <div className="mb-4">
                 <div className="p-3 p-md-4 rounded-4 border bg-white shadow-sm">
                   <div className="d-flex align-items-start gap-3">
-                    <i className="fa fa-quote-left fs-3 text-primary opacity-75"></i>
-                    <p className="mb-0 fs-6 lh-base text-muted" style={{ whiteSpace: "pre-line" }}>
+                    <p
+                      className="mb-0 fs-6 lh-base text-muted"
+                      style={{ whiteSpace: "pre-line" }}
+                    >
                       {description}
                     </p>
                   </div>
@@ -375,7 +389,9 @@ const PetDetails = () => {
                 <div className="p-3 rounded-4 border bg-white shadow-sm h-100">
                   <div className="d-flex align-items-center mb-2">
                     <i className="fa fa-id-card text-primary me-2"></i>
-                    <span className="fw-semibold">{t("pet.general") || "General"}</span>
+                    <span className="fw-semibold">
+                      {t("pet.general") || "General"}
+                    </span>
                   </div>
 
                   <ul className="list-unstyled mb-0">
@@ -384,7 +400,9 @@ const PetDetails = () => {
                         <i className="fa fa-venus-mars me-2 text-secondary"></i>
                         {t("pet.gender")}
                       </div>
-                      <span className="badge bg-secondary">{genderLabel(t, gender)}</span>
+                      <span className="badge bg-secondary">
+                        {genderLabel(t, gender)}
+                      </span>
                     </li>
 
                     {/* Tamaño en General */}
@@ -401,7 +419,11 @@ const PetDetails = () => {
                         <i className="fa fa-syringe me-2 text-secondary"></i>
                         {t("pet.vaccinated")}
                       </div>
-                      <span className={`badge ${vaccinated ? "bg-success" : "bg-secondary"}`}>
+                      <span
+                        className={`badge ${
+                          vaccinated ? "bg-success" : "bg-secondary"
+                        }`}
+                      >
                         {vaccinated ? t("general.yes") : t("general.no")}
                       </span>
                     </li>
@@ -411,7 +433,11 @@ const PetDetails = () => {
                         <i className="fa fa-cut me-2 text-secondary"></i>
                         {t("pet.neutered")}
                       </div>
-                      <span className={`badge ${neutered ? "bg-success" : "bg-secondary"}`}>
+                      <span
+                        className={`badge ${
+                          neutered ? "bg-success" : "bg-secondary"
+                        }`}
+                      >
                         {neutered ? t("general.yes") : t("general.no")}
                       </span>
                     </li>
@@ -422,12 +448,17 @@ const PetDetails = () => {
                         {t("pet.microchip")}
                       </div>
                       <div className="text-end">
-                        <span className={`badge ${microchip ? "bg-success" : "bg-secondary"}`}>
+                        <span
+                          className={`badge ${
+                            microchip ? "bg-success" : "bg-secondary"
+                          }`}
+                        >
                           {microchip ? t("general.yes") : t("general.no")}
                         </span>
-                        {microchip && chip_number && canEdit &&(
+                        {microchip && chip_number && canEdit && (
                           <div className="small text-muted mt-1">
-                            {t("pet.chipNumber") || "Chip:"} <code>{chip_number}</code>
+                            {t("pet.chipNumber") || "Chip:"}{" "}
+                            <code>{chip_number}</code>
                           </div>
                         )}
                       </div>
@@ -459,30 +490,21 @@ const PetDetails = () => {
                   </div>
 
                   <ul className="list-unstyled mb-0">
-                    {/* Grupos de raza */}
-                    {breedGroups.length > 0 && (
-                      <li className="py-2 d-flex justify-content-between align-items-center border-bottom">
-                        <div>
-                          <i className="fa fa-layer-group me-2 text-secondary"></i>
-                          {t("pet.breedGroups", "Grupos de raza")}
-                        </div>
-                        <div className="d-flex flex-wrap gap-1 justify-content-end">
-                          {breedGroups.map((g, i) => (
-                            <span key={i} className="badge bg-secondary">
-                              {g}
-                            </span>
-                          ))}
-                        </div>
-                      </li>
-                    )}
-
                     <li className="py-2 d-flex justify-content-between align-items-center border-bottom">
                       <div>
                         <i className="fa fa-dog me-2 text-secondary"></i>
                         {t("pet.dogFriendly")}
                       </div>
-                      <span className={`badge ${dog_friendly ? "bg-success" : "bg-secondary"}`}>
-                        {dog_friendly === null ? "-" : dog_friendly ? t("general.yes") : t("general.no")}
+                      <span
+                        className={`badge ${
+                          dog_friendly ? "bg-success" : "bg-secondary"
+                        }`}
+                      >
+                        {dog_friendly === null
+                          ? "-"
+                          : dog_friendly
+                          ? t("general.yes")
+                          : t("general.no")}
                       </span>
                     </li>
 
@@ -491,8 +513,16 @@ const PetDetails = () => {
                         <i className="fa fa-cat me-2 text-secondary"></i>
                         {t("pet.catFriendly")}
                       </div>
-                      <span className={`badge ${cat_friendly ? "bg-success" : "bg-secondary"}`}>
-                        {cat_friendly === null ? "-" : cat_friendly ? t("general.yes") : t("general.no")}
+                      <span
+                        className={`badge ${
+                          cat_friendly ? "bg-success" : "bg-secondary"
+                        }`}
+                      >
+                        {cat_friendly === null
+                          ? "-"
+                          : cat_friendly
+                          ? t("general.yes")
+                          : t("general.no")}
                       </span>
                     </li>
 
@@ -501,7 +531,9 @@ const PetDetails = () => {
                         <i className="fa fa-bolt me-2 text-secondary"></i>
                         {t("pet.activityLevel")}
                       </div>
-                      <span className="badge bg-info">{activityLabel(t, activity_level)}</span>
+                      <span className="badge bg-info">
+                        {activityLabel(t, activity_level)}
+                      </span>
                     </li>
                   </ul>
 
@@ -520,7 +552,10 @@ const PetDetails = () => {
           {/* Acciones */}
           <div className="d-grid gap-2 d-md-flex justify-content-md-center mt-3">
             {canEdit && (
-              <Link to={`/animals/${_id}/edit`} className="btn btn-warning w-md-auto">
+              <Link
+                to={`/animals/${_id}/edit`}
+                className="btn btn-warning w-md-auto"
+              >
                 <i className="fa fa-edit me-2"></i>
                 {t("common.edit") || "Editar animal"}
               </Link>
@@ -591,19 +626,31 @@ const PetDetails = () => {
           >
             <strong>{shelter_id?.name || t("pet.shelter")}</strong>
             <br />
-            <small className="text-muted">{shelter_id?.full_address || ""}</small>
+            <small className="text-muted">
+              {shelter_id?.full_address || ""}
+            </small>
           </div>
         </div>
       )}
 
       {/* Modal slider imágenes */}
-      <Modal show={showModal} onHide={() => setShowModal(false)} centered size="lg">
+      <Modal
+        show={showModal}
+        onHide={() => setShowModal(false)}
+        centered
+        size="lg"
+      >
         <Modal.Header closeButton>
           <Modal.Title>{cap1(name)}</Modal.Title>
         </Modal.Header>
 
         <Modal.Body className="p-0 bg-black">
-          <Carousel interval={3000} indicators defaultActiveIndex={currentImageIndex} variant="dark">
+          <Carousel
+            interval={3000}
+            indicators
+            defaultActiveIndex={currentImageIndex}
+            variant="dark"
+          >
             {imageUrls.map((url, index) => (
               <Carousel.Item key={index}>
                 <div

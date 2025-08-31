@@ -5,6 +5,7 @@
     "existing": "Existente",
     "confirm": "Si, continuar",
     "edit":"Editar animal",
+    "allmyfav": "Todos mis favoritos",
     "confirm_status_change": "Confirmar cambio de disponibilidad"
   },
   "login": {
@@ -191,7 +192,10 @@
     "size": "Tamaño",
     "age": "Edad",
     "all": "Todos",
+    "species": "Especie",
     "dog": "Perro",
+    "minAge": "Edad min",
+    "maxAge": "Edad máx",
     "cat": "Gato",
     "other": "Otro",
     "viewMore": "Conoce a ",
@@ -215,6 +219,14 @@
       "puppy": "Cachorro",
       "young": "Joven",
       "adult": "Adulto"
+    },
+    "sort": {
+      "newest": "Más nuevos",
+      "oldest": "Más antiguos",
+      "name_asc": "Nombre A–Z",
+      "name_desc": "Nombre Z–A",
+      "age_asc": "Edad ↑",
+      "age_desc": "Edad ↓"
     }
   },
   "stats": {

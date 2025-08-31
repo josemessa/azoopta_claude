@@ -4,7 +4,8 @@
     "redirecting": "Redirecting in 3 seconds...",
     "existing": "Existing",
     "confirm": "Yes, continue",
-    "edit":"Edit animal",
+    "edit": "Edit animal",
+    "allmyfav": "All my favorites",
     "confirm_unavailable": "Confirm change in availability"
   },
   "login": {
@@ -113,6 +114,9 @@
     "type": "Animal type",
     "province": "State",
     "city": "City",
+        "species": "Specie",
+  "minAge": "Min age",
+    "maxAge": "Max age",
     "breed": "Breed",
     "size": "Size",
     "age": "Age",
@@ -141,6 +145,14 @@
       "puppy": "Puppy",
       "young": "Young",
       "adult": "Adult"
+    },
+     "sort": {
+      "newest": "Newest",
+      "oldest": "Oldest",
+      "name_asc": "Name A–Z",
+      "name_desc": "Name Z–A",
+      "age_asc": "Age ↑",
+      "age_desc": "Age ↓"
     }
   },
   "sidebar": {
@@ -191,9 +203,9 @@
     "updated_ok": "Animal successfully updated",
     "success_update": "The animal has been successfully updated.",
     "redirecting": "Redirecting to the animal's profile",
-   "visibility_after_change_hidden":  "This profile will no longer be visible to users on the platform.",
+    "visibility_after_change_hidden": "This profile will no longer be visible to users on the platform.",
     "confirm_status_change_text": "El estado de diponibilidad ha sido modificado",
-     "statusselect": "Indicate animal availability",
+    "statusselect": "Indicate animal availability",
     "status": {
       "available": "Available for adoption",
       "reserved": "In the process of adoption",
@@ -311,8 +323,8 @@
     "male": "Male",
     "female": "Female",
     "unknown": "Unknown",
-     "general": "General info",
-    "temperament" : "Temperament",
+    "general": "General info",
+    "temperament": "Temperament",
     "breedGroups": "Working group",
     "activity": {
       "low": "Low",
