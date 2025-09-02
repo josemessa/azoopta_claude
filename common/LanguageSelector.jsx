@@ -15,7 +15,7 @@ const LanguageSelector = () => {
   };
 
   return (
-    <Dropdown className="text-end mb-3">
+    <Dropdown className="text-end">
       <Dropdown.Toggle variant="light" size="sm" id="dropdown-basic">
         <span className={`flag-icon flag-icon-${lang === 'en' ? 'gb' : 'es'} me-2`} />
         {lang === "es" ? "Español" : "English"}
