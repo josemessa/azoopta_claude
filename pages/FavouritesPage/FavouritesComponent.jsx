@@ -18,6 +18,8 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { FaHeart } from "react-icons/fa";
 import { BsGrid3X3GapFill, BsListUl } from "react-icons/bs";
+import notfound from "../../src/assets/notfound.png";
+
 
 const API = "http://localhost:3001";
 
@@ -488,9 +490,20 @@ const FavoritePets = () => {
       ) : err ? (
         <div className="alert alert-danger">{err}</div>
       ) : filtered.length === 0 ? (
-        <p className="text-muted">
-          {t("favorites.noResults") || "No hay favoritos que coincidan con los filtros."}
-        </p>
+        <div className="col-12 d-flex flex-column align-items-center justify-content-center py-5">
+                                        <img
+                                          src={notfound}
+                                          alt="No animals found"
+                                          className="mb-3 rounded"
+                                          style={{ maxWidth: "500px", height: "auto" }}
+                                        />
+                                        <h5 className="text-center text-muted">
+                                            {t("filters.noResults") || "¡Ups! No encontramos ningún peludo con esos filtros."}
+                                        </h5>
+                                        <p className="text-center text-secondary">
+                                          {t("filters.setFiltersAdmin") || "Prueba a quitar algunos filtros o buscar por ubicación"} 
+                                        </p>
+                                      </div>
       ) : view === "list" ? (
         <div className="list-group">
           {pageItems.map((animal) => {

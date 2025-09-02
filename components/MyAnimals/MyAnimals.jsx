@@ -129,6 +129,7 @@ const MyAnimals = () => {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
   const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(null); // 👈 NUEVO
 
   // Filtros -> AHORA usa status y por defecto 1
   const [filtros, setFiltros] = useState({
@@ -253,6 +254,7 @@ const MyAnimals = () => {
         const _animals = res.data || res;
         setAnimals(_animals);
         setTotalPages(res.pagination?.pages || 1);
+        setTotalItems(res.pagination?.total ?? res.total ?? res.count ?? null); // 👈 NUEVO
       } catch (e) {
         console.error(e);
         setErr("No se pudieron cargar los animales del refugio");
@@ -260,7 +262,8 @@ const MyAnimals = () => {
         setLoading(false);
       }
     })();
-  }, [shelterId, filtros, currentPage]); // eslint-disable-line
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shelterId, filtros, currentPage]);
 
   // Eventos
   const handleChange = (e) => {
@@ -272,7 +275,6 @@ const MyAnimals = () => {
         next.ageCategory = "";
       }
       if (name === "status") {
-        // nada especial, solo asegurar string/num manejable
         next.status = value; // "" o "0..4"
       }
       return next;
@@ -293,6 +295,10 @@ const MyAnimals = () => {
     const fallback = STATUS_FALLBACK[s] || "";
     return key ? t(key, { defaultValue: fallback }) : fallback;
   };
+
+  // 👇 Rango mostrado en esta página
+  const startIdx = (currentPage - 1) * itemsPerPage + 1;
+  const endIdx = startIdx + (animals?.length || 0) - 1;
 
   return (
     <div className="container-fluid px-0">
@@ -330,7 +336,7 @@ const MyAnimals = () => {
         }
       `}</style>
 
-      {/* BARRa DE FILTROS */}
+      {/* BARRA DE FILTROS */}
       <div className="filters-sticky">
         <div className="bg-primary text-white p-2 shadow-sm rounded-2">
           <Form>
@@ -478,6 +484,33 @@ const MyAnimals = () => {
         </div>
       </div>
 
+      {/* 👇 Contador de resultados */}
+      <div className="d-flex align-items-center justify-content-between mt-2 px-3">
+        <div className="text-muted small">
+          {loading ? (
+            t("common.loading") || "Cargando..."
+          ) : totalItems != null ? (
+            <>
+              {t("common.showing", "Mostrando")} {animals.length ? startIdx : 0}
+              {animals.length ? `-${endIdx}` : ""} {t("common.of", "de")} {totalItems}{" "}
+              {t("common.results", "resultados")}
+            </>
+          ) : (
+            <>
+              {animals.length} {t("common.results", "resultados")}{" "}
+              {t("common.thisPage", "(esta página)")}
+            </>
+          )}
+        </div>
+        <div className="small text-muted">
+          {!loading && totalPages > 1 && (
+            <>
+              {t("common.page", "Página")} {currentPage} / {totalPages}
+            </>
+          )}
+        </div>
+      </div>
+
       {/* CONTENIDO / RESULTADOS */}
       <div className="px-3">
         {err && <div className="alert alert-danger mt-3">{err}</div>}
@@ -491,21 +524,22 @@ const MyAnimals = () => {
         ) : (
           <div className="row g-3 mt-3">
             {animals.length === 0 ? (
-                              <div className="col-12 d-flex flex-column align-items-center justify-content-center py-5">
-                                <img
-                                  src={notfound}
-                                  alt="No animals found"
-                                  className="mb-3 rounded"
-                                  style={{ maxWidth: "500px", height: "auto" }}
-                                />
-                                <h5 className="text-center text-muted">
-                                    {t("filters.noResults") || "¡Ups! No encontramos ningún peludo con esos filtros."}
-                                </h5>
-                                <p className="text-center text-secondary">
-                                  {t("filters.setFiltersAdmin") || "Prueba a quitar algunos filtros o buscar por ubicación"} 
-                                </p>
-                              </div>
-                            ) : (
+              <div className="col-12 d-flex flex-column align-items-center justify-content-center py-5">
+                <img
+                  src={notfound}
+                  alt="No animals found"
+                  className="mb-3 rounded"
+                  style={{ maxWidth: "500px", height: "auto" }}
+                />
+                <h5 className="text-center text-muted">
+                  {t("filters.noResults") || "¡Ups! No encontramos ningún peludo con esos filtros."}
+                </h5>
+                <p className="text-center text-secondary">
+                  {t("filters.setFiltersAdmin") ||
+                    "Prueba a quitar algunos filtros o buscar por ubicación"}
+                </p>
+              </div>
+            ) : (
               animals.map((animal) => {
                 const id = animal._id || animal.id;
                 const img = firstImageUrl(animal);

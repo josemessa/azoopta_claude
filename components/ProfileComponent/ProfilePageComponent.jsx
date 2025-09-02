@@ -438,9 +438,9 @@ const ProfilePage = () => {
                                   const img = new Image();
                                   img.src = objectUrl;
                                   img.onload = () => {
-                                    if (img.width > 1080 || img.height > 1080) {
+                                    if (img.width > 5000 || img.height > 500) {
                                       alert(
-                                        "La imagen debe tener 1080x1080 píxeles o menos."
+                                        "La imagen debe tener 5000x5000 píxeles o menos."
                                       );
                                       e.target.value = null;
                                       URL.revokeObjectURL(objectUrl);

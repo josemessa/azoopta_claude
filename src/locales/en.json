@@ -9,6 +9,7 @@
     "confirm_unavailable": "Confirm change in availability"
   },
   "login": {
+        "success": "Login successfull. Welcome!",
     "title": "Sign in to your account",
     "registered": "Already registered?",
     "email": "Email address",
