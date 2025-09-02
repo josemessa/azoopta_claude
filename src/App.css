@@ -86,3 +86,76 @@
   transform: translateX(0);
   opacity: 1;
 }
+
+/* Títulos y cabeceras */
+.page-title {
+  font-weight: 800;
+  letter-spacing: .2px;
+}
+
+.bg-gradient-soft {
+  background: linear-gradient(135deg, #f6f9ff 0%, #eef4ff 100%);
+}
+
+/* Sombras y tarjetas modernas */
+.shadow-modern { box-shadow: 0 10px 30px rgba(16,24,40,.08) !important; }
+.section-card {
+  border: 1px solid #eef2f7;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.section-title {
+  font-weight: 700;
+  margin-bottom: 14px;
+  display: flex; align-items: center;
+}
+
+/* Inputs modernos */
+.modern-input {
+  border-radius: 10px;
+  border: 1px solid #e7eaf0;
+  transition: border-color .2s, box-shadow .2s;
+}
+.modern-input:focus {
+  border-color: #b9d3ff;
+  box-shadow: 0 0 0 0.25rem rgba(13,110,253,.15);
+}
+
+/* Botón principal */
+.btn-modern {
+  border-radius: 999px;
+  padding: 8px 16px;
+}
+
+/* Ficha de lectura */
+.read-cell {
+  background: #fff;
+  border: 1px dashed #e7eaf0;
+  border-radius: 10px;
+  padding: 8px 10px;
+  min-height: 36px;
+  display: flex; align-items: center;
+}
+
+/* Dropzone logo */
+.dropzone {
+  background: #f8fafc;
+}
+.dropzone:hover {
+  background: #f1f5fb;
+}
+
+/* Map wrapper */
+.map-shell {
+  border: 1px solid #eef2f7;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* Alert compacta */
+.modern-alert {
+  border-radius: 10px;
+}
+
+/* Utilidades pequeñas */
+.object-fit-contain { object-fit: contain; }

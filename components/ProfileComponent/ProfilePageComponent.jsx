@@ -25,7 +25,7 @@ const parseAddressComponents = (acs) => ({
     getComp(acs, "administrative_area_level_1"),
 });
 
-/* ---------- Autocomplete embebido para este formulario ---------- */
+/* ---------- Autocomplete embebido ---------- */
 const InlineAddressAutocomplete = ({
   label = "Dirección (autocompletar)",
   countryRestriction = ["es"],
@@ -50,10 +50,8 @@ const InlineAddressAutocomplete = ({
 
       const lat = place.geometry.location.lat();
       const lng = place.geometry.location.lng();
-
       const parsed = parseAddressComponents(place.address_components || []);
 
-      // Rellenar todos los campos que espera el backend
       setFieldValue("full_address", place.formatted_address || "");
       setFieldValue("street", parsed.street || "");
       setFieldValue("street_number", parsed.street_number || "");
@@ -66,7 +64,6 @@ const InlineAddressAutocomplete = ({
 
     ac.addListener("place_changed", onChange);
 
-    // no enviar el form al pulsar Enter dentro del input
     const preventEnter = (e) => e.key === "Enter" && e.preventDefault();
     inputRef.current.addEventListener("keydown", preventEnter);
 
@@ -77,12 +74,12 @@ const InlineAddressAutocomplete = ({
   }, [setFieldValue, countryRestriction]);
 
   return (
-    <div className="mb-2">
-      <label className="form-label">{label}</label>
+    <div className="mb-3">
+      <label className="form-label fw-semibold">{label}</label>
       <input
         ref={inputRef}
         type="text"
-        className="form-control"
+        className="form-control modern-input"
         placeholder="Escribe y elige una dirección…"
         defaultValue={values.full_address || ""}
         autoComplete="off"
@@ -119,7 +116,7 @@ const ProfilePage = () => {
   const initialLng = userData?.location?.coordinates?.[0] ?? -3.7038;
 
   const mapContainerStyle = useMemo(
-    () => ({ width: "100%", height: "260px", borderRadius: "0.5rem" }),
+    () => ({ width: "100%", height: "260px", borderRadius: "12px" }),
     []
   );
 
@@ -130,31 +127,38 @@ const ProfilePage = () => {
     { name: "social_name", label: t("profile.social_name"), readOnly: true },
     { name: "email", label: t("profile.email") },
     { name: "phone", label: t("profile.phone") },
-    { name: "street", label: t("profile.street"),readOnly: true },
-    { name: "street_number", label: t("profile.street_number"),readOnly: true },
-    { name: "postal_code", label: t("profile.postal_code"),readOnly: true},
+    { name: "street", label: t("profile.street"), readOnly: true },
+    { name: "street_number", label: t("profile.street_number"), readOnly: true },
+    { name: "postal_code", label: t("profile.postal_code"), readOnly: true },
     { name: "city", label: t("profile.city"), readOnly: true },
     { name: "province", label: t("profile.province"), readOnly: true },
   ];
 
-
-  // Initial values (incluye dirección completa y coords ocultas)
-  const initialValues = fields.reduce((acc, field) => {
-    acc[field.name] = userData[field.name] ?? "";
-    return acc;
-  }, {
-    full_address: userData.full_address || "",
-    latitude: initialLat,
-    longitude: initialLng,
-  });
+  const initialValues = fields.reduce(
+    (acc, field) => {
+      acc[field.name] = userData[field.name] ?? "";
+      return acc;
+    },
+    {
+      full_address: userData.full_address || "",
+      latitude: initialLat,
+      longitude: initialLng,
+    }
+  );
 
   return (
-    <div className="container mt-4">
-      <div className="d-flex justify-content-between align-items-center flex-wrap mb-3">
-        <h2 className="mb-2">{t("profile.title")}</h2>
+    <div className="container py-4 py-md-5">
+      {/* Header */}
+      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+          <h2 className="page-title m-0">{t("profile.title")}</h2>
+          <p className="text-muted small mb-0">
+            {t("profile.subtitle", "Gestiona los datos de tu organización")}
+          </p>
+        </div>
         {!isEditing && (
           <button
-            className="btn btn-outline-primary btn-sm d-flex align-items-center"
+            className="btn btn-primary btn-modern"
             onClick={() => setIsEditing(true)}
           >
             <i className="fas fa-edit me-2"></i> {t("profile.edit")}
@@ -162,10 +166,32 @@ const ProfilePage = () => {
         )}
       </div>
 
-      <div className="card shadow-sm border-0">
-        <div className="card-body">
+      {/* Card principal */}
+      <div className="card border-0 shadow-modern rounded-4 overflow-hidden">
+        <div className="card-header bg-gradient-soft py-3">
+          <div className="d-flex align-items-center gap-3">
+            <div className="avatar-wrap">
+              <img
+                src={preview || defaultLogo}
+                alt="Logo"
+                className="rounded-3 border object-fit-contain"
+                style={{ width: 56, height: 56, background: "#fff" }}
+              />
+            </div>
+            <div className="flex-grow-1">
+              <div className="fw-semibold">
+                {userData?.name || t("profile.title")}
+              </div>
+              <div className="text-muted small">
+                {userData?.email || "-"} · {userData?.phone || "-"}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="card-body p-3 p-md-4">
           {successMessage && (
-            <div className="alert alert-success" role="alert">
+            <div className="alert alert-success modern-alert" role="alert">
               {successMessage}
             </div>
           )}
@@ -210,7 +236,7 @@ const ProfilePage = () => {
                 setTimeout(() => {
                   setSuccessMessage("");
                   navigate("/profile");
-                }, 3000);
+                }, 2000);
               } catch (err) {
                 console.error("Error en la actualización:", err);
                 alert("Hubo un error al guardar los datos.");
@@ -225,58 +251,72 @@ const ProfilePage = () => {
 
               return (
                 <Form>
-                  <div className="container p-3 p-md-4">
-                    <div className="row">
-                      {/* Columna izquierda: formulario + dirección */}
-                      <div className="col-md-8">
-                        {fields.map((field) => (
-                          <div
-                            key={field.name}
-                            className="d-flex align-items-center mb-2 flex-wrap"
-                          >
-                            <label
-                              className="me-2 fw-semibold text-muted"
-                              style={{ minWidth: "150px" }}
-                            >
-                              {field.label}:
-                            </label>
+                  <div className="row g-4">
+                    {/* Columna izquierda */}
+                    <div className="col-12 col-lg-8">
+                      <div className="card section-card">
+                        <div className="card-body">
+                          <h5 className="section-title">
+                            <i className="fa fa-building me-2 text-primary"></i>
+                            {t("profile.org_data", "Datos de la entidad")}
+                          </h5>
 
-                            {isEditing ? (
-                              <Field
-                                name={field.name}
-                                className="form-control form-control-sm"
-                                style={{ maxWidth: "300px" }}
-                                readOnly={field.readOnly}
-                                disabled={field.readOnly}
-                                title={
-                                  field.readOnly
-                                    ? t("profile.readonly_hint") ||
-                                      "Este campo no puede editarse"
-                                    : undefined
+                          {/* Campos */}
+                          <div className="row g-3">
+                            {fields.map((field) => (
+                              <div
+                                key={field.name}
+                                className="col-12 col-md-6 col-xxl-4"
+                              >
+                                <label className="form-label small text-muted mb-1">
+                                  {field.label}
+                                </label>
+
+                                {isEditing ? (
+                                  <Field
+                                    name={field.name}
+                                    className="form-control form-control-sm modern-input"
+                                    readOnly={field.readOnly}
+                                    disabled={field.readOnly}
+                                    title={
+                                      field.readOnly
+                                        ? t("profile.readonly_hint") ||
+                                          "Este campo no puede editarse"
+                                        : undefined
+                                    }
+                                  />
+                                ) : (
+                                  <div className="read-cell">
+                                    {values[field.name] || "-"}
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+
+                          {/* Autocomplete */}
+                          {isEditing && (
+                            <div className="mt-3">
+                              <InlineAddressAutocomplete
+                                label={
+                                  t("profile.address_autocomplete") ||
+                                  "Dirección (autocompletar)"
                                 }
                               />
-                            ) : (
-                              <span>{values[field.name] || "-"}</span>
-                            )}
-                          </div>
-                        ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
 
-                        {/* --- Autocomplete visible en modo edición --- */}
-                        {isEditing && (
-                          <InlineAddressAutocomplete
-                            label={
-                              t("profile.address_autocomplete") ||
-                              "Dirección (autocompletar)"
-                            }
-                          />
-                        )}
-
-                        {/* --- Mapa con marcador --- */}
-                        <div className="mt-3">
-                          <label className="fw-semibold text-muted mb-2">
+                      {/* Ubicación */}
+                      <div className="card section-card mt-3">
+                        <div className="card-body">
+                          <h5 className="section-title">
+                            <i className="fa fa-location-dot me-2 text-primary"></i>
                             {t("profile.location") || "Ubicación"}
-                          </label>
-                          <div className="border rounded">
+                          </h5>
+
+                          <div className="map-shell">
                             <GoogleMap
                               mapContainerStyle={mapContainerStyle}
                               center={center}
@@ -285,13 +325,8 @@ const ProfilePage = () => {
                                 disableDefaultUI: true,
                                 zoomControl: true,
                               }}
-                             
                             >
-                              <Marker
-                                position={center}
-                                draggable={false}
-                                
-                              />
+                              <Marker position={center} draggable={false} />
                             </GoogleMap>
                           </div>
 
@@ -304,89 +339,106 @@ const ProfilePage = () => {
                               </>
                             ) : (
                               values.full_address ||
-                              `${values.street || ""} ${values.street_number || ""}, ${
-                                values.postal_code || ""
-                              } ${values.city || ""}`
+                              `${values.street || ""} ${
+                                values.street_number || ""
+                              }, ${values.postal_code || ""} ${
+                                values.city || ""
+                              }`
                             )}
                           </small>
+
                           {geoError && (
-                            <div className="alert alert-warning py-1 mt-2 mb-0">
+                            <div className="alert alert-warning py-2 mt-2 mb-0">
                               {geoError}
                             </div>
                           )}
+
+                          {/* Hidden fields */}
+                          <Field type="hidden" name="full_address" />
+                          <Field type="hidden" name="latitude" />
+                          <Field type="hidden" name="longitude" />
                         </div>
-
-                        {/* Hidden fields para enviar al backend */}
-                        <Field type="hidden" name="full_address" />
-                        <Field type="hidden" name="latitude" />
-                        <Field type="hidden" name="longitude" />
-
-                        {isEditing && (
-                          <div className="d-flex gap-2 mt-4">
-                            <button
-                              type="submit"
-                              className="btn btn-sm btn-secondary"
-                            >
-                              {t("profile.save_changes")}
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-secondary"
-                              onClick={() => {
-                                setIsEditing(false);
-                                // Restaurar valores originales
-                                setFieldValue("latitude", initialLat);
-                                setFieldValue("longitude", initialLng);
-                                setFieldValue(
-                                  "full_address",
-                                  userData.full_address || ""
-                                );
-                                setFieldValue("street", userData.street || "");
-                                setFieldValue(
-                                  "street_number",
-                                  userData.street_number || ""
-                                );
-                                setFieldValue(
-                                  "postal_code",
-                                  userData.postal_code || ""
-                                );
-                                setFieldValue("city", userData.city || "");
-                                setFieldValue(
-                                  "province",
-                                  userData.province || ""
-                                );
-                              }}
-                            >
-                              {t("profile.cancel")}
-                            </button>
-                          </div>
-                        )}
                       </div>
 
-                      {/* Columna derecha: logo */}
-                      <div className="col-md-4 d-flex flex-column align-items-start mt-4 mt-md-0">
-                        <label className="fw-semibold text-muted mb-2">
-                          {t("profile.logo_label") || "Organization Logo"}
-                        </label>
+                      {/* Botonera */}
+                      {isEditing && (
+                        <div className="d-flex flex-wrap gap-2 mt-3">
+                          <button type="submit" className="btn btn-primary">
+                            <i className="fa fa-save me-2"></i>
+                            {t("profile.save_changes")}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-outline-secondary"
+                            onClick={() => {
+                              setIsEditing(false);
+                              setFieldValue("latitude", initialLat);
+                              setFieldValue("longitude", initialLng);
+                              setFieldValue(
+                                "full_address",
+                                userData.full_address || ""
+                              );
+                              setFieldValue("street", userData.street || "");
+                              setFieldValue(
+                                "street_number",
+                                userData.street_number || ""
+                              );
+                              setFieldValue(
+                                "postal_code",
+                                userData.postal_code || ""
+                              );
+                              setFieldValue("city", userData.city || "");
+                              setFieldValue(
+                                "province",
+                                userData.province || ""
+                              );
+                            }}
+                          >
+                            {t("profile.cancel")}
+                          </button>
+                        </div>
+                      )}
+                    </div>
 
-                        {isEditing ? (
-                          <>
-                            <input
-                              type="file"
-                              accept="image/png, image/jpeg"
-                              className="form-control mb-2"
-                              onChange={(e) => {
-                                const file = e.target.files[0];
-                                if (file) {
+                    {/* Columna derecha: Logo */}
+                    <div className="col-12 col-lg-4">
+                      <div className="card section-card h-100">
+                        <div className="card-body d-flex flex-column">
+                          <h5 className="section-title">
+                            <i className="fa fa-image me-2 text-primary"></i>
+                            {t("profile.logo_label") || "Organization Logo"}
+                          </h5>
+
+                          {isEditing ? (
+                            <>
+                              <label
+                                htmlFor="logoInput"
+                                className="dropzone border rounded-3 d-flex align-items-center justify-content-center text-center p-4"
+                                style={{ cursor: "pointer" }}
+                              >
+                                <div>
+                                  <i className="fa fa-upload fa-lg mb-2 text-primary"></i>
+                                  <div className="small">
+                                    {t("profile.logo_hint") ||
+                                      "PNG o JPG hasta 1080x1080"}
+                                  </div>
+                                </div>
+                              </label>
+
+                              <input
+                                id="logoInput"
+                                type="file"
+                                accept="image/png, image/jpeg"
+                                className="d-none"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (!file) return;
                                   const objectUrl =
                                     URL.createObjectURL(file);
                                   const img = new Image();
                                   img.src = objectUrl;
                                   img.onload = () => {
-                                    if (
-                                      img.width > 1080 ||
-                                      img.height > 1080
-                                    ) {
+                                    if (img.width > 1080 || img.height > 1080) {
                                       alert(
                                         "La imagen debe tener 1080x1080 píxeles o menos."
                                       );
@@ -397,30 +449,40 @@ const ProfilePage = () => {
                                       setLogo(file);
                                     }
                                   };
-                                }
-                              }}
-                            />
-                            {preview && (
-                              <img
-                                src={preview}
-                                alt="Preview"
-                                className="img-thumbnail mt-2"
-                                style={{ maxWidth: "200px", maxHeight: "200px" }}
+                                }}
                               />
-                            )}
-                          </>
-                        ) : (
-                          <img
-                            src={preview || defaultLogo}
-                            alt="Logo"
-                            className="img-thumbnail mt-2"
-                            style={{ maxWidth: "200px", maxHeight: "200px" }}
-                          />
-                        )}
-                      </div>
 
-                      <LanguageSelector />
+                              {preview && (
+                                <img
+                                  src={preview}
+                                  alt="Preview"
+                                  className="img-thumbnail mt-3 shadow-sm"
+                                  style={{
+                                    maxWidth: "220px",
+                                    maxHeight: "220px",
+                                    alignSelf: "center",
+                                  }}
+                                />
+                              )}
+                            </>
+                          ) : (
+                            <div className="text-center">
+                              <img
+                                src={preview || defaultLogo}
+                                alt="Logo"
+                                className="img-thumbnail mt-2 shadow-sm"
+                                style={{ maxWidth: "220px", maxHeight: "220px" }}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     </div>
+                  </div>
+
+                  {/* Idiomas (full width) */}
+                  <div className="mt-4">
+                    <LanguageSelector />
                   </div>
                 </Form>
               );
