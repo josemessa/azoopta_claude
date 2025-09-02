@@ -1,107 +1,129 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
-import { Form } from "react-bootstrap";
+import { Form, Spinner } from "react-bootstrap";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
-import markerIcon from 'leaflet/dist/images/marker-icon.png';
-import markerShadow from 'leaflet/dist/images/marker-shadow.png';
-import customMarkerIcon from '../../src/assets/marker.png';
+import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
+import markerIcon from "leaflet/dist/images/marker-icon.png";
+import markerShadow from "leaflet/dist/images/marker-shadow.png";
+import customMarkerIcon from "../../src/assets/marker.png";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-// Fix iconos Leaflet
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: markerIcon2x,
   iconUrl: markerIcon,
   shadowUrl: markerShadow,
 });
+
 const iconoPersonalizado = L.icon({
   iconUrl: customMarkerIcon,
   iconSize: [35, 40],
   iconAnchor: [15, 40],
   popupAnchor: [0, -40],
-  shadowUrl: null
 });
 
-const provincias = {
-  "Madrid": ["Madrid", "Alcalá de Henares", "Getafe"],
-  "Barcelona": ["Barcelona", "Badalona", "Terrassa"],
-  "Valencia": ["Valencia", "Gandía", "Torrent"],
-  "Málaga": ["Málaga", "Marbella", "Ronda", "Antequera", "Fuengirola", "Estepona"]
-};
+const API = "http://localhost:3001";
 
-const coordenadas = {
-  "Madrid": [40.4168, -3.7038],
-  "Alcalá de Henares": [40.4810, -3.3639],
-  "Getafe": [40.3083, -3.7327],
-  "Barcelona": [41.3874, 2.1686],
-  "Badalona": [41.4500, 2.2500],
-  "Terrassa": [41.5632, 2.0089],
-  "Valencia": [39.4699, -0.3763],
-  "Gandía": [38.9686, -0.1819],
-  "Torrent": [39.4370, -0.4662],
-  "Málaga": [36.7213, -4.4214],
-  "Marbella": [36.5101, -4.8825],
-  "Ronda": [36.7423, -5.1671],
-  "Antequera": [37.0185, -4.5594],
-  "Fuengirola": [36.5397, -4.6244],
-  "Estepona": [36.4277, -5.1459]
-};
-
-const asociaciones = {
-  "Málaga": [
-    { nombre: "Asociación Patitas", coords: [36.7255, -4.4173] },
-    { nombre: "Refugio Animal Málaga", coords: [36.7200, -4.4300] },
-    { nombre: "Huellas de Amor", coords: [36.7100, -4.4450] },
-    { nombre: "Protectora San Francisco", coords: [36.7300, -4.4000] }
-  ],
-  "Marbella": [
-    { nombre: "SOS Animales Marbella", coords: [36.5071, -4.8800] },
-    { nombre: "Refugio Felino Costa", coords: [36.5150, -4.8700] },
-    { nombre: "Vida Animal Marbella", coords: [36.5020, -4.8950] },
-    { nombre: "Patitas en Adopción", coords: [36.5200, -4.8650] }
-  ],
-  "Ronda": [
-    { nombre: "Huellas Rondeñas", coords: [36.7400, -5.1650] },
-    { nombre: "El Arca de Ronda", coords: [36.7470, -5.1700] },
-    { nombre: "Refugio de Ronda", coords: [36.7350, -5.1550] },
-    { nombre: "Amigos de Ronda Animal", coords: [36.7500, -5.1800] }
-  ],
-  "Antequera": [
-    { nombre: "Protectora Antequera Sur", coords: [37.0250, -4.5700] },
-    { nombre: "Amigos de Cuatro Patas", coords: [37.0100, -4.5500] },
-    { nombre: "Corazón Animal", coords: [37.0300, -4.5600] },
-    { nombre: "Colitas Felices", coords: [37.0200, -4.5450] }
-  ],
-  "Fuengirola": [
-    { nombre: "Almas Peludas", coords: [36.5350, -4.6150] },
-    { nombre: "Fuengirola Animal Rescue", coords: [36.5450, -4.6350] },
-    { nombre: "Peluditos Costa del Sol", coords: [36.5400, -4.6100] },
-    { nombre: "Refugio Huellas Fuengirola", coords: [36.5300, -4.6200] }
-  ],
-  "Estepona": [
-    { nombre: "Refugio Estepona Feliz", coords: [36.4300, -5.1500] },
-    { nombre: "SOS Peluditos Estepona", coords: [36.4250, -5.1350] },
-    { nombre: "Asociación Animal Vida Nueva", coords: [36.4350, -5.1450] },
-    { nombre: "Patitas Estepona", coords: [36.4200, -5.1300] }
-  ]
+// GeoJSON -> [lat,lng]
+const getLatLng = (e) => {
+  const loc = e?.location;
+  if (loc?.type === "Point" && Array.isArray(loc.coordinates)) {
+    const [lng, lat] = loc.coordinates;
+    if (Number.isFinite(lat) && Number.isFinite(lng)) return [lat, lng];
+  }
+  return null;
 };
 
 const MapaControlador = ({ centro, zoom }) => {
   const map = useMap();
-  map.setView(centro, zoom);
+  useEffect(() => {
+    map.setView(centro, zoom);
+  }, [centro, zoom, map]);
   return null;
 };
 
 const SearchByLocation = () => {
   const { t } = useTranslation();
+
   const [provincia, setProvincia] = useState("");
   const [municipio, setMunicipio] = useState("");
-  const [posicion, setPosicion] = useState([40.4168, -3.7038]);
-  const [zoom, setZoom] = useState(13);
+
+  const [entities, setEntities] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState("");
+
+  const [posicion, setPosicion] = useState([40.4168, -3.7038]); // Madrid
+  const [zoom, setZoom] = useState(6);
   const popupRefs = useRef([]);
+
+  // 1) Cargar entities reales
+  useEffect(() => {
+    (async () => {
+      try {
+        setLoading(true);
+        setErr("");
+        const res = await fetch(`${API}/entity?active=true`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token") || ""}` },
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const json = await res.json();
+        setEntities(Array.isArray(json) ? json : json.data || []);
+      } catch (e) {
+        console.error(e);
+        setErr("No se pudieron cargar las entidades");
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
+  // 2) Provincias y municipios desde los datos
+  const { provincias, municipiosPorProvincia } = useMemo(() => {
+    const provSet = new Set();
+    const muniMap = new Map();
+    entities.forEach((e) => {
+      const prov = (e.province || "").trim();
+      const city = (e.city || "").trim();
+      if (!prov) return;
+      provSet.add(prov);
+      if (!muniMap.has(prov)) muniMap.set(prov, new Set());
+      if (city) muniMap.get(prov).add(city);
+    });
+    const provs = Array.from(provSet).sort((a, b) => a.localeCompare(b, "es"));
+    const muniObj = {};
+    for (const [p, set] of muniMap.entries()) {
+      muniObj[p] = Array.from(set).sort((a, b) => a.localeCompare(b, "es"));
+    }
+    return { provincias: provs, municipiosPorProvincia: muniObj };
+  }, [entities]);
+
+  // 3) Filtrado por selección
+  const entidadesFiltradas = useMemo(() => {
+    if (!provincia) return [];
+    const enProvincia = entities.filter((e) => (e.province || "").trim() === provincia);
+    if (!municipio || municipio === "__toda__") return enProvincia;
+    return enProvincia.filter((e) => (e.city || "").trim() === municipio);
+  }, [entities, provincia, municipio]);
+
+  // 4) Centro del mapa según filtro
+  useEffect(() => {
+    if (!provincia) {
+      setPosicion([40.4168, -3.7038]);
+      setZoom(6);
+      return;
+    }
+    const cand = entidadesFiltradas.find((e) => getLatLng(e));
+    const coords = cand ? getLatLng(cand) : null;
+    if (coords) {
+      setPosicion(coords);
+      setZoom(municipio && municipio !== "__toda__" ? 12 : 9);
+    } else {
+      setPosicion([40.4168, -3.7038]);
+      setZoom(6);
+    }
+  }, [provincia, municipio, entidadesFiltradas]);
 
   const handleProvinciaChange = (e) => {
     setProvincia(e.target.value);
@@ -109,39 +131,21 @@ const SearchByLocation = () => {
   };
 
   const handleMunicipioChange = (e) => {
-    const selected = e.target.value;
-    setMunicipio(selected);
-
-    if (selected === "__toda__") {
-      const municipiosProvincia = provincias[provincia];
-      const primerMunicipioConAsos = municipiosProvincia.find(mun => asociaciones[mun]?.length > 0);
-      if (primerMunicipioConAsos && asociaciones[primerMunicipioConAsos][0]) {
-        setPosicion(asociaciones[primerMunicipioConAsos][0].coords);
-      }
-      setZoom(10);
-    } else if (coordenadas[selected]) {
-      setPosicion(coordenadas[selected]);
-      setZoom(13);
-    }
+    setMunicipio(e.target.value);
   };
-
-  const asociacionesMunicipio =
-    municipio === "__toda__"
-      ? provincias[provincia].flatMap((mun) => asociaciones[mun] || [])
-      : asociaciones[municipio] || [];
 
   const centrarEnAsociacion = (coords, index) => {
     setPosicion(coords);
-    setTimeout(() => {
-      popupRefs.current[index]?.openPopup();
-    }, 300);
+    setZoom(14);
+    setTimeout(() => popupRefs.current[index]?.openPopup(), 250);
   };
 
   return (
-    <div className="container-fluid mt-4">
-      <div className="row  mb-5" style={{ minHeight: "80vh" }}>
-        <div className="col-md-4 bg-light p-4 border-end d-flex flex-column">
-          <Link to="/" className="btn btn-outline-primary col-md-4 mb-3">
+    <div className="container-fluid mt-4 ">
+      <div className="row mb-5 " style={{ minHeight: "80vh" }}>
+        {/* Filtros */}
+        <div className="col-md-4 bg-primary text-white p-4 border-end d-flex flex-column">
+          <Link to="/" className="btn btn-warning col-md-4 mb-3">
             ⬅️ {t("back.home")}
           </Link>
 
@@ -149,9 +153,9 @@ const SearchByLocation = () => {
 
           <Form.Group className="mb-3">
             <Form.Label>{t("locationSearch.province")}</Form.Label>
-            <Form.Select value={provincia} onChange={handleProvinciaChange}>
+            <Form.Select value={provincia} onChange={handleProvinciaChange} disabled={loading || !!err}>
               <option value="">{t("locationSearch.selectProvince")}</option>
-              {Object.keys(provincias).map((prov) => (
+              {provincias.map((prov) => (
                 <option key={prov} value={prov}>{prov}</option>
               ))}
             </Form.Select>
@@ -162,11 +166,11 @@ const SearchByLocation = () => {
             <Form.Select
               value={municipio}
               onChange={handleMunicipioChange}
-              disabled={!provincia}
+              disabled={!provincia || loading || !!err}
             >
               <option value="">{t("locationSearch.selectCity")}</option>
               <option value="__toda__">{t("locationSearch.allProvince")}</option>
-              {provincia && provincias[provincia].map((mun) => (
+              {(municipiosPorProvincia[provincia] || []).map((mun) => (
                 <option key={mun} value={mun}>{mun}</option>
               ))}
             </Form.Select>
@@ -174,34 +178,51 @@ const SearchByLocation = () => {
 
           <div className="mt-3">
             <h6>
-              {municipio === "__toda__"
-                ? t("locationSearch.inProvince", { provincia })
-                : municipio
-                ? t("locationSearch.inCity", { municipio })
+              {provincia
+                ? municipio === "__toda__"
+                  ? t("locationSearch.inProvince", { provincia })
+                  : municipio
+                  ? t("locationSearch.inCity", { municipio })
+                  : t("locationSearch.selectCity")
                 : t("locationSearch.selectLocation")}
             </h6>
 
             <div style={{ maxHeight: "400px", overflowY: "auto" }}>
-              {asociacionesMunicipio.length === 0 ? (
+              {loading ? (
+                <div className="d-flex align-items-center gap-2 text-muted">
+                  <Spinner animation="border" size="sm" />
+                  {t("common.loading") || "Cargando..."}
+                </div>
+              ) : err ? (
+                <p className="text-danger">{err}</p>
+              ) : entidadesFiltradas.length === 0 ? (
                 <p>{t("locationSearch.noShelters")}</p>
               ) : (
                 <ul className="list-group">
-                  {asociacionesMunicipio.map((aso, index) => (
-                    <li
-                      className="list-group-item list-group-item-action"
-                      key={index}
-                      onClick={() => centrarEnAsociacion(aso.coords, index)}
-                      style={{ cursor: "pointer" }}
-                    >
-                      {aso.nombre}
-                    </li>
-                  ))}
+                  {entidadesFiltradas.map((e, index) => {
+                    const coords = getLatLng(e);
+                    return (
+                      <li
+                        key={e._id}
+                        className={`list-group-item list-group-item-action ${!coords ? "disabled" : ""}`}
+                        onClick={() => coords && centrarEnAsociacion(coords, index)}
+                        style={{ cursor: coords ? "pointer" : "not-allowed" }}
+                        title={!coords ? "Sin coordenadas" : e.name}
+                      >
+                        <div className="fw-semibold">{e.name}</div>
+                        <div className="small text-muted">
+                          {e.full_address || `${e.street || ""} ${e.street_number || ""}`.trim()}
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>
           </div>
         </div>
 
+        {/* Mapa */}
         <div className="col-md-8 p-0 d-none d-md-block">
           <MapContainer center={posicion} zoom={zoom} style={{ height: "100%", width: "100%" }}>
             <MapaControlador centro={posicion} zoom={zoom} />
@@ -209,31 +230,34 @@ const SearchByLocation = () => {
               attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a>'
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
-            <Marker position={posicion}>
-              <Popup>{municipio || t("locationSearch.initialLocation")}</Popup>
-            </Marker>
-            {asociacionesMunicipio.map((aso, i) => (
-              <Marker
-                key={i}
-                position={aso.coords}
-                ref={(el) => (popupRefs.current[i] = el)}
-                icon={iconoPersonalizado}
-              >
-                <Popup>
-                  <div className="text-center">
-                    <strong>{aso.nombre}</strong>
-                    <br />
-                    <Link
-                      to="/"
-                      state={{ association: aso.nombre }}
-                      className="btn btn-sm btn-primary mt-2"
-                    >
-                      {t("locationSearch.seeShelter")}
-                    </Link>
-                  </div>
-                </Popup>
-              </Marker>
-            ))}
+
+            {entidadesFiltradas.map((e, i) => {
+              const coords = getLatLng(e);
+              if (!coords) return null;
+              return (
+                <Marker
+                  key={e._id}
+                  position={coords}
+                  ref={(el) => (popupRefs.current[i] = el)}
+                  icon={iconoPersonalizado}
+                >
+                  <Popup>
+                    <div className="text-center">
+                      <strong>{e.name}</strong>
+                      {e.full_address ? <div className="small mt-1">{e.full_address}</div> : null}
+                      <br />
+                      <Link
+                        to="/"
+                        state={{ associationId: e._id }}
+                        className="btn btn-sm btn-primary mt-2"
+                      >
+                        {t("locationSearch.seeShelter")}
+                      </Link>
+                    </div>
+                  </Popup>
+                </Marker>
+              );
+            })}
           </MapContainer>
         </div>
       </div>

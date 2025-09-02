@@ -7,7 +7,6 @@ import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { loginSuccess } from "/src/redux/slices/authSlice";
 import banner from "../src/assets/banner.gif";
-import LanguageSelector from "../common/LanguageSelector";
 import Footer from "../common/Footer";
 import Navbar from "../common/NavbarPublic";
 
@@ -99,7 +98,6 @@ const PublicLayout = () => {
     <div className="d-flex flex-column min-vh-100">
       {/* Navbar */}
       <Navbar onLoginClick={handleShowLogin} onRegisterClick={handleShowRegisterType} />
-      <LanguageSelector />
       {/* <img  alt="Ofertas en accesorio: -50% en la 2ª unidad en selección de accesorio y súper precio en selección de accesorio" src={banner} title="Ofertas en accesorio: -50% en la 2ª unidad en selección de accesorio y súper precio en selección de accesorio"></img>       */}
       {/* Contenido principal */}
       <div className="flex-grow-1 px-4">

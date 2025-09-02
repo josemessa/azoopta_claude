@@ -9,6 +9,8 @@ import {
   Spinner,
   ButtonGroup,
   ToggleButton,
+  Row,
+  Col,
 } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import SummaryStats from "../../components/SummaryStats/SummaryStatsComponent";
@@ -374,7 +376,7 @@ const LandingHome = () => {
     const img = firstImageUrl(animal);
     return (
       <div className="col-12 col-md-6">
-        <Card className="h-100 shadow-sm">
+        <Card className="h-100 shadow-sm p-2">
           <div className="d-flex">
             <div
               style={{ width: 180, minWidth: 180 }}
@@ -446,244 +448,226 @@ const LandingHome = () => {
       <SummaryStats />
 
       <div className="container-fluid">
-        <div className="row">
-          {/* Sidebar filtros (STICKY) */}
-          <div className="col-12 col-lg-2 bg-primary text-white rounded-2 pb-3 my-3">
-            <div className="sticky-top" style={{ top: "1rem", zIndex: 1020 }}>
-              <h5 className="mt-3">{t("filters.title")}</h5>
-              {err && <div className="alert alert-danger">{err}</div>}
-
-              <Form>
-                {/* Species */}
-                <Form.Group className="mb-3">
-                  <Form.Label className="text-white">
-                    {t("filters.type")}
-                  </Form.Label>
-                  <Form.Select
-                    name="species"
-                    value={filtros.species}
-                    onChange={handleChange}
-                    className="bg-light text-dark"
-                  >
-                    <option value="">{t("filters.all")}</option>
-                    {speciesOpts.map((s) => (
-                      <option key={s._id} value={s._id}>
-                        {labelByLang(s, lang)}
-                      </option>
-                    ))}
-                  </Form.Select>
-                </Form.Group>
-
-                {/* Breed */}
-                <Form.Group className="mb-3">
-                  <Form.Label className="text-white">
-                    {t("filters.breed")}
-                  </Form.Label>
-                  <Form.Select
-                    name="breed"
-                    value={filtros.breed}
-                    onChange={handleChange}
-                    disabled={!filtros.species}
-                    className="bg-light text-dark"
-                  >
-                    <option value="">{t("filters.all")}</option>
-                    {breedOpts.map((b) => (
-                      <option key={b._id} value={b._id}>
-                        {labelByLang(b, lang)}
-                      </option>
-                    ))}
-                  </Form.Select>
-                </Form.Group>
-
-                {/* Size */}
-                <Form.Group className="mb-3">
-                  <Form.Label className="text-white">
-                    {t("filters.size")}
-                  </Form.Label>
-                  <Form.Select
-                    name="size"
-                    value={filtros.size}
-                    onChange={handleChange}
-                    className="bg-light text-dark"
-                  >
-                    <option value="">{t("filters.all")}</option>
-                    {sizeOpts.map((s) => (
-                      <option key={s._id} value={s._id}>
-                        {labelByLang(s, lang)}
-                      </option>
-                    ))}
-                  </Form.Select>
-                </Form.Group>
-
-                {/* Age category */}
-                <Form.Group className="mb-3">
-                  <Form.Label className="text-white">
-                    {t("filters.age")}
-                  </Form.Label>
-                  <Form.Select
-                    name="ageCategory"
-                    value={filtros.ageCategory}
-                    onChange={handleChange}
-                    className="bg-light text-dark"
-                  >
-                    <option value="">{t("filters.all")}</option>
-                    {ageCatOpts.map((a) => (
-                      <option key={a._id} value={a._id}>
-                        {ageLabelWithRange(a, lang)}
-                      </option>
-                    ))}
-                  </Form.Select>
-                </Form.Group>
-
-                {/* Gender */}
-                <Form.Group className="mb-4">
-                  <Form.Label className="text-white">
-                    {t("pet.gender")}
-                  </Form.Label>
-                  <Form.Select
-                    name="gender"
-                    value={filtros.gender}
-                    onChange={handleChange}
-                    className="bg-light text-dark"
-                  >
-                    <option value="">{t("filters.all")}</option>
-                    <option value="male">{t("pet.male")}</option>
-                    <option value="female">{t("pet.female")}</option>
-                    <option value="unknown">{t("pet.unknown")}</option>
-                  </Form.Select>
-                </Form.Group>
-
-                <Button
-                  variant="light"
-                  size="sm"
-                  className="w-50 mt-3 ms-auto d-flex align-items-center justify-content-center gap-2 fw-semibold"
-                  onClick={resetFilters}
-                >
-                  <i className="fas fa-rotate-right"></i>
-                  {t("filters.reset") || "Reset filtros"}
-                </Button>
-
-                <hr className="border-light" />
-
-                <Button
-                  as={Link}
-                  to="/search-location"
-                  variant="warning"
-                  size="sm"
-                  className="w-100 mt-2 ms-auto d-flex align-items-center justify-content-center gap-2 fw-semibold"
-                >
-                  <i className="fas fa-map-marker-alt"></i>
-                  {t("locationSearch.title") || "Buscar por ubicación"}
-                </Button>
-              </Form>
-            </div>
-          </div>
-
-          {/* Resultados */}
-          <div className="col-12 col-lg-10">
-            {/* barra superior: selector grid/list */}
-            <div className="d-flex align-items-center justify-content-between mt-3">
-              <div className="text-muted small">
-                {t("filters.results", { defaultValue: "Resultados" })}:{" "}
-                <strong>{animals.length}</strong>
-              </div>
-
-              <ButtonGroup aria-label="view" className="view-toggle">
-                <ToggleButton
-                  id="view-grid"
-                  type="radio"
-                  name="view"
-                  variant={
-                    effectiveView === "grid" ? "primary" : "outline-primary"
-                  }
-                  value="grid"
-                  checked={effectiveView === "grid"}
-                  onChange={(e) => setView(e.currentTarget.value)}
-                  className="d-inline-flex align-items-center justify-content-center p-0"
-                  style={{ width: 40, height: 40, borderRadius: 8 }}
-                >
-                  <BsGrid3X3GapFill size={18} />
-                </ToggleButton>
-
-                {/* Oculto en móvil */}
-                <ToggleButton
-                  id="view-list"
-                  type="radio"
-                  name="view"
-                  variant={
-                    effectiveView === "list" ? "primary" : "outline-primary"
-                  }
-                  value="list"
-                  checked={effectiveView === "list"}
-                  onChange={(e) => setView(e.currentTarget.value)}
-                  disabled={isMobile}
-                  className="d-none d-md-inline-flex align-items-center justify-content-center p-0"
-                  style={{ width: 40, height: 40, borderRadius: 8 }}
-                >
-                  <BsListUl size={18} />
-                </ToggleButton>
-              </ButtonGroup>
-            </div>
-
-            {loading ? (
-              <div className="d-flex justify-content-center align-items-center py-5">
-                <Spinner
-                  animation="border"
-                  role="status"
-                  variant="primary"
-                  size="lg"
-                >
-                  <span className="visually-hidden">
-                    {t("loading.searching")}
-                  </span>
-                </Spinner>
-              </div>
-            ) : (
-              <div className="row g-3 mt-3">
-                {animals.length === 0 ? (
-                  <div className="col-12 d-flex flex-column align-items-center justify-content-center py-5">
-                    <img
-                      src={notfound}
-                      alt="No animals found"
-                      className="mb-3 rounded"
-                      style={{ maxWidth: "500px", height: "auto" }}
-                    />
-                    <h5 className="text-center text-muted">
-                      {t("filters.noResults") ||
-                        "¡Ups! No encontramos ningún peludo con esos filtros."}
-                    </h5>
-                    <p className="text-center text-secondary">
-                      {t("filters.setFilters") ||
-                        "Prueba a quitar algunos filtros o buscar por ubicación"}
-                    </p>
-                  </div>
-                ) : effectiveView === "list" ? (
-                  animals.map((a) => (
-                    <ListItem key={String(a._id || a.id)} animal={a} />
-                  ))
-                ) : (
-                  animals.map((a) => (
-                    <GridItem key={String(a._id || a.id)} animal={a} />
-                  ))
-                )}
-              </div>
-            )}
-
-            {!loading && totalPages > 1 && (
-              <Pagination className="justify-content-center mt-4">
-                {[...Array(totalPages)].map((_, index) => (
-                  <Pagination.Item
-                    key={index}
-                    active={index + 1 === currentPage}
-                    onClick={() => setCurrentPage(index + 1)}
-                  >
-                    {index + 1}
-                  </Pagination.Item>
+        {/* Barra superior: filtros HORIZONTALES + resultados + vista */}
+        <div className="bg-primary text-white border rounded-3 p-3 ">
+          <Row className="g-2 align-items-end">
+            <Col xs={6} md={2}>
+              <Form.Label className="mb-1">{t("filters.type")}</Form.Label>
+              <Form.Select
+                name="species"
+                value={filtros.species}
+                onChange={handleChange}
+              >
+                <option value="">{t("filters.all")}</option>
+                {speciesOpts.map((s) => (
+                  <option key={s._id} value={s._id}>
+                    {labelByLang(s, lang)}
+                  </option>
                 ))}
-              </Pagination>
-            )}
+              </Form.Select>
+            </Col>
+
+            <Col xs={6} md={2}>
+              <Form.Label className="mb-1">{t("filters.breed")}</Form.Label>
+              <Form.Select
+                name="breed"
+                value={filtros.breed}
+                onChange={handleChange}
+                disabled={!filtros.species || breedOpts.length === 0} // 🔹 DESACTIVADO SI NO HAY RAZAS
+              >
+                <option value="">{t("filters.all")}</option>
+                {breedOpts.map((b) => (
+                  <option key={b._id} value={b._id}>
+                    {labelByLang(b, lang)}
+                  </option>
+                ))}
+              </Form.Select>
+            </Col>
+
+            <Col xs={6} md={2}>
+              <Form.Label className="mb-1">{t("filters.size")}</Form.Label>
+              <Form.Select
+                name="size"
+                value={filtros.size}
+                onChange={handleChange}
+              >
+                <option value="">{t("filters.all")}</option>
+                {sizeOpts.map((s) => (
+                  <option key={s._id} value={s._id}>
+                    {labelByLang(s, lang)}
+                  </option>
+                ))}
+              </Form.Select>
+            </Col>
+
+            <Col xs={6} md={2}>
+              <Form.Label className="mb-1">{t("filters.age")}</Form.Label>
+              <Form.Select
+                name="ageCategory"
+                value={filtros.ageCategory}
+                onChange={handleChange}
+              >
+                <option value="">{t("filters.all")}</option>
+                {ageCatOpts.map((a) => (
+                  <option key={a._id} value={a._id}>
+                    {ageLabelWithRange(a, lang)}
+                  </option>
+                ))}
+              </Form.Select>
+            </Col>
+
+            <Col xs={6} md={2}>
+              <Form.Label className="mb-1">{t("pet.gender")}</Form.Label>
+              <Form.Select
+                name="gender"
+                value={filtros.gender}
+                onChange={handleChange}
+              >
+                <option value="">{t("filters.all")}</option>
+                <option value="male">{t("pet.male")}</option>
+                <option value="female">{t("pet.female")}</option>
+                <option value="unknown">{t("pet.unknown")}</option>
+              </Form.Select>
+            </Col>
+
+            <Col xs={6} md="auto" className="d-flex gap-2">
+              <Button
+                variant="secondary"
+                className="w-100"
+                onClick={resetFilters}
+                title={t("filters.reset") || "Reset filtros"}
+              >
+                <i className="fa fa-undo me-2"></i>
+                {t("filters.reset") || "Reset filtros"}
+              </Button>
+
+              <Button
+                as={Link}
+                to="/search-location"
+                variant="warning"
+                title={t("locationSearch.title") || "Buscar por ubicación"}
+              >
+                <i className="fas fa-map-marker-alt"></i>
+              </Button>
+            </Col>
+          </Row>
+
+          {/* Línea inferior: resultados + toggle vista */}
+          <div className="d-flex align-items-center justify-content-between mt-3">
+            <div className="text-white small">
+              {t("filters.results", { defaultValue: "Resultados" })}:{" "}
+              <strong>{animals.length}</strong>
+            </div>
+
+            <ButtonGroup aria-label="view" className="view-toggle">
+              <ToggleButton
+                id="view-grid"
+                type="radio"
+                name="view"
+                value="grid"
+                checked={effectiveView === "grid"}
+                onChange={(e) => setView(e.currentTarget.value)}
+                className="d-inline-flex align-items-center justify-content-center p-0"
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: "8px 0 0 8px",
+                  backgroundColor:
+                    effectiveView === "grid" ? "#2c1c75" : "#fff",
+                  border:
+                    effectiveView === "grid"
+                      ? "1px solid #fff"
+                      : "1px solid #ccc",
+                  color: effectiveView === "grid" ? "#fff" : "#333",
+                }}
+              >
+                <BsGrid3X3GapFill size={18} />
+              </ToggleButton>
+
+              <ToggleButton
+                id="view-list"
+                type="radio"
+                name="view"
+                value="list"
+                checked={effectiveView === "list"}
+                onChange={(e) => setView(e.currentTarget.value)}
+                disabled={isMobile}
+                className="d-none d-md-inline-flex align-items-center justify-content-center p-0"
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: "0 8px 8px 0",
+                  backgroundColor:
+                    effectiveView === "list" ? "#2c1c75" : "#fff",
+                  border:
+                    effectiveView === "list"
+                      ? "1px solid #fff"
+                      : "1px solid #ccc",
+                  color: effectiveView === "list" ? "#fff" : "#333",
+                }}
+              >
+                <BsListUl size={18} />
+              </ToggleButton>
+            </ButtonGroup>
           </div>
         </div>
+
+        {/* Resultados */}
+        <div className="row g-3 mt-3">
+          {loading ? (
+            <div className="col-12 d-flex justify-content-center align-items-center py-5">
+              <Spinner
+                animation="border"
+                role="status"
+                variant="primary"
+                size="lg"
+              >
+                <span className="visually-hidden">
+                  {t("loading.searching")}
+                </span>
+              </Spinner>
+            </div>
+          ) : animals.length === 0 ? (
+            <div className="col-12 d-flex flex-column align-items-center justify-content-center py-5">
+              <img
+                src={notfound}
+                alt="No animals found"
+                className="mb-3 rounded"
+                style={{ maxWidth: "500px", height: "auto" }}
+              />
+              <h5 className="text-center text-muted">
+                {t("filters.noResults") ||
+                  "¡Ups! No encontramos ningún peludo con esos filtros."}
+              </h5>
+              <p className="text-center text-secondary">
+                {t("filters.setFilters") ||
+                  "Prueba a quitar algunos filtros o buscar por ubicación"}
+              </p>
+            </div>
+          ) : effectiveView === "list" ? (
+            animals.map((a) => (
+              <ListItem key={String(a._id || a.id)} animal={a} />
+            ))
+          ) : (
+            animals.map((a) => (
+              <GridItem key={String(a._id || a.id)} animal={a} />
+            ))
+          )}
+        </div>
+
+        {!loading && totalPages > 1 && (
+          <Pagination className="justify-content-center mt-4">
+            {[...Array(totalPages)].map((_, index) => (
+              <Pagination.Item
+                key={index}
+                active={index + 1 === currentPage}
+                onClick={() => setCurrentPage(index + 1)}
+              >
+                {index + 1}
+              </Pagination.Item>
+            ))}
+          </Pagination>
+        )}
       </div>
 
       {/* Modal imágenes */}

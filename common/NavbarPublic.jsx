@@ -7,6 +7,8 @@ import { logout } from "/src/redux/slices/authSlice";
 import Logo from "../src/assets/azoopta-white.png";
 import LogoNoname from "../src/assets/logo-white.png";
 import huellas from "../src/assets/huellas3.webp";
+import LanguageSelector from "../common/LanguageSelector";
+
 
 const Navbar = ({ onLoginClick, onRegisterClick }) => {
   const { t } = useTranslation();
@@ -23,7 +25,7 @@ const Navbar = ({ onLoginClick, onRegisterClick }) => {
   };
 
   return (
-    <nav className="navbar navbar-expand-lg bg-primary px-4 shadow-sm"
+    <nav className="navbar navbar-expand-lg bg-primary px-2 py-0 shadow-sm"
       style={{
         backgroundImage: `url(${huellas})`,
         backgroundRepeat: "no-repeat",
@@ -32,8 +34,8 @@ const Navbar = ({ onLoginClick, onRegisterClick }) => {
       }}>
       <div className="container-fluid d-flex align-items-center justify-content-center">
         {/* Logo */}
-        <Link className="navbar-brand d-flex align-items-center gap-3 text-white" to="/">
-          <img src={Logo} alt="Azoopta Name" height="70" />
+        <Link className=" d-flex align-items-center gap-3 text-white" to="/">
+          <img src={Logo} alt="Azoopta Name" height="40" />
           <img src={LogoNoname} alt="Azoopta Logo" height="70" />
         </Link>
 
@@ -95,6 +97,7 @@ const Navbar = ({ onLoginClick, onRegisterClick }) => {
           )}
         </div>
       </div>
+      <LanguageSelector/>
     </nav>
   );
 };

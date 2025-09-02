@@ -147,7 +147,7 @@
     "redirecting": "Redirigiendo a la ficha del animal",
     "visibility_after_change_hidden":  "La ficha dejará de ser visible en la plataforma para los usuarios.",
     "confirm_status_change_text": "El estado de diponibilidad ha sido modificado",
-
+    "at_least_one_photo": "Debe haber al menos una imagen en la ficha",
     "statusselect": "Indique disponibilidad del animal",
     "status": {
       "available": "Disponible para adopción",

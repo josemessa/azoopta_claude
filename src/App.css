@@ -59,3 +59,30 @@
 /* Thumbnails */
 .preview-tile { aspect-ratio: 1 / 1; }
 .preview-tile img { object-fit: cover; display: block; }
+
+.form-select:disabled{
+  background-color: grey !important;
+}
+
+/* contenedor fijo arriba a la derecha */
+.toast-stack {
+  position: fixed;
+  top: 0;
+  right: 0;
+  padding: 1rem;
+  z-index: 9999;
+}
+
+/* animación de entrada/salida */
+.toast-slide {
+  transform: translateX(120%);
+  opacity: 0;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+  will-change: transform, opacity;
+}
+
+/* estado visible */
+.toast-slide.is-visible {
+  transform: translateX(0);
+  opacity: 1;
+}

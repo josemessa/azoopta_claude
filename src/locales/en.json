@@ -204,6 +204,8 @@
     "success_update": "The animal has been successfully updated.",
     "redirecting": "Redirecting to the animal's profile",
     "visibility_after_change_hidden": "This profile will no longer be visible to users on the platform.",
+    "at_least_one_photo": "Profile must have at least one photo",
+
     "confirm_status_change_text": "El estado de diponibilidad ha sido modificado",
     "statusselect": "Indicate animal availability",
     "status": {
