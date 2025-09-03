@@ -5,6 +5,7 @@ import {
   Button,
   Pagination,
   Modal,
+  Badge,
   Carousel,
   Spinner,
   ButtonGroup,
@@ -42,8 +43,8 @@ const STATUS = Object.freeze({
 // Helpers
 const labelByLang = (obj, lang) =>
   lang === "en"
-    ? obj?.name_en || obj?.name_es || "-"
-    : obj?.name_es || obj?.name_en || "-";
+    ? obj?.name_en || obj?.name_es || "Desconocido"
+    : obj?.name_es || obj?.name_en || "Unknown";
 
 const fmtYears = (n, lang = "es") => {
   if (n == null) return "";
@@ -70,20 +71,20 @@ const LandingHome = () => {
   const { userData } = useSelector((state) => state.auth || {});
   const token = localStorage.getItem("token") || "";
   const isAuthenticated = Boolean(token);
-  const isAdmin = userData?.role !== "admin"; // tu lógica original
+  const isAdmin = userData?.role !== "admin";
 
   // UI
   const [showModal, setShowModal] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [selectedPet, setSelectedPet] = useState(null);
-  const [view, setView] = useState("grid"); // 'grid' | 'list'
+  const [view, setView] = useState("grid");
 
-  // List view deshabilitado en móvil (<768px)
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== "undefined"
       ? window.matchMedia("(max-width: 767.98px)").matches
       : false
   );
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     const mql = window.matchMedia("(max-width: 767.98px)");
@@ -116,7 +117,6 @@ const LandingHome = () => {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
 
-  // Filtros
   const [filtros, setFiltros] = useState({
     species: "",
     breed: "",
@@ -125,7 +125,6 @@ const LandingHome = () => {
     gender: "",
   });
 
-  // Paginación
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 18;
   const selectedAssociation = location.state?.association || null;
@@ -224,7 +223,6 @@ const LandingHome = () => {
     })();
   }, [filtros.species]);
 
-  // query solo disponibles
   const buildQuery = () => {
     const params = new URLSearchParams();
     params.append("status", STATUS.AVAILABLE);
@@ -300,12 +298,18 @@ const LandingHome = () => {
   };
 
   /* ---------- items (grid / list) ---------- */
+  // Dentro de LandingHome.jsx
+
+  // Dentro de LandingHome.jsx
+
   const GridItem = ({ animal }) => {
     const id = String(animal._id || animal.id);
-    const isFavorite = favoritePets.some((x) => String(x) === id);
+    const isFavorite = favoritePets.includes(id);
+
     return (
       <div className="col-6 col-md-4 col-lg-2 px-1 mb-2">
         <Card className="h-100 shadow-sm p-0">
+          {/* Imagen clicable */}
           <div
             className="position-relative"
             style={{ cursor: "pointer" }}
@@ -320,19 +324,26 @@ const LandingHome = () => {
               src={firstImageUrl(animal)}
               style={{ height: "200px", objectFit: "cover" }}
             />
+
+            {/* Botón favorito SEPARADO */}
             {isAuthenticated && isAdmin && (
               <button
                 type="button"
                 className="position-absolute bottom-0 end-0 m-2 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"
                 style={{ width: 36, height: 36, padding: 0, lineHeight: 1 }}
-                onClick={(e) => {
+                onMouseDown={(e) => {
+                  e.preventDefault();
                   e.stopPropagation();
+                }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  e.nativeEvent?.stopImmediatePropagation?.();
                   toggleFavorite(id);
                 }}
                 aria-label={
-                  isFavorite ? t("filters.removeFav") : t("filters.addto")
+                  isFavorite ? "Quitar de favoritos" : "Añadir a favoritos"
                 }
-                title={isFavorite ? t("filters.removeFav") : t("filters.addto")}
               >
                 {isFavorite ? (
                   <FaHeart size={18} color="red" />
@@ -343,23 +354,29 @@ const LandingHome = () => {
             )}
           </div>
 
-          <Card.Body className="p-2">
-            <Card.Title className="fs-6">
-              {cap1(animal.name, lang === "en" ? "en-US" : "es-ES")}
-            </Card.Title>
-            <Card.Text className="mb-1">
+          {/* Info */}
+          <Card.Body className="p-0 d-flex flex-column">
+            <Link
+              to={`/pet/${id}`}
+              state={{ pet: animal }}
+              className="text-decoration-none"
+            >
+              <Card.Title className="fs-4 bg-secondary text-white text-center py-2">
+                {cap1(animal.name, lang === "en" ? "en-US" : "es-ES")}
+              </Card.Title>
+            </Link>
+            <Card.Text className="mb-1 p-2 flex-grow-1">
               <strong>{t("filters.breed")}:</strong>{" "}
               {labelByLang(animal.breed_id, lang)}
               <br />
               <strong>{t("filters.size")}:</strong>{" "}
               {labelByLang(animal.size_id, lang)}
-              <br />
-              <strong>{t("filters.age")}:</strong> {animal.age ?? "-"}
             </Card.Text>
+
             <Link
               to={`/pet/${id}`}
               state={{ pet: animal }}
-              className="btn btn-warning w-100 btn-sm"
+              className="btn btn-warning w-100 btn-sm mt-auto rounded-2"
             >
               {t("filters.viewMore")} {animal.name}
             </Link>
@@ -369,76 +386,117 @@ const LandingHome = () => {
     );
   };
 
-  // Tarjeta horizontal SIN badges: 1 por fila en móvil, 2 por fila >= md
   const ListItem = ({ animal }) => {
     const id = String(animal._id || animal.id);
-    const isFavorite = favoritePets.some((x) => String(x) === id);
-    const img = firstImageUrl(animal);
+    const isFavorite = favoritePets.includes(id);
+
     return (
       <div className="col-12 col-md-6">
-        <Card className="h-100 shadow-sm p-2">
-          <div className="d-flex">
-            <div
-              style={{ width: 180, minWidth: 180 }}
-              className="overflow-hidden"
-            >
-              <img
-                src={img}
-                alt={animal.name}
-                style={{
-                  width: "100%",
-                  height: 120,
-                  objectFit: "cover",
-                  display: "block",
-                  cursor: "pointer",
-                }}
+        <div className="list-group-item py-3 px-2 border rounded-3 mb-3 shadow-sm">
+          <Row className="g-3 align-items-center">
+            {/* Imagen */}
+            <Col md="auto">
+              <div
+                style={{ cursor: "pointer" }}
                 onClick={() => {
                   setSelectedPet(animal);
                   setCurrentImageIndex(0);
                   setShowModal(true);
                 }}
-              />
-            </div>
+              >
+                <img
+                  src={firstImageUrl(animal)}
+                  alt={animal.name}
+                  style={{
+                    width: 120,
+                    height: 80,
+                    objectFit: "cover",
+                    borderRadius: 8,
+                  }}
+                />
+              </div>
+            </Col>
 
-            <Card.Body className="p-3 d-flex flex-column">
-              <h5 className="mb-1">
-                {cap1(animal.name, lang === "en" ? "en-US" : "es-ES")}
-              </h5>
-              <div className="text-muted small mb-2">
+            {/* Info */}
+            <Col>
+              <div className="d-flex align-items-center gap-2 flex-wrap">
+                <h5 className="mb-0">
+                  {cap1(animal.name, lang === "en" ? "en-US" : "es-ES")}
+                </h5>
+                <Badge
+                  bg={
+                    animal.status === STATUS.AVAILABLE
+                      ? "success"
+                      : animal.status === STATUS.ADOPTED
+                      ? "primary"
+                      : animal.status === STATUS.RESERVED
+                      ? "warning"
+                      : animal.status === STATUS.MEDICAL
+                      ? "danger"
+                      : "secondary"
+                  }
+                >
+                  {animal.status === STATUS.AVAILABLE
+                    ? t("animals.status.available", "Disponible")
+                    : animal.status === STATUS.ADOPTED
+                    ? t("animals.status.adopted", "Adoptado")
+                    : animal.status === STATUS.RESERVED ||
+                      animal.status === STATUS.MEDICAL
+                    ? t(
+                        "animals.temp_unavailable",
+                        "Temporalmente no disponible"
+                      )
+                    : t("animals.unavailable_cta", "No disponible")}
+                </Badge>
+              </div>
+
+              <div className="text-muted small mt-1">
                 {labelByLang(animal.species_id, lang)} •{" "}
                 {labelByLang(animal.breed_id, lang)} •{" "}
                 {labelByLang(animal.size_id, lang)} • {animal.age ?? "-"}{" "}
-                {t("pet.years") || "años"}
+                {t("pet.years")}
               </div>
+            </Col>
 
-              <div className="mt-auto d-flex gap-2">
-                {isAuthenticated && isAdmin && (
-                  <Button
-                    variant="white"
-                    className="border"
-                    onClick={() => toggleFavorite(id)}
-                    title={
-                      isFavorite ? t("filters.removeFav") : t("filters.addto")
-                    }
-                  >
-                    {isFavorite ? (
-                      <FaHeart size={18} color="red" />
-                    ) : (
-                      <FaRegHeart size={18} />
-                    )}
-                  </Button>
-                )}
-                <Link
-                  to={`/pet/${id}`}
-                  state={{ pet: animal }}
-                  className="btn btn-warning"
+            {/* Botones */}
+            <Col md="auto" className="d-flex gap-2">
+              {isAuthenticated && isAdmin && (
+                <Button
+                  type="button"
+                  variant="white"
+                  className="border"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    e.nativeEvent?.stopImmediatePropagation?.();
+                    toggleFavorite(id);
+                  }}
+                  aria-label={
+                    isFavorite ? "Quitar de favoritos" : "Añadir a favoritos"
+                  }
                 >
-                  {t("filters.viewMore")} {animal.name}
-                </Link>
-              </div>
-            </Card.Body>
-          </div>
-        </Card>
+                  {isFavorite ? (
+                    <FaHeart size={18} color="red" />
+                  ) : (
+                    <FaRegHeart size={18} />
+                  )}
+                </Button>
+              )}
+
+              <Link
+                to={`/pet/${id}`}
+                state={{ pet: animal }}
+                className="btn btn-warning"
+              >
+                {t("filters.viewMore")} {animal.name}
+              </Link>
+            </Col>
+          </Row>
+        </div>
       </div>
     );
   };

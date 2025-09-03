@@ -4,9 +4,10 @@
     "redirecting": "Redirigiendo",
     "existing": "Existente",
     "confirm": "Si, continuar",
-    "edit":"Editar animal",
+    "edit": "Editar animal",
     "allmyfav": "Todos mis favoritos",
-    "confirm_status_change": "Confirmar cambio de disponibilidad"
+    "confirm_status_change": "Confirmar cambio de disponibilidad",
+    "unknown": "Desconocida"
   },
   "login": {
     "success": "Login correcto. Bienvenido!",
@@ -146,10 +147,12 @@
     "updated_ok": "Animal actualizado correctamente",
     "success_update": "El animal se ha actualizado correctamente",
     "redirecting": "Redirigiendo a la ficha del animal",
-    "visibility_after_change_hidden":  "La ficha dejará de ser visible en la plataforma para los usuarios.",
+    "visibility_after_change_hidden": "La ficha dejará de ser visible en la plataforma para los usuarios.",
     "confirm_status_change_text": "El estado de diponibilidad ha sido modificado",
     "at_least_one_photo": "Debe haber al menos una imagen en la ficha",
     "statusselect": "Indique disponibilidad del animal",
+    "temp_unavailable": "No disponible temporalmente",
+    "unavailable_cta": "Animal no disponible",
     "status": {
       "available": "Disponible para adopción",
       "reserved": "En proceso de adopción",
@@ -207,6 +210,8 @@
     "backToAll": "Volver al listado general",
     "totalFromShelter": "Total: {{count}} animales en esta protectora",
     "noResults": "¡Ups! No encontramos ningún peludo con esas caracteristicas.",
+    "typeto": "Escriba para buscar...",
+
     "breeds": {
       "dog": ["Pastor", "Guarda", "Podenco", "Mestizo"],
       "cat": ["Persa", "Siamés", "Bengalí", "Mestizo"]
@@ -310,7 +315,7 @@
     "female": "Hembra",
     "unknown": "Desconocido",
     "general": "Datos generales",
-    "temperament" : "Comportamiento",
+    "temperament": "Comportamiento",
     "breedGroups": "Grupo de trabajo",
     "activity": {
       "low": "Bajo",
