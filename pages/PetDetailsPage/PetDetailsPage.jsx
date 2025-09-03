@@ -123,7 +123,8 @@ const PetDetails = () => {
   const [pet, setPet] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
+  const token = localStorage.getItem("token") || "";
+  const isAuthenticated = Boolean(token);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showModal, setShowModal] = useState(false);
 
@@ -327,7 +328,7 @@ const PetDetails = () => {
           <Card.Body>
             <Card.Title className="mb-3 text-center fs-3 fw-bold d-flex justify-content-center align-items-center gap-3">
               {cap1(name, lang === "en" ? "en-US" : "es-ES")}
-              {!isAdmin && (
+              {!isAdmin &&  isAuthenticated && (
                 <button
                   type="button"
                   className="ms-1 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"
