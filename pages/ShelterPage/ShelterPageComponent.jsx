@@ -330,53 +330,58 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
           {t("shelter.loading", "Cargando datos del refugio...")}
         </div>
       ) : shelter ? (
-        <div className="p-4 mb-4 border rounded bg-light shadow-sm">
-          <Row className="align-items-center g-3">
-            {/* Logo */}
-            {shelter.logo && (
-              <Col xs="auto">
-                <img
-                  src={`${API}${shelter.logo}`}
-                  alt={shelter.name}
-                  className="rounded-circle border"
-                  style={{
-                    width: 100,
-                    height: 100,
-                    objectFit: "cover",
-                    background: "#fff",
-                  }}
-                />
-              </Col>
-            )}
-            {/* Datos */}
-            <Col>
-              <h2 className="mb-2 fw-bold text-primary">{shelter.name}</h2>
-              {shelter.full_address && (
-                <p className="mb-1">
-                  <strong>{t("shelter.address", "Dirección")}:</strong>{" "}
-                  {shelter.full_address}
-                </p>
-              )}
-              {shelter.phone && (
-                <p className="mb-1">
-                  <strong>{t("shelter.phone", "Teléfono")}:</strong>{" "}
-                  {shelter.phone}
-                </p>
-              )}
-              {shelter.email && (
-                <p className="mb-0">
-                  <strong>{t("shelter.email", "Email")}:</strong>{" "}
-                  {shelter.email}
-                </p>
-              )}
-            </Col>
-          </Row>
-        </div>
+       <div className="shelter-card border rounded bg-light shadow-sm p-4 mb-4">
+  {/* Logo a la izquierda */}
+  {shelter?.logo && (
+    <div className="shelter-logo">
+      <img
+        src={`${API}${shelter.logo}`}
+        alt={shelter?.name || "Shelter logo"}
+        className="shelter-img"
+      />
+    </div>
+  )}
+
+  {/* Datos + descripción a la derecha */}
+  <div className="shelter-info">
+    {shelter?.name && <h2 className="text-start shelter-name">{shelter.name}</h2>}
+
+    {shelter?.full_address && (
+      <p className="text-start mb-1">
+        <i className="text-start fa fa-map me-2"></i>
+        {shelter.full_address}
+      </p>
+    )}
+
+    {shelter?.phone && (
+      <p className="text-start mb-1">
+        <i className="text-start fa fa-phone me-2"></i>
+        {shelter.phone}
+      </p>
+    )}
+
+    {shelter?.email && (
+      <p className="text-start mb-2">
+        <i className="text-start fa fa-envelope me-2"></i>
+        {shelter.email}
+      </p>
+    )}
+
+    {shelter?.description && (
+      <blockquote className="shelter-description">
+        “{shelter.description}”
+      </blockquote>
+    )}
+  </div>
+</div>
+
       ) : (
         <div className="mb-4 text-danger text-center">
           {t("shelter.notFound", "No se encontraron datos del refugio.")}
         </div>
       )}
+
+
 
       {/* 🔹 Barra de filtros */}
       <div className="p-3 border rounded-3 bg-primary mb-3">

@@ -4,7 +4,6 @@
   width: 100%;
 }
 
-
 .logo {
   height: 6em;
   padding: 1.5em;
@@ -46,10 +45,10 @@
   border-radius: 0.75rem;
   background-color: var(--bs-light);
   padding: 1.5rem;
-  transition: background-color .2s ease, border-color .2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 .dropzone.is-drag {
-  background-color: rgba(var(--bs-primary-rgb), .05);
+  background-color: rgba(var(--bs-primary-rgb), 0.05);
   border-color: var(--bs-primary);
 }
 .dropzone:hover {
@@ -57,10 +56,15 @@
 }
 
 /* Thumbnails */
-.preview-tile { aspect-ratio: 1 / 1; }
-.preview-tile img { object-fit: cover; display: block; }
+.preview-tile {
+  aspect-ratio: 1 / 1;
+}
+.preview-tile img {
+  object-fit: cover;
+  display: block;
+}
 
-.form-select:disabled{
+.form-select:disabled {
   background-color: grey !important;
 }
 
@@ -90,7 +94,7 @@
 /* Títulos y cabeceras */
 .page-title {
   font-weight: 800;
-  letter-spacing: .2px;
+  letter-spacing: 0.2px;
 }
 
 .bg-gradient-soft {
@@ -98,7 +102,9 @@
 }
 
 /* Sombras y tarjetas modernas */
-.shadow-modern { box-shadow: 0 10px 30px rgba(16,24,40,.08) !important; }
+.shadow-modern {
+  box-shadow: 0 10px 30px rgba(16, 24, 40, 0.08) !important;
+}
 .section-card {
   border: 1px solid #eef2f7;
   border-radius: 14px;
@@ -107,20 +113,21 @@
 .section-title {
   font-weight: 700;
   margin-bottom: 14px;
-  display: flex; align-items: center;
+  display: flex;
+  align-items: center;
 }
-main{
+main {
   padding: 1.5rem;
 }
 /* Inputs modernos */
 .modern-input {
   border-radius: 10px;
   border: 1px solid #e7eaf0;
-  transition: border-color .2s, box-shadow .2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 .modern-input:focus {
   border-color: #b9d3ff;
-  box-shadow: 0 0 0 0.25rem rgba(13,110,253,.15);
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
 }
 
 /* Botón principal */
@@ -136,7 +143,8 @@ main{
   border-radius: 10px;
   padding: 8px 10px;
   min-height: 36px;
-  display: flex; align-items: center;
+  display: flex;
+  align-items: center;
 }
 
 /* Dropzone logo */
@@ -160,29 +168,101 @@ main{
 }
 
 /* Utilidades pequeñas */
-.object-fit-contain { object-fit: contain; }
+.object-fit-contain {
+  object-fit: contain;
+}
 
 /* Ajustar el texto de lectura */
 .read-cell {
-  white-space: pre-wrap;       /* Respeta saltos de línea */
-  word-break: break-word;      /* Rompe palabras largas */
-  overflow-wrap: break-word;   /* Ajuste extra para compatibilidad */
+  white-space: pre-wrap; /* Respeta saltos de línea */
+  word-break: break-word; /* Rompe palabras largas */
+  overflow-wrap: break-word; /* Ajuste extra para compatibilidad */
 }
 
 /* Ajustar el textarea */
 textarea.form-control {
-  resize: vertical;            /* Solo permite redimensionar verticalmente */
+  resize: vertical; /* Solo permite redimensionar verticalmente */
   min-height: 100px;
   max-height: 300px;
-  overflow-y: auto;            /* Scroll si es muy largo */
+  overflow-y: auto; /* Scroll si es muy largo */
   word-break: break-word;
 }
 
 @media (max-width: 576px) {
   main {
-   padding:0 ;
-  }
-  .card{
     padding: 0;
+  }
+  .card {
+    padding: 0;
+  }
 }
+
+.shelter-card {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;      /* mismo alto para logo e info */
+  min-height: 140px;         /* alto base de la tarjeta */
+  overflow: hidden;
+}
+
+.shelter-logo {
+  flex: 0 0 140px;           /* ancho fijo para el logo */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f9f9f9;
+  border-radius: 8px;
+}
+
+.shelter-img {
+  width: 100%;
+  height: 100%;
+  max-height: 140px;         /* que no crezca más que la tarjeta */
+  object-fit: contain;       /* encajar sin deformar */
+  border-radius: 6px;
+  background: #fff;
+  border: 2px solid #eee;
+}
+
+.shelter-info {
+  flex: 1;                   /* ocupa el resto */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;   /* centra verticalmente los datos */
+}
+
+.shelter-name {
+  margin: 0 0 .25rem 0;
+  font-weight: 700;
+  color: #0d6efd;            /* similar a .text-primary */
+  font-size: 1.4rem;
+}
+
+/* Descripción con comillas y truncado a 2–3 líneas */
+.shelter-description {
+  margin: .5rem 0 0 0;
+  padding-left: 10px;
+  border-left: 3px solid #ddd;
+  color: #555;
+  font-style: italic;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;     /* nº de líneas visibles */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+
+.shelter-description {
+  margin: .5rem 0 0 0;
+  padding-left: 10px;
+  border-left: 3px solid #ddd;
+  color: #555;
+  font-style: italic;
+  line-height: 1.5;
+
+  /* 🔹 Ajustes para dividir en varias líneas */
+  white-space: normal;       /* Permite saltos de línea */
+  word-wrap: break-word;     /* Divide palabras largas si es necesario */
+  overflow-wrap: break-word; /* Estándar moderno */
 }
