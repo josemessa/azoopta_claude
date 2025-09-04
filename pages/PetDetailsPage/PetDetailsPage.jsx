@@ -4,25 +4,19 @@ import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { useSelector } from "react-redux";
-
-// Leaflet
-import { MapContainer, TileLayer, Marker } from "react-leaflet";
-import "leaflet/dist/leaflet.css";
-import L from "leaflet";
-import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
-import markerIcon from "leaflet/dist/images/marker-icon.png";
-import markerShadow from "leaflet/dist/images/marker-shadow.png";
-
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: markerIcon2x,
-  iconUrl: markerIcon,
-  shadowUrl: markerShadow,
-});
+import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
+import customMarkerIcon from "../../src/assets/marker.png";
 
 const API = "http://localhost:3001";
+const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
-/* ----------------- Helpers ----------------- */
+// === Configuración Google Maps ===
+const mapContainerStyle = {
+  width: "100%",
+  height: "100%",
+};
+
+// === Helpers ===
 const cap1 = (s, locale = "es-ES") => {
   if (!s) return "";
   const str = String(s).trim();
@@ -46,7 +40,6 @@ const authHeaders = () => ({
   Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
 });
 
-// actividad traducida con fallback
 const activityLabel = (t, level) => {
   if (!level) return "-";
   const key = String(level).toLowerCase();
@@ -58,7 +51,6 @@ const activityLabel = (t, level) => {
   return map[key] ?? key;
 };
 
-// género traducido con fallback
 const genderLabel = (t, gender) => {
   if (!gender) return "-";
   const key = String(gender).toLowerCase();
@@ -97,24 +89,97 @@ const STATUS_TKEY = {
   [STATUS.MEDICAL]: "animals.status.medical",
 };
 
-// UI (color/icono FA) para banner/badges según estado
 const getStatusUI = (s) => {
   switch (Number(s)) {
     case STATUS.AVAILABLE:
-      return { bg: "#198754", bs: "success", icon: "fa-check-circle" }; // verde
+      return { bg: "#198754", bs: "success", icon: "fa-check-circle" };
     case STATUS.RESERVED:
-      return { bg: "#ffc107", bs: "warning", icon: "fa-clock" }; // amarillo
+      return { bg: "#ffc107", bs: "warning", icon: "fa-clock" };
     case STATUS.ADOPTED:
-      return { bg: "#0d6efd", bs: "primary", icon: "fa-heart" }; // azul
+      return { bg: "#0d6efd", bs: "primary", icon: "fa-heart" };
     case STATUS.MEDICAL:
-      return { bg: "#dc3545", bs: "danger", icon: "fa-medkit" }; // rojo
+      return { bg: "#dc3545", bs: "danger", icon: "fa-medkit" };
     case STATUS.DRAFT:
     default:
-      return { bg: "#6c757d", bs: "secondary", icon: "fa-file-alt" }; // gris
+      return { bg: "#6c757d", bs: "secondary", icon: "fa-file-alt" };
   }
 };
 
-/* ----------------- Componente ----------------- */
+// === Componente GoogleMap Wrapper ===
+const GoogleMapWrapper = ({ coords, shelter, t }) => {
+  const { isLoaded } = useLoadScript({
+    googleMapsApiKey: GOOGLE_MAPS_API_KEY,
+  });
+
+  if (!isLoaded) {
+    return (
+      <div className="d-flex justify-content-center align-items-center h-100">
+        <span>{t("common.loading") || "Cargando mapa..."}</span>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <GoogleMap
+        mapContainerStyle={mapContainerStyle}
+        center={{ lat: coords[0], lng: coords[1] }}
+        zoom={13}
+        options={{
+          disableDefaultUI: true,
+          gestureHandling: "none",
+          zoomControl: false,
+        }}
+      >
+        <Marker
+          position={{ lat: coords[0], lng: coords[1] }}
+          icon={{
+            url: customMarkerIcon,
+            scaledSize: new window.google.maps.Size(35, 40),
+            anchor: new window.google.maps.Point(15, 40),
+          }}
+        />
+      </GoogleMap>
+
+      {/* Tarjeta info con logo */}
+      <div
+        className="bg-white text-dark border shadow-sm rounded-3 p-2 d-flex align-items-center gap-2"
+        style={{
+          position: "absolute",
+          bottom: "10px",
+          left: "10px",
+          zIndex: 1000,
+          maxWidth: "90%",
+        }}
+      >
+        {/* Logo */}
+        {shelter?.logo && (
+          <img
+            src={`${API}${shelter.logo}`}
+            alt={shelter?.name || "Shelter"}
+            className="border rounded-circle"
+            style={{
+              width: 40,
+              height: 40,
+              objectFit: "cover",
+              background: "#fff",
+            }}
+          />
+        )}
+
+        {/* Texto */}
+        <div>
+          <strong className="d-block">
+            {shelter?.name || t("pet.shelter")}
+          </strong>
+          <small className="text-muted">{shelter?.full_address || ""}</small>
+        </div>
+      </div>
+    </>
+  );
+};
+
+// === Componente Principal ===
 const PetDetails = () => {
   const { userData } = useSelector((state) => state.auth || {});
   const { t, i18n } = useTranslation();
@@ -128,11 +193,11 @@ const PetDetails = () => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showModal, setShowModal] = useState(false);
 
-  // Favoritos (localStorage) — no se muestra para admin
   const [favoritePets, setFavoritePets] = useState(() => {
     const stored = localStorage.getItem("favoritePets");
     return stored ? JSON.parse(stored) : [];
   });
+
   const toggleFavorite = (petId) => {
     setFavoritePets((prev) => {
       const next = prev.includes(petId)
@@ -143,7 +208,6 @@ const PetDetails = () => {
     });
   };
 
-  // Fetch pet por id
   useEffect(() => {
     let abort = false;
     (async () => {
@@ -177,7 +241,6 @@ const PetDetails = () => {
   if (error || !pet)
     return <p className="text-center my-5">{t("pet.notFound")}</p>;
 
-  // Datos del animal
   const {
     _id,
     name,
@@ -202,11 +265,9 @@ const PetDetails = () => {
     status,
   } = pet;
 
-  // Estado efectivo (ya no dependemos de available legacy)
   const effectiveStatus = Number.isFinite(+status) ? +status : STATUS.DRAFT;
   const isVisiblePublic = effectiveStatus === STATUS.AVAILABLE;
 
-  // Permisos edición
   const isAdmin = userData?.role === "admin";
   const userShelterId =
     userData?.entity_id ||
@@ -221,26 +282,20 @@ const PetDetails = () => {
     String(userShelterId) === String(petShelterId);
   const canEdit = isAdmin && sameShelter;
 
-  // Contacto visible solo para NO admin y si está AVAILABLE
   const showContactButtons = !isAdmin && isVisiblePublic;
-  // Si admin pero NO del refugio -> no mostramos nada
   const showNothing = isAdmin && !sameShelter;
 
-  // Imágenes
   const imageUrls = images.length
     ? images.map(absImageUrl).filter(Boolean)
     : ["https://via.placeholder.com/1200x800?text=A+Z+O+O+P+T+A"];
   const mainImage = imageUrls[currentImageIndex] || imageUrls[0];
 
-  // Idioma actual
   const lang = i18n.language?.startsWith("en") ? "en" : "es";
 
-  // Labels traducidos
   const speciesLabel = getLabel(species_id, lang);
   const breedLabel = getLabel(breed_id, lang);
   const sizeLabel = getLabel(size_id, lang);
 
-  // UI status
   const ui = getStatusUI(effectiveStatus);
   const statusText = t(STATUS_TKEY[effectiveStatus], {
     defaultValue:
@@ -253,9 +308,7 @@ const PetDetails = () => {
       }[effectiveStatus] || "-",
   });
 
-  // Mapa
   const coords = getLatLngFromEntity(shelter_id);
-  console.log(shelter_id)
 
   return (
     <div className="container my-4">
@@ -660,45 +713,13 @@ const PetDetails = () => {
         </Col>
       </Row>
 
-      {/* Mapa (solo si hay coords) */}
+      {/* Google Maps */}
       {coords && (
         <div
           style={{ height: "300px", position: "relative" }}
           className="mb-4 rounded overflow-hidden shadow-sm"
         >
-          <MapContainer
-            center={coords}
-            zoom={13}
-            scrollWheelZoom={false}
-            dragging={false}
-            doubleClickZoom={false}
-            touchZoom={false}
-            keyboard={false}
-            boxZoom={false}
-            style={{ height: "100%", width: "100%", pointerEvents: "none" }}
-          >
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a>'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-            <Marker position={coords} />
-          </MapContainer>
-
-          <div
-            className="bg-white text-dark border shadow-sm rounded-3 p-2"
-            style={{
-              position: "absolute",
-              bottom: "10px",
-              left: "10px",
-              zIndex: 1000,
-            }}
-          >
-            <strong>{shelter_id?.name || t("pet.shelter")}</strong>
-            <br />
-            <small className="text-muted">
-              {shelter_id?.full_address || ""}
-            </small>
-          </div>
+          <GoogleMapWrapper coords={coords} shelter={shelter_id} t={t} />
         </div>
       )}
 
@@ -712,7 +733,6 @@ const PetDetails = () => {
         <Modal.Header closeButton>
           <Modal.Title>{cap1(name)}</Modal.Title>
         </Modal.Header>
-
         <Modal.Body className="p-0 bg-black">
           <Carousel
             interval={3000}
