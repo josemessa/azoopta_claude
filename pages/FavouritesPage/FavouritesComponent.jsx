@@ -20,7 +20,6 @@ import { FaHeart } from "react-icons/fa";
 import { BsGrid3X3GapFill, BsListUl } from "react-icons/bs";
 import notfound from "../../src/assets/notfound.png";
 
-
 const API = "http://localhost:3001";
 
 /* ------------------------------- helpers http ------------------------------- */
@@ -30,7 +29,9 @@ const fetchJSON = async (url, opts = {}) => {
     headers: {
       Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
       ...(opts.headers || {}),
-      ...(opts.method && opts.method !== "GET" && opts.body ? { "Content-Type": "application/json" } : {}),
+      ...(opts.method && opts.method !== "GET" && opts.body
+        ? { "Content-Type": "application/json" }
+        : {}),
     },
   });
   if (!res.ok) throw new Error((await res.text()) || `HTTP ${res.status}`);
@@ -41,7 +42,11 @@ const unwrap = (r) => (r && typeof r === "object" && "data" in r ? r.data : r);
 /* ------------------------------ domain helpers ------------------------------ */
 const getId = (a) => String(a?._id ?? a?.id ?? "");
 const absImageUrl = (img) =>
-  !img ? null : /^https?:\/\//i.test(img) ? img : `${API}/uploads/animals/${img}`;
+  !img
+    ? null
+    : /^https?:\/\//i.test(img)
+    ? img
+    : `${API}/uploads/animals/${img}`;
 const firstImageOrPlaceholder = (images) =>
   Array.isArray(images) && images.length
     ? absImageUrl(images[0])
@@ -54,7 +59,13 @@ const labelFrom = (obj, lang = "es") => {
 };
 
 /* ---------------------------------- status --------------------------------- */
-const STATUS = Object.freeze({ DRAFT: 0, AVAILABLE: 1, RESERVED: 2, ADOPTED: 3, MEDICAL: 4 });
+const STATUS = Object.freeze({
+  DRAFT: 0,
+  AVAILABLE: 1,
+  RESERVED: 2,
+  ADOPTED: 3,
+  MEDICAL: 4,
+});
 const STATUS_TKEY = {
   [STATUS.DRAFT]: "animals.status.draft",
   [STATUS.AVAILABLE]: "animals.status.available",
@@ -133,7 +144,9 @@ const FavoritePets = () => {
 
         // 1) Traer IDs favoritos del usuario
         const favRes = await fetchJSON(`${API}/favorites`);
-        const ids = Array.from(new Set((Array.isArray(favRes?.data) ? favRes.data : []).map(String)));
+        const ids = Array.from(
+          new Set((Array.isArray(favRes?.data) ? favRes.data : []).map(String))
+        );
         if (cancel) return;
         setFavoriteIds(ids);
 
@@ -158,7 +171,10 @@ const FavoritePets = () => {
         if (!cancel) setAnimals(pets.filter(Boolean));
       } catch (e) {
         console.error(e);
-        if (!cancel) setErr(t("favorites.loadError") || "No se pudieron cargar tus favoritos.");
+        if (!cancel)
+          setErr(
+            t("favorites.loadError") || "No se pudieron cargar tus favoritos."
+          );
       } finally {
         if (!cancel) setLoading(false);
       }
@@ -189,7 +205,9 @@ const FavoritePets = () => {
       setTarget(null);
     } catch (e) {
       console.error("Error removing favorite:", e);
-      setConfirmErr(t("favorites.removeError") || "No se pudo eliminar de favoritos.");
+      setConfirmErr(
+        t("favorites.removeError") || "No se pudo eliminar de favoritos."
+      );
     } finally {
       setConfirmBusy(false);
     }
@@ -206,7 +224,9 @@ const FavoritePets = () => {
         label: labelFrom(a.species_id, lang),
       });
     });
-    return Array.from(map.values()).sort((x, y) => x.label.localeCompare(y.label));
+    return Array.from(map.values()).sort((x, y) =>
+      x.label.localeCompare(y.label)
+    );
   }, [animals, lang]);
 
   const breedOptions = useMemo(() => {
@@ -219,7 +239,9 @@ const FavoritePets = () => {
         label: labelFrom(a.breed_id, lang),
       });
     });
-    return Array.from(map.values()).sort((x, y) => x.label.localeCompare(y.label));
+    return Array.from(map.values()).sort((x, y) =>
+      x.label.localeCompare(y.label)
+    );
   }, [animals, lang]);
 
   const sizeOptions = useMemo(() => {
@@ -232,12 +254,21 @@ const FavoritePets = () => {
         label: labelFrom(a.size_id, lang),
       });
     });
-    return Array.from(map.values()).sort((x, y) => x.label.localeCompare(y.label));
+    return Array.from(map.values()).sort((x, y) =>
+      x.label.localeCompare(y.label)
+    );
   }, [animals, lang]);
 
   /* ------------------------------- status counts ---------------------------- */
   const statusCounts = useMemo(() => {
-    const counts = { all: 0, [STATUS.AVAILABLE]: 0, [STATUS.RESERVED]: 0, [STATUS.ADOPTED]: 0, [STATUS.MEDICAL]: 0, [STATUS.DRAFT]: 0 };
+    const counts = {
+      all: 0,
+      [STATUS.AVAILABLE]: 0,
+      [STATUS.RESERVED]: 0,
+      [STATUS.ADOPTED]: 0,
+      [STATUS.MEDICAL]: 0,
+      [STATUS.DRAFT]: 0,
+    };
     animals.forEach((a) => {
       counts.all++;
       const s = typeof a.status === "number" ? a.status : STATUS.DRAFT;
@@ -245,8 +276,6 @@ const FavoritePets = () => {
     });
     return counts;
   }, [animals]);
-
-
 
   const filtered = useMemo(() => {
     let list = animals.slice();
@@ -262,10 +291,20 @@ const FavoritePets = () => {
       );
     }
 
-    if (status !== "") list = list.filter((a) => Number(a?.status) === Number(status));
-    if (speciesId) list = list.filter((a) => String(a?.species_id?._id || a?.species_id) === speciesId);
-    if (breedId) list = list.filter((a) => String(a?.breed_id?._id || a?.breed_id) === breedId);
-    if (sizeId) list = list.filter((a) => String(a?.size_id?._id || a?.size_id) === sizeId);
+    if (status !== "")
+      list = list.filter((a) => Number(a?.status) === Number(status));
+    if (speciesId)
+      list = list.filter(
+        (a) => String(a?.species_id?._id || a?.species_id) === speciesId
+      );
+    if (breedId)
+      list = list.filter(
+        (a) => String(a?.breed_id?._id || a?.breed_id) === breedId
+      );
+    if (sizeId)
+      list = list.filter(
+        (a) => String(a?.size_id?._id || a?.size_id) === sizeId
+      );
 
     const min = ageMin === "" ? null : Number(ageMin);
     const max = ageMax === "" ? null : Number(ageMax);
@@ -304,7 +343,18 @@ const FavoritePets = () => {
     });
 
     return list;
-  }, [animals, text, status, speciesId, breedId, sizeId, ageMin, ageMax, sortBy, lang]);
+  }, [
+    animals,
+    text,
+    status,
+    speciesId,
+    breedId,
+    sizeId,
+    ageMin,
+    ageMax,
+    sortBy,
+    lang,
+  ]);
 
   /* -------------------------------- pagination ------------------------------ */
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -314,15 +364,45 @@ const FavoritePets = () => {
 
   useEffect(() => {
     setPage(1);
-  }, [text, status, speciesId, breedId, sizeId, ageMin, ageMax, pageSize, sortBy]);
+  }, [
+    text,
+    status,
+    speciesId,
+    breedId,
+    sizeId,
+    ageMin,
+    ageMax,
+    pageSize,
+    sortBy,
+  ]);
 
   /* --------------------------------- render --------------------------------- */
   const statusPills = [
-    { key: "", label: t("common.allmyfav") || "Todos", count: statusCounts.all },
-    { key: STATUS.AVAILABLE, label: t(STATUS_TKEY[STATUS.AVAILABLE], "Disponible"), count: statusCounts[STATUS.AVAILABLE] || 0 },
-    { key: STATUS.RESERVED, label: t(STATUS_TKEY[STATUS.RESERVED], "En proceso"), count: statusCounts[STATUS.RESERVED] || 0 },
-    { key: STATUS.ADOPTED, label: t(STATUS_TKEY[STATUS.ADOPTED], "Adoptado"), count: statusCounts[STATUS.ADOPTED] || 0 },
-    { key: STATUS.MEDICAL, label: t(STATUS_TKEY[STATUS.MEDICAL], "Médico"), count: statusCounts[STATUS.MEDICAL] || 0 },
+    {
+      key: "",
+      label: t("common.allmyfav") || "Todos",
+      count: statusCounts.all,
+    },
+    {
+      key: STATUS.AVAILABLE,
+      label: t(STATUS_TKEY[STATUS.AVAILABLE], "Disponible"),
+      count: statusCounts[STATUS.AVAILABLE] || 0,
+    },
+    {
+      key: STATUS.RESERVED,
+      label: t(STATUS_TKEY[STATUS.RESERVED], "En proceso"),
+      count: statusCounts[STATUS.RESERVED] || 0,
+    },
+    {
+      key: STATUS.ADOPTED,
+      label: t(STATUS_TKEY[STATUS.ADOPTED], "Adoptado"),
+      count: statusCounts[STATUS.ADOPTED] || 0,
+    },
+    {
+      key: STATUS.MEDICAL,
+      label: t(STATUS_TKEY[STATUS.MEDICAL], "Médico"),
+      count: statusCounts[STATUS.MEDICAL] || 0,
+    },
   ];
 
   return (
@@ -366,13 +446,23 @@ const FavoritePets = () => {
               style={{ cursor: "pointer" }}
               onClick={() => setStatus(String(p.key))}
               className="py-2 px-3"
-              title={t("general.filterBy", { defaultValue: "Filtrar por" }) + " " + p.label}
+              title={
+                t("general.filterBy", { defaultValue: "Filtrar por" }) +
+                " " +
+                p.label
+              }
             >
               {p.label} <span className="ms-2">{p.count}</span>
             </Badge>
           );
         })}
-        {(status !== "" || text || speciesId || breedId || sizeId || ageMin || ageMax) && (
+        {(status !== "" ||
+          text ||
+          speciesId ||
+          breedId ||
+          sizeId ||
+          ageMin ||
+          ageMax) && (
           <Button
             size="sm"
             variant="outline-secondary"
@@ -401,14 +491,20 @@ const FavoritePets = () => {
             <InputGroup>
               <InputGroup.Text>🔎</InputGroup.Text>
               <Form.Control
-                placeholder={t("filters.search") || "Buscar por nombre, descripción, raza..."}
+                placeholder={
+                  t("filters.typeto") ||
+                  "Buscar por nombre, descripción, raza..."
+                }
                 value={text}
                 onChange={(e) => setText(e.target.value)}
               />
             </InputGroup>
           </Col>
           <Col md={2}>
-            <Form.Select value={speciesId} onChange={(e) => setSpeciesId(e.target.value)}>
+            <Form.Select
+              value={speciesId}
+              onChange={(e) => setSpeciesId(e.target.value)}
+            >
               <option value="">{t("filters.species") || "Especie"}</option>
               {speciesOptions.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -418,7 +514,10 @@ const FavoritePets = () => {
             </Form.Select>
           </Col>
           <Col md={2}>
-            <Form.Select value={breedId} onChange={(e) => setBreedId(e.target.value)}>
+            <Form.Select
+              value={breedId}
+              onChange={(e) => setBreedId(e.target.value)}
+            >
               <option value="">{t("filters.breed") || "Raza"}</option>
               {breedOptions.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -428,7 +527,10 @@ const FavoritePets = () => {
             </Form.Select>
           </Col>
           <Col md={2}>
-            <Form.Select value={sizeId} onChange={(e) => setSizeId(e.target.value)}>
+            <Form.Select
+              value={sizeId}
+              onChange={(e) => setSizeId(e.target.value)}
+            >
               <option value="">{t("filters.size") || "Tamaño"}</option>
               {sizeOptions.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -438,13 +540,28 @@ const FavoritePets = () => {
             </Form.Select>
           </Col>
           <Col md={2}>
-            <Form.Select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-              <option value={SORTS.NEWEST}>{t("filters.sort.newest") || "Más nuevos"}</option>
-              <option value={SORTS.OLDEST}>{t("filters.sort.oldest") || "Más antiguos"}</option>
-              <option value={SORTS.NAME_ASC}>{t("filters.sort.name_asc") || "Nombre A–Z"}</option>
-              <option value={SORTS.NAME_DESC}>{t("filters.sort.name_desc") || "Nombre Z–A"}</option>
-              <option value={SORTS.AGE_ASC}>{t("filters.sort.age_asc") || "Edad ↑"}</option>
-              <option value={SORTS.AGE_DESC}>{t("filters.sort.age_desc") || "Edad ↓"}</option>
+            <Form.Select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+            >
+              <option value={SORTS.NEWEST}>
+                {t("filters.sort.newest") || "Más nuevos"}
+              </option>
+              <option value={SORTS.OLDEST}>
+                {t("filters.sort.oldest") || "Más antiguos"}
+              </option>
+              <option value={SORTS.NAME_ASC}>
+                {t("filters.sort.name_asc") || "Nombre A–Z"}
+              </option>
+              <option value={SORTS.NAME_DESC}>
+                {t("filters.sort.name_desc") || "Nombre Z–A"}
+              </option>
+              <option value={SORTS.AGE_ASC}>
+                {t("filters.sort.age_asc") || "Edad ↑"}
+              </option>
+              <option value={SORTS.AGE_DESC}>
+                {t("filters.sort.age_desc") || "Edad ↓"}
+              </option>
             </Form.Select>
           </Col>
           <Col md={3}>
@@ -466,17 +583,25 @@ const FavoritePets = () => {
             </InputGroup>
           </Col>
           <Col md="auto" className="ms-auto">
-            <Form.Select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))}>
+            <Form.Select
+              value={pageSize}
+              onChange={(e) => setPageSize(Number(e.target.value))}
+            >
               {[6, 12, 18, 24, 36].map((n) => (
                 <option key={n} value={n}>
-                  {t("filters.perPage", { defaultValue: "por página" }) ? `${n} ${t("filters.perPage", { defaultValue: "por página" })}` : `${n} / pág.`}
+                  {t("filters.perPage", { defaultValue: "por página" })
+                    ? `${n} ${t("filters.perPage", {
+                        defaultValue: "por página",
+                      })}`
+                    : `${n} / pág.`}
                 </option>
               ))}
             </Form.Select>
           </Col>
           <Col md="auto" className="d-flex align-items-center">
             <div className="text-white small">
-              {t("filters.results", { defaultValue: "Resultados" })}: <strong>{filtered.length}</strong>
+              {t("filters.results", { defaultValue: "Resultados" })}:{" "}
+              <strong>{filtered.length}</strong>
             </div>
           </Col>
         </Row>
@@ -491,19 +616,21 @@ const FavoritePets = () => {
         <div className="alert alert-danger">{err}</div>
       ) : filtered.length === 0 ? (
         <div className="col-12 d-flex flex-column align-items-center justify-content-center py-5">
-                                        <img
-                                          src={notfound}
-                                          alt="No animals found"
-                                          className="mb-3 rounded"
-                                          style={{ maxWidth: "500px", height: "auto" }}
-                                        />
-                                        <h5 className="text-center text-muted">
-                                            {t("filters.noResults") || "¡Ups! No encontramos ningún peludo con esos filtros."}
-                                        </h5>
-                                        <p className="text-center text-secondary">
-                                          {t("filters.setFiltersAdmin") || "Prueba a quitar algunos filtros o buscar por ubicación"} 
-                                        </p>
-                                      </div>
+          <img
+            src={notfound}
+            alt="No animals found"
+            className="mb-3 rounded"
+            style={{ maxWidth: "500px", height: "auto" }}
+          />
+          <h5 className="text-center text-muted">
+            {t("filters.noResults") ||
+              "¡Ups! No encontramos ningún peludo con esos filtros."}
+          </h5>
+          <p className="text-center text-secondary">
+            {t("filters.setFiltersAdmin") ||
+              "Prueba a quitar algunos filtros o buscar por ubicación"}
+          </p>
+        </div>
       ) : view === "list" ? (
         <div className="list-group">
           {pageItems.map((animal) => {
@@ -518,7 +645,13 @@ const FavoritePets = () => {
                     <img
                       src={firstImg}
                       alt={animal.name}
-                      style={{ width: 120, height: 80, objectFit: "cover", borderRadius: 8, cursor: "pointer" }}
+                      style={{
+                        width: 120,
+                        height: 80,
+                        objectFit: "cover",
+                        borderRadius: 8,
+                        cursor: "pointer",
+                      }}
                       onClick={() => {
                         setSelectedPet(animal);
                         setCurrentImageIndex(0);
@@ -529,11 +662,37 @@ const FavoritePets = () => {
                   <Col>
                     <div className="d-flex align-items-center gap-2 flex-wrap">
                       <h5 className="mb-0">{animal.name}</h5>
-                      <Badge bg={ui.bs}>{t(STATUS_TKEY[animal.status], { defaultValue: ui.bs })}</Badge>
+                      <Badge
+                        bg={
+                          animal.status === STATUS.AVAILABLE
+                            ? "success"
+                            : animal.status === STATUS.ADOPTED
+                            ? "primary"
+                            : animal.status === STATUS.RESERVED
+                            ? "warning"
+                            : animal.status === STATUS.MEDICAL
+                            ? "danger"
+                            : "secondary"
+                        }
+                      >
+                        {animal.status === STATUS.AVAILABLE
+                          ? t("animals.status.available", "Disponible")
+                          : animal.status === STATUS.ADOPTED
+                          ? t("animals.status.adopted", "Adoptado")
+                          : animal.status === STATUS.RESERVED ||
+                            animal.status === STATUS.MEDICAL
+                          ? t(
+                              "animals.temp_unavailable",
+                              "Temporalmente no disponible"
+                            )
+                          : t("animals.unavailable_cta", "No disponible")}
+                      </Badge>
                     </div>
                     <div className="text-muted small mt-1">
-                      {labelFrom(animal.species_id, lang)} • {labelFrom(animal.breed_id, lang)} •{" "}
-                      {labelFrom(animal.size_id, lang)} • {animal.age ?? "-"} {t("pet.years") || "años"}
+                      {labelFrom(animal.species_id, lang)} •{" "}
+                      {labelFrom(animal.breed_id, lang)} •{" "}
+                      {labelFrom(animal.size_id, lang)} • {animal.age ?? "-"}{" "}
+                      {t("pet.years") || "años"}
                     </div>
                   </Col>
                   <Col md="auto" className="d-flex gap-2">
@@ -545,7 +704,11 @@ const FavoritePets = () => {
                     >
                       <FaHeart size={18} color="red" />
                     </Button>
-                    <Link to={`/pet/${id}`} state={{ pet: animal }} className="btn btn-warning">
+                    <Link
+                      to={`/pet/${id}`}
+                      state={{ pet: animal }}
+                      className="btn btn-warning"
+                    >
                       {t("filters.viewMore")} {animal.name}
                     </Link>
                   </Col>
@@ -566,7 +729,11 @@ const FavoritePets = () => {
                   <Card.Img
                     variant="top"
                     src={firstImg}
-                    style={{ height: 200, objectFit: "cover", cursor: "pointer" }}
+                    style={{
+                      height: 200,
+                      objectFit: "cover",
+                      cursor: "pointer",
+                    }}
                     onClick={() => {
                       setSelectedPet(animal);
                       setCurrentImageIndex(0);
@@ -575,11 +742,39 @@ const FavoritePets = () => {
                   />
                   <Card.Body>
                     <div className="d-flex align-items-center justify-content-between">
-                      <Card.Title className="fs-6 mb-1">{animal.name}</Card.Title>
-                      <Badge bg={ui.bs}>{t(STATUS_TKEY[animal.status], { defaultValue: ui.bs })}</Badge>
+                      <Card.Title className="fs-6 mb-1">
+                        {animal.name}
+                      </Card.Title>
+                      <Badge
+                        bg={
+                          animal.status === STATUS.AVAILABLE
+                            ? "success"
+                            : animal.status === STATUS.ADOPTED
+                            ? "primary"
+                            : animal.status === STATUS.RESERVED
+                            ? "warning"
+                            : animal.status === STATUS.MEDICAL
+                            ? "danger"
+                            : "secondary"
+                        }
+                      >
+                        {animal.status === STATUS.AVAILABLE
+                          ? t("animals.status.available", "Disponible")
+                          : animal.status === STATUS.ADOPTED
+                          ? t("animals.status.adopted", "Adoptado")
+                          : animal.status === STATUS.RESERVED ||
+                            animal.status === STATUS.MEDICAL
+                          ? t(
+                              "animals.temp_unavailable",
+                              "Temporalmente no disponible"
+                            )
+                          : t("animals.unavailable_cta", "No disponible")}
+                      </Badge>
                     </div>
                     <Card.Text className="mb-2 small text-muted">
-                      {labelFrom(animal.species_id, lang)} · {labelFrom(animal.breed_id, lang)} · {labelFrom(animal.size_id, lang)}
+                      {labelFrom(animal.species_id, lang)} ·{" "}
+                      {labelFrom(animal.breed_id, lang)} ·{" "}
+                      {labelFrom(animal.size_id, lang)}
                       <br />
                       {t("filters.age") || "Edad"}: {animal?.age ?? "-"}
                     </Card.Text>
@@ -592,7 +787,11 @@ const FavoritePets = () => {
                       >
                         <FaHeart size={18} color="red" />
                       </Button>
-                      <Link to={`/pet/${id}`} state={{ pet: animal }} className="btn btn-warning w-100">
+                      <Link
+                        to={`/pet/${id}`}
+                        state={{ pet: animal }}
+                        className="btn btn-warning w-100"
+                      >
                         {t("filters.viewMore")} {animal.name}
                       </Link>
                     </div>
@@ -610,7 +809,11 @@ const FavoritePets = () => {
           {[...Array(totalPages)].map((_, idx) => {
             const n = idx + 1;
             return (
-              <Pagination.Item key={n} active={n === currentPage} onClick={() => setPage(n)}>
+              <Pagination.Item
+                key={n}
+                active={n === currentPage}
+                onClick={() => setPage(n)}
+              >
                 {n}
               </Pagination.Item>
             );
@@ -619,14 +822,29 @@ const FavoritePets = () => {
       )}
 
       {/* Modal imágenes */}
-      <Modal show={showModal} onHide={() => setShowModal(false)} centered size="lg">
+      <Modal
+        show={showModal}
+        onHide={() => setShowModal(false)}
+        centered
+        size="lg"
+      >
         <Modal.Header closeButton>
           <Modal.Title>{selectedPet?.name}</Modal.Title>
         </Modal.Header>
         <Modal.Body className="p-0">
-          <Carousel interval={3000} indicators defaultActiveIndex={currentImageIndex} variant="dark">
-            {(selectedPet?.images && selectedPet.images.length ? selectedPet.images : [null]).map((img, idx) => {
-              const url = img ? absImageUrl(img) : "https://via.placeholder.com/1200x800?text=A+Z+O+O+P+T+A";
+          <Carousel
+            interval={3000}
+            indicators
+            defaultActiveIndex={currentImageIndex}
+            variant="dark"
+          >
+            {(selectedPet?.images && selectedPet.images.length
+              ? selectedPet.images
+              : [null]
+            ).map((img, idx) => {
+              const url = img
+                ? absImageUrl(img)
+                : "https://via.placeholder.com/1200x800?text=A+Z+O+O+P+T+A";
               return (
                 <Carousel.Item key={idx}>
                   <img
@@ -654,29 +872,40 @@ const FavoritePets = () => {
         centered
       >
         <Modal.Header closeButton>
-          <Modal.Title>{t("favorites.confirmRemoveTitle") || "Quitar de favoritos"}</Modal.Title>
+          <Modal.Title>
+            {t("favorites.confirmRemoveTitle") || "Quitar de favoritos"}
+          </Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <div className="d-flex align-items-center gap-3">
             <img
               src={firstImageOrPlaceholder(target?.images)}
               alt={target?.name || "pet"}
-              style={{ width: 96, height: 64, objectFit: "cover", borderRadius: 8 }}
+              style={{
+                width: 96,
+                height: 64,
+                objectFit: "cover",
+                borderRadius: 8,
+              }}
             />
             <div>
               <p className="mb-1">
                 {t("favorites.confirmRemoveText", {
-                  defaultValue: "¿Seguro que quieres quitar «{{name}}» de tus favoritos?",
+                  defaultValue:
+                    "¿Seguro que quieres quitar «{{name}}» de tus favoritos?",
                   name: target?.name || "",
                 })}
               </p>
               <small className="text-muted">
-                {labelFrom(target?.species_id, lang)} · {labelFrom(target?.breed_id, lang)}
+                {labelFrom(target?.species_id, lang)} ·{" "}
+                {labelFrom(target?.breed_id, lang)}
               </small>
             </div>
           </div>
 
-          {confirmErr && <div className="alert alert-danger mt-3 mb-0">{confirmErr}</div>}
+          {confirmErr && (
+            <div className="alert alert-danger mt-3 mb-0">{confirmErr}</div>
+          )}
         </Modal.Body>
         <Modal.Footer>
           <Button
@@ -691,10 +920,15 @@ const FavoritePets = () => {
           >
             {t("common.cancel") || "Cancelar"}
           </Button>
-          <Button variant="danger" onClick={confirmRemove} disabled={confirmBusy}>
+          <Button
+            variant="danger"
+            onClick={confirmRemove}
+            disabled={confirmBusy}
+          >
             {confirmBusy ? (
               <>
-                <Spinner size="sm" className="me-2" /> {t("common.working") || "Procesando..."}
+                <Spinner size="sm" className="me-2" />{" "}
+                {t("common.working") || "Procesando..."}
               </>
             ) : (
               t("favorites.remove") || "Quitar"

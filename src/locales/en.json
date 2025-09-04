@@ -6,10 +6,11 @@
     "confirm": "Yes, continue",
     "edit": "Edit animal",
     "allmyfav": "All my favorites",
-    "confirm_unavailable": "Confirm change in availability"
+    "confirm_unavailable": "Confirm change in availability",
+    "unknown": "Unknown"
   },
   "login": {
-        "success": "Login successfull. Welcome!",
+    "success": "Login successfull. Welcome!",
     "title": "Sign in to your account",
     "registered": "Already registered?",
     "email": "Email address",
@@ -115,8 +116,8 @@
     "type": "Animal type",
     "province": "State",
     "city": "City",
-        "species": "Specie",
-  "minAge": "Min age",
+    "species": "Specie",
+    "minAge": "Min age",
     "maxAge": "Max age",
     "breed": "Breed",
     "size": "Size",
@@ -133,6 +134,8 @@
     "totalFromShelter": "Total: {{count}} animals in this shelter",
     "addto": "Add to favourites",
     "removefromfav": "Remove from favourites",
+    "typeto": "Type to search...",
+
     "breeds": {
       "dog": ["Shepherd", "Guard", "Podenco", "Mixed"],
       "cat": ["Persian", "Siamese", "Bengal", "Mixed"]
@@ -147,7 +150,7 @@
       "young": "Young",
       "adult": "Adult"
     },
-     "sort": {
+    "sort": {
       "newest": "Newest",
       "oldest": "Oldest",
       "name_asc": "Name A–Z",
@@ -206,7 +209,8 @@
     "redirecting": "Redirecting to the animal's profile",
     "visibility_after_change_hidden": "This profile will no longer be visible to users on the platform.",
     "at_least_one_photo": "Profile must have at least one photo",
-
+    "temp_unavailable": "Animal Temporarily unavailable",
+    "unavailable_cta": "Animal not available",
     "confirm_status_change_text": "El estado de diponibilidad ha sido modificado",
     "statusselect": "Indicate animal availability",
     "status": {

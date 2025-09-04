@@ -267,20 +267,70 @@ const PetDetails = () => {
             onClick={() => setShowModal(true)}
           >
             {/* Banner de estado (si no está disponible públicamente) */}
+            {/* Banner de estado con lógica extra */}
             {!isVisiblePublic && (
-              <div
-                className="position-absolute top-0 start-0 w-100 text-center text-white fw-bold"
-                style={{
-                  background: ui.bg,
-                  opacity: 0.95,
-                  letterSpacing: 0.5,
-                  padding: "8px 0",
-                  zIndex: 2,
-                }}
-              >
-                <i className={`fa ${ui.icon} me-1`} aria-hidden="true" />
-                {statusText.toUpperCase()}
-              </div>
+              <>
+                {canEdit ? (
+                  // Si puede editar → banner normal según estado
+                  <div
+                    className="position-absolute top-0 start-0 w-100 text-center text-white fw-bold"
+                    style={{
+                      background: ui.bg,
+                      opacity: 0.95,
+                      letterSpacing: 0.5,
+                      padding: "8px 0",
+                      zIndex: 2,
+                    }}
+                  >
+                    <i className={`fa ${ui.icon} me-1`} aria-hidden="true" />
+                    {statusText.toUpperCase()}
+                  </div>
+                ) : effectiveStatus === STATUS.ADOPTED ? (
+                  // Si está adoptado → todo el mundo ve "Adoptado"
+                  <div
+                    className="position-absolute top-0 start-0 w-100 text-center text-white fw-bold"
+                    style={{
+                      background: ui.bg,
+                      opacity: 0.95,
+                      letterSpacing: 0.5,
+                      padding: "8px 0",
+                      zIndex: 2,
+                    }}
+                  >
+                    <i className={`fa ${ui.icon} me-1`} aria-hidden="true" />
+                    {statusText.toUpperCase()}
+                  </div>
+                ) : effectiveStatus === STATUS.RESERVED ||
+                  effectiveStatus === STATUS.MEDICAL ? (
+                  // Si está adoptado → todo el mundo ve "Adoptado"
+                  <div
+                    className="position-absolute top-0 start-0 w-100 text-center text-white fw-bold"
+                    style={{
+                      background: ui.bg,
+                      opacity: 0.95,
+                      letterSpacing: 0.5,
+                      padding: "8px 0",
+                      zIndex: 2,
+                    }}
+                  >
+                    {t("animals.temp_unavailable") || "NO DISPONIBLE"}
+                  </div>
+                ) : (
+                  // Cualquier otro caso → banner genérico
+                  <div
+                    className="position-absolute top-0 start-0 w-100 text-center text-white fw-bold"
+                    style={{
+                      background: "#fd020294", // gris
+                      opacity: 0.95,
+                      letterSpacing: 0.5,
+                      padding: "8px 0",
+                      zIndex: 2,
+                    }}
+                  >
+                    {t("animals.unavailable_cta") || "NO DISPONIBLE"}
+                  </div>
+                )}
+              </>
             )}
 
             <img
@@ -328,7 +378,7 @@ const PetDetails = () => {
           <Card.Body>
             <Card.Title className="mb-3 text-center fs-3 fw-bold d-flex justify-content-center align-items-center gap-3">
               {cap1(name, lang === "en" ? "en-US" : "es-ES")}
-              {!isAdmin &&  isAuthenticated && (
+              {!isAdmin && isAuthenticated && (
                 <button
                   type="button"
                   className="ms-1 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"
@@ -351,10 +401,30 @@ const PetDetails = () => {
             </Card.Title>
 
             <div className="d-flex flex-wrap justify-content-center gap-2 mb-3">
-              <Badge bg={ui.bs}>{statusText}</Badge>
+              {canEdit ? (
+                // Admin del refugio: muestra estado real
+                <Badge bg={ui.bs}>{statusText}</Badge>
+              ) : effectiveStatus === STATUS.ADOPTED ? (
+                // Adoptado: visible para todos
+                <Badge bg={ui.bs}>{statusText}</Badge>
+              ) : effectiveStatus === STATUS.RESERVED ||
+                effectiveStatus === STATUS.MEDICAL ? (
+                // Reservado/Médico: visible, pero texto genérico
+                <Badge bg={ui.bs}>
+                  {t("animals.temp_unavailable") || "No disponible"}
+                </Badge>
+              ) : isVisiblePublic ? (
+                // Disponible: siempre visible
+                <Badge bg={ui.bs}>{statusText}</Badge>
+              ) : (
+                // Cualquier otro estado (borrador, oculto)
+                <Badge bg="secondary">
+                  {t("animals.unavailable_cta") || "No disponible"}
+                </Badge>
+              )}
+
               <Badge bg="primary">{speciesLabel}</Badge>
               {breedLabel !== "-" && <Badge bg="secondary">{breedLabel}</Badge>}
-              {/* Quitado el badge de tamaño */}
               <Badge bg="dark">
                 {age} {t("pet.years")}
               </Badge>
@@ -581,14 +651,6 @@ const PetDetails = () => {
               </>
             )}
           </div>
-
-          {/* Mensaje si no visible para contacto (solo para usuarios no admin) */}
-          {!isAdmin && !isVisiblePublic && (
-            <p className="text-center text-muted mt-2">
-              {t("animals.unavailable_cta") ||
-                "Este animal actualmente no está disponible para adopción."}
-            </p>
-          )}
         </Col>
       </Row>
 
