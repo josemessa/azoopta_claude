@@ -304,7 +304,7 @@
     "imageUrl": "URL de imagen",
     "addImage": "Arrastra o haz clic para subir imágenes JPG/PNG (máx. 6MB)",
     "requestInfo": "Solicitar información",
-    "adopt": "Quiero adoptar a ",
+    "adopt": "Quiero adoptar a",
     "scheduleVisit": "Concertar una visita",
     "infoPrompt": "Por favor, déjanos tus datos y la protectora se pondrá en contacto contigo para darte más información sobre {{name}}.",
     "adoptPrompt": "¿Estás listo para adoptar a {{name}}? Rellena el formulario y la protectora contactará contigo pronto.",
@@ -317,6 +317,8 @@
     "general": "Datos generales",
     "temperament": "Comportamiento",
     "breedGroups": "Grupo de trabajo",
+        "viewShelterAnimals": "Ver animales de la protectora",
+
     "activity": {
       "low": "Bajo",
       "medium": "Medio",

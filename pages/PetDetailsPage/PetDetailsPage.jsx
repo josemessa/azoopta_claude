@@ -231,7 +231,7 @@ const PetDetails = () => {
     ? images.map(absImageUrl).filter(Boolean)
     : ["https://via.placeholder.com/1200x800?text=A+Z+O+O+P+T+A"];
   const mainImage = imageUrls[currentImageIndex] || imageUrls[0];
-console.log(imageUrls)
+
   // Idioma actual
   const lang = i18n.language?.startsWith("en") ? "en" : "es";
 
@@ -255,6 +255,7 @@ console.log(imageUrls)
 
   // Mapa
   const coords = getLatLngFromEntity(shelter_id);
+  console.log(shelter_id)
 
   return (
     <div className="container my-4">
@@ -632,12 +633,12 @@ console.log(imageUrls)
               </Link>
             )}
 
-            {/* 🔹 Nuevo botón: ver animales del refugio */}
-            {shelter_id && !canEdit &&(
+            {/** 🔹 Nuevo botón: ver animales del refugio */}
+            {shelter_id && !canEdit && (
               <Link
-                to={`/shelter/${shelter_id?._id || shelter_id}/animals`}
-                state={{ shelter_id: shelter_id?._id || shelter_id }}
-                className="btn btn-outline-primary w-md-auto"
+                to={`/shelter/${shelter_id?.slug || ""}`} // 🔥 Ahora usa el slug
+                state={{ shelter_slug: shelter_id?.slug || "" }}
+                className="btn btn-primary w-md-auto"
               >
                 🐾{" "}
                 {t("pet.viewShelterAnimals") || "Ver más animales del refugio"}
@@ -647,18 +648,11 @@ console.log(imageUrls)
             {!showNothing && showContactButtons && (
               <>
                 <button
-                  className="btn btn-info w-100 w-md-auto"
-                  onClick={() => alert(t("pet.requestInfo"))}
-                  title={t("pet.requestInfo")}
-                >
-                  📩 {t("pet.requestInfo")}
-                </button>
-                <button
-                  className="btn btn-warning w-100 w-md-auto"
-                  onClick={() => alert(`${t("pet.adopt")} ${cap1(name)}`)}
+                  className="btn btn-info w-50 w-md-auto"
+                  onClick={() => alert(t("pet.adopt"))}
                   title={t("pet.adopt")}
                 >
-                  ❤️ {t("pet.adopt")} {cap1(name)}
+                  📩 {t("pet.adopt")}
                 </button>
               </>
             )}

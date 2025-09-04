@@ -9,7 +9,7 @@ import ProfilePage from "../components/ProfileComponent/ProfilePageComponent";
 import PrivateRoute from "./routes/PrivateRoute";
 import PublicLayout from "../layouts/PublicLayout";
 import LandingHome from "../pages/LandingHome/LandingHomeComponent";
-import SearchByLocation from "../components/SearchByLocation/SearchByLocation";
+import SearchByLocation from "../pages/SearchByLocation/SearchByLocation";
 import PetDetails from "../pages/PetDetailsPage/PetDetailsPage";
 import { useEffect } from "react";
 import RegisterUserComponent from "../components/RegisterComponent/RegisterUserComponent";

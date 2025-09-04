@@ -65,7 +65,9 @@ const SearchByLocation = () => {
         setLoading(true);
         setErr("");
         const res = await fetch(`${API}/entity?active=true`, {
-          headers: { Authorization: `Bearer ${localStorage.getItem("token") || ""}` },
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
+          },
         });
         if (!res.ok) throw new Error(await res.text());
         const json = await res.json();
@@ -102,7 +104,9 @@ const SearchByLocation = () => {
   // 3) Filtrado por selección
   const entidadesFiltradas = useMemo(() => {
     if (!provincia) return [];
-    const enProvincia = entities.filter((e) => (e.province || "").trim() === provincia);
+    const enProvincia = entities.filter(
+      (e) => (e.province || "").trim() === provincia
+    );
     if (!municipio || municipio === "__toda__") return enProvincia;
     return enProvincia.filter((e) => (e.city || "").trim() === municipio);
   }, [entities, provincia, municipio]);
@@ -153,10 +157,16 @@ const SearchByLocation = () => {
 
           <Form.Group className="mb-3">
             <Form.Label>{t("locationSearch.province")}</Form.Label>
-            <Form.Select value={provincia} onChange={handleProvinciaChange} disabled={loading || !!err}>
+            <Form.Select
+              value={provincia}
+              onChange={handleProvinciaChange}
+              disabled={loading || !!err}
+            >
               <option value="">{t("locationSearch.selectProvince")}</option>
               {provincias.map((prov) => (
-                <option key={prov} value={prov}>{prov}</option>
+                <option key={prov} value={prov}>
+                  {prov}
+                </option>
               ))}
             </Form.Select>
           </Form.Group>
@@ -169,9 +179,13 @@ const SearchByLocation = () => {
               disabled={!provincia || loading || !!err}
             >
               <option value="">{t("locationSearch.selectCity")}</option>
-              <option value="__toda__">{t("locationSearch.allProvince")}</option>
+              <option value="__toda__">
+                {t("locationSearch.allProvince")}
+              </option>
               {(municipiosPorProvincia[provincia] || []).map((mun) => (
-                <option key={mun} value={mun}>{mun}</option>
+                <option key={mun} value={mun}>
+                  {mun}
+                </option>
               ))}
             </Form.Select>
           </Form.Group>
@@ -204,14 +218,19 @@ const SearchByLocation = () => {
                     return (
                       <li
                         key={e._id}
-                        className={`list-group-item list-group-item-action ${!coords ? "disabled" : ""}`}
-                        onClick={() => coords && centrarEnAsociacion(coords, index)}
+                        className={`list-group-item list-group-item-action ${
+                          !coords ? "disabled" : ""
+                        }`}
+                        onClick={() =>
+                          coords && centrarEnAsociacion(coords, index)
+                        }
                         style={{ cursor: coords ? "pointer" : "not-allowed" }}
                         title={!coords ? "Sin coordenadas" : e.name}
                       >
                         <div className="fw-semibold">{e.name}</div>
                         <div className="small text-muted">
-                          {e.full_address || `${e.street || ""} ${e.street_number || ""}`.trim()}
+                          {e.full_address ||
+                            `${e.street || ""} ${e.street_number || ""}`.trim()}
                         </div>
                       </li>
                     );
@@ -224,7 +243,11 @@ const SearchByLocation = () => {
 
         {/* Mapa */}
         <div className="col-md-8 p-0 d-none d-md-block">
-          <MapContainer center={posicion} zoom={zoom} style={{ height: "100%", width: "100%" }}>
+          <MapContainer
+            center={posicion}
+            zoom={zoom}
+            style={{ height: "100%", width: "100%" }}
+          >
             <MapaControlador centro={posicion} zoom={zoom} />
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a>'
@@ -243,11 +266,33 @@ const SearchByLocation = () => {
                 >
                   <Popup>
                     <div className="text-center">
-                      <strong>{e.name}</strong>
-                      {e.full_address ? <div className="small mt-1">{e.full_address}</div> : null}
+                      {/* Logo pequeño */}
+                      {e.logo && (
+                        <img
+                          src={`${API}${e.logo}`} // Ajusta API si usas rutas relativas
+                          alt={e.name}
+                          className="mb-2  border"
+                          style={{
+                            
+                            height: 50,
+                            objectFit: "cover",
+                            backgroundColor: "#fff",
+                          }}
+                        />
+                      )}
+
+                      {/* Nombre */}
+                      <strong className="ms-3">{e.name}</strong>
+
+                      {/* Dirección */}
+                      {e.full_address ? (
+                        <div className="small mt-1">{e.full_address}</div>
+                      ) : null}
                       <br />
+
+                      {/* Botón */}
                       <Link
-                        to="/"
+                        to={`/shelter/${e.slug}`}
                         state={{ associationId: e._id }}
                         className="btn btn-sm btn-primary mt-2"
                       >
