@@ -22,6 +22,7 @@ import NewAnimalComponent from "../components/NewAnimalComponent/NewAnimalCompon
 import { LoadScript } from "@react-google-maps/api";
 import MyAnimals from "../components/MyAnimals/MyAnimals";
 import EditAnimalComponent from "../components/EditAnimalComponent/EditAnimalComponent";
+import ShelterPage from "../pages/ShelterPage/ShelterPageComponent";
 
 function App() {
   useEffect(() => {
@@ -44,6 +45,10 @@ function App() {
             <Route path="/pet/:id" element={<PetDetails />} />
             <Route path="/search-location" element={<SearchByLocation />} />
             <Route path="/favourites" element={<FavoritePets />} />
+            <Route
+              path="/shelter/:shelter_id/animals"
+              element={<ShelterPage />}
+            />
           </Route>
 
           <Route path="/register" element={<RegisterPageComponent />} />

@@ -632,6 +632,18 @@ const PetDetails = () => {
               </Link>
             )}
 
+            {/* 🔹 Nuevo botón: ver animales del refugio */}
+            {shelter_id && (
+              <Link
+                to={`/shelter/${shelter_id?._id || shelter_id}/animals`}
+                state={{ shelter_id: shelter_id?._id || shelter_id }}
+                className="btn btn-outline-primary w-md-auto"
+              >
+                🐾{" "}
+                {t("pet.viewShelterAnimals") || "Ver más animales del refugio"}
+              </Link>
+            )}
+
             {!showNothing && showContactButtons && (
               <>
                 <button
