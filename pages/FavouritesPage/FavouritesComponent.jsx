@@ -261,20 +261,22 @@ const FavoritePets = () => {
 
   /* ------------------------------- status counts ---------------------------- */
   const statusCounts = useMemo(() => {
-    const counts = {
-      all: 0,
-      [STATUS.AVAILABLE]: 0,
-      [STATUS.RESERVED]: 0,
-      [STATUS.ADOPTED]: 0,
-      [STATUS.MEDICAL]: 0,
-      [STATUS.DRAFT]: 0,
-    };
+    let available = 0;
+    let tempUnavailable = 0;
+    let notAvailable = 0;
+
     animals.forEach((a) => {
-      counts.all++;
-      const s = typeof a.status === "number" ? a.status : STATUS.DRAFT;
-      counts[s] = (counts[s] || 0) + 1;
+      const s = Number(a?.status);
+      if (s === STATUS.AVAILABLE) {
+        available++;
+      } else if (s === STATUS.RESERVED || s === STATUS.MEDICAL) {
+        tempUnavailable++;
+      } else {
+        notAvailable++;
+      }
     });
-    return counts;
+
+    return { available, tempUnavailable, notAvailable, all: animals.length };
   }, [animals]);
 
   const filtered = useMemo(() => {
@@ -291,8 +293,25 @@ const FavoritePets = () => {
       );
     }
 
-    if (status !== "")
-      list = list.filter((a) => Number(a?.status) === Number(status));
+    if (status !== "") {
+      if (status === "available") {
+        list = list.filter((a) => Number(a?.status) === STATUS.AVAILABLE);
+      } else if (status === "temp_unavailable") {
+        list = list.filter(
+          (a) =>
+            Number(a?.status) === STATUS.RESERVED ||
+            Number(a?.status) === STATUS.MEDICAL
+        );
+      } else if (status === "not_available") {
+        list = list.filter(
+          (a) =>
+            ![STATUS.AVAILABLE, STATUS.RESERVED, STATUS.MEDICAL].includes(
+              Number(a?.status)
+            )
+        );
+      }
+    }
+
     if (speciesId)
       list = list.filter(
         (a) => String(a?.species_id?._id || a?.species_id) === speciesId
@@ -382,26 +401,25 @@ const FavoritePets = () => {
       key: "",
       label: t("common.allmyfav") || "Todos",
       count: statusCounts.all,
+      bs: "secondary",
     },
     {
-      key: STATUS.AVAILABLE,
-      label: t(STATUS_TKEY[STATUS.AVAILABLE], "Disponible"),
-      count: statusCounts[STATUS.AVAILABLE] || 0,
+      key: "available",
+      label: t("animals.status.available", "Disponible"),
+      count: statusCounts.available,
+      bs: "success",
     },
     {
-      key: STATUS.RESERVED,
-      label: t(STATUS_TKEY[STATUS.RESERVED], "En proceso"),
-      count: statusCounts[STATUS.RESERVED] || 0,
+      key: "temp_unavailable",
+      label: t("animals.temp_unavailable", "Temporalmente no disponible"),
+      count: statusCounts.tempUnavailable,
+      bs: "warning",
     },
     {
-      key: STATUS.ADOPTED,
-      label: t(STATUS_TKEY[STATUS.ADOPTED], "Adoptado"),
-      count: statusCounts[STATUS.ADOPTED] || 0,
-    },
-    {
-      key: STATUS.MEDICAL,
-      label: t(STATUS_TKEY[STATUS.MEDICAL], "Médico"),
-      count: statusCounts[STATUS.MEDICAL] || 0,
+      key: "not_available",
+      label: t("animals.unavailable_cta", "No disponible"),
+      count: statusCounts.notAvailable,
+      bs: "danger",
     },
   ];
 
@@ -441,16 +459,11 @@ const FavoritePets = () => {
           return (
             <Badge
               key={String(p.key)}
-              bg={active ? ui.bs : "light"}
+              bg={active ? p.bs : "light"}
               text={active ? "light" : "dark"}
               style={{ cursor: "pointer" }}
-              onClick={() => setStatus(String(p.key))}
+              onClick={() => setStatus(p.key)}
               className="py-2 px-3"
-              title={
-                t("general.filterBy", { defaultValue: "Filtrar por" }) +
-                " " +
-                p.label
-              }
             >
               {p.label} <span className="ms-2">{p.count}</span>
             </Badge>
