@@ -46,7 +46,7 @@ function App() {
             <Route path="/search-location" element={<SearchByLocation />} />
             <Route path="/favourites" element={<FavoritePets />} />
             <Route
-              path="/shelter/:shelter_id/animals"
+              path="/shelter/:shelter_slug"
               element={<ShelterPage />}
             />
           </Route>

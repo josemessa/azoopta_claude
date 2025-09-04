@@ -231,7 +231,7 @@ const PetDetails = () => {
     ? images.map(absImageUrl).filter(Boolean)
     : ["https://via.placeholder.com/1200x800?text=A+Z+O+O+P+T+A"];
   const mainImage = imageUrls[currentImageIndex] || imageUrls[0];
-
+console.log(imageUrls)
   // Idioma actual
   const lang = i18n.language?.startsWith("en") ? "en" : "es";
 
@@ -633,7 +633,7 @@ const PetDetails = () => {
             )}
 
             {/* 🔹 Nuevo botón: ver animales del refugio */}
-            {shelter_id && (
+            {shelter_id && !canEdit &&(
               <Link
                 to={`/shelter/${shelter_id?._id || shelter_id}/animals`}
                 state={{ shelter_id: shelter_id?._id || shelter_id }}

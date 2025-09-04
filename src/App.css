@@ -109,7 +109,9 @@
   margin-bottom: 14px;
   display: flex; align-items: center;
 }
-
+main{
+  padding: 1.5rem;
+}
 /* Inputs modernos */
 .modern-input {
   border-radius: 10px;
@@ -160,4 +162,27 @@
 /* Utilidades pequeñas */
 .object-fit-contain { object-fit: contain; }
 
+/* Ajustar el texto de lectura */
+.read-cell {
+  white-space: pre-wrap;       /* Respeta saltos de línea */
+  word-break: break-word;      /* Rompe palabras largas */
+  overflow-wrap: break-word;   /* Ajuste extra para compatibilidad */
+}
 
+/* Ajustar el textarea */
+textarea.form-control {
+  resize: vertical;            /* Solo permite redimensionar verticalmente */
+  min-height: 100px;
+  max-height: 300px;
+  overflow-y: auto;            /* Scroll si es muy largo */
+  word-break: break-word;
+}
+
+@media (max-width: 576px) {
+  main {
+   padding:0 ;
+  }
+  .card{
+    padding: 0;
+}
+}

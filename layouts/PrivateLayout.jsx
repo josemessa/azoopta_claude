@@ -89,7 +89,7 @@ const PrivateLayout = () => {
           </div>
         </nav>
 
-        <main className="p-4 flex-grow-1 bg-light">
+        <main className=" flex-grow-1 bg-light">
           <Outlet />
         </main>
       </div>

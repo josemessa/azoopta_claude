@@ -10,7 +10,6 @@ import { useParams, useNavigate } from "react-router-dom";
 
 const API = "http://localhost:3001";
 
-
 const fileToBase64 = (file) =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -252,7 +251,7 @@ const EditAnimalComponent = () => {
     message: "",
     variant: "danger",
   });
-  
+
   const showToast = (message, variant = "danger") => {
     setToast({ show: true, message, variant });
     setTimeout(() => setToast({ show: false, message: "", variant }), 3000);
@@ -837,14 +836,23 @@ const EditAnimalComponent = () => {
                       <h6>
                         {t("pet.description", { defaultValue: "Descripción" })}
                       </h6>
-                      <div className="p-3 h-100">
-                        <Field
-                          as="textarea"
-                          name="description"
-                          className="form-control"
-                          rows="8"
-                          maxLength={500}
-                        />
+                      <div className="p-3">
+                        <Field name="description">
+                          {({ field, form }) => (
+                            <textarea
+                              {...field}
+                              rows={3}
+                              className="form-control"
+                              placeholder={t("pet.description")}
+                              style={{ overflow: "hidden", resize: "none" }}
+                              onInput={(e) => {
+                                // auto-resize
+                                e.target.style.height = "auto";
+                                e.target.style.height = `${e.target.scrollHeight}px`;
+                              }}
+                            />
+                          )}
+                        </Field>
                         <div className="form-text">
                           {t("pet.description_help", {
                             defaultValue:

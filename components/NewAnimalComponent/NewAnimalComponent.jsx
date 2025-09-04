@@ -310,7 +310,7 @@ const NewAnimalComponent = () => {
                             />
                             <label htmlFor="name">{t("pet.name")}</label>
                           </div>
-                        </div>                      
+                        </div>
 
                         {/* Especie */}
                         <div className="col-12 col-md-4">
@@ -433,7 +433,7 @@ const NewAnimalComponent = () => {
                             </label>
                           </div>
                         </div>
-                          {/* Fecha llegada */}
+                        {/* Fecha llegada */}
                         <div className="col-12 col-md-2">
                           <div className="form-floating">
                             <Field
@@ -583,19 +583,26 @@ const NewAnimalComponent = () => {
 
                       <hr className="my-4" />
                       <h6>{t("pet.description") || "Descripción"}</h6>
-                      <div className="p-3 h-100">
-                        <Field
-                          as="textarea"
-                          name="description"
-                          className="form-control"
-                          rows="8"
-                          maxLength={500}
-                        />
-                        <div className="form-text">
-                          {t("pet.description_help") ||
-                            "Cuenta su carácter, rutinas, miedos o necesidades."}
-                        </div>
-                      </div>
+                      <Field name="description">
+                        {({ field, form }) => (
+                          <textarea
+                            {...field}
+                            rows={3} 
+                            className="form-control"
+                            placeholder={t("pet.description")}
+                            style={{ overflow: "hidden", resize: "none" }}
+                            onInput={(e) => {
+                              // auto-resize
+                              e.target.style.height = "auto";
+                              e.target.style.height = `${e.target.scrollHeight}px`;
+                            }}
+                          />
+                        )}
+                      </Field>
+                      <small className="form-text">
+                        {t("pet.description_help") ||
+                          "Cuenta su carácter, rutinas, miedos o necesidades."}
+                      </small>
                     </div>
                   </div>
 

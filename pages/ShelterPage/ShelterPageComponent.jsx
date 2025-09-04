@@ -106,17 +106,19 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
 
   // Determinar shelterId (prop > state > params > query)
   const qParams = new URLSearchParams(location.search);
-  const shelterId =
+  const shelterSlug =
     shelterIdProp ||
-    location.state?.shelter_id ||
-    params.shelter_id ||
-    qParams.get("shelter_id") ||
-    ""; // <- si falta, mostrará aviso
+    location.state?.shelter_slug ||
+    params.shelter_slug ||
+    qParams.get("shelter_slug") ||
+    "";
 
   // Datos
   const [animals, setAnimals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
+  const [shelter, setShelter] = useState(null);
+  const [loadingShelter, setLoadingShelter] = useState(true);
 
   // UI
   const [view, setView] = useState("grid"); // grid | list
@@ -139,13 +141,38 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
   const [pageSize, setPageSize] = useState(18);
   const [total, setTotal] = useState(0);
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  // Carga datos del refugio
+  useEffect(() => {
+    let cancel = false;
+    (async () => {
+      if (!shelterSlug) {
+        setLoadingShelter(false);
+        return;
+      }
+      try {
+        setLoadingShelter(true);
+        const res = await fetchJSON(`${API}/entity/slug/${shelterSlug}`);
+        if (!cancel) {
+          setShelter(res); // el endpoint devuelve datos del refugio
+        }
+      } catch (e) {
+        console.error(e);
+        if (!cancel) setShelter(null);
+      } finally {
+        if (!cancel) setLoadingShelter(false);
+      }
+    })();
+    return () => {
+      cancel = true;
+    };
+  }, [shelterSlug]);
 
   // Carga desde API con filtros en querystring
   useEffect(() => {
     let cancel = false;
     (async () => {
-      if (!shelterId) {
-        setErr("Falta shelter_id");
+      if (!shelterSlug) {
+        +setErr("Falta shelter_slug");
         setAnimals([]);
         setLoading(false);
         return;
@@ -155,7 +182,7 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
         setErr("");
 
         const qs = new URLSearchParams();
-        qs.set("shelter_id", shelterId);
+        qs.set("shelter_slug", shelterSlug);
         if (text.trim()) qs.set("q", text.trim());
         if (status !== "") qs.set("status", String(status));
         if (speciesId) qs.set("species_id", speciesId);
@@ -168,7 +195,11 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
 
         const r = await fetchJSON(`${API}/animals?${qs.toString()}`);
         const data = unwrap(r) ?? r?.data; // tu controlador devuelve {data, pagination}
-        const items = Array.isArray(r?.data) ? r.data : Array.isArray(data) ? data : [];
+        const items = Array.isArray(r?.data)
+          ? r.data
+          : Array.isArray(data)
+          ? data
+          : [];
         const pag = r?.pagination || {};
         if (!cancel) {
           setAnimals(items);
@@ -177,7 +208,9 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
       } catch (e) {
         console.error(e);
         if (!cancel)
-          setErr(t("animals.loadError") || "No se pudieron cargar los animales.");
+          setErr(
+            t("animals.loadError") || "No se pudieron cargar los animales."
+          );
       } finally {
         if (!cancel) setLoading(false);
       }
@@ -186,17 +219,32 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
       cancel = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shelterId, text, status, speciesId, breedId, sizeId, ageMin, ageMax, page, pageSize]);
+  }, [
+    shelterSlug,
+    text,
+    status,
+    speciesId,
+    breedId,
+    sizeId,
+    ageMin,
+    ageMax,
+    page,
+    pageSize,
+  ]);
 
   // Reordenación local (el backend ya ordena por createdAt desc por defecto)
   const sorted = useMemo(() => {
     const list = animals.slice();
     switch (sortBy) {
       case SORTS.NAME_ASC:
-        list.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+        list.sort((a, b) =>
+          String(a.name || "").localeCompare(String(b.name || ""))
+        );
         break;
       case SORTS.NAME_DESC:
-        list.sort((a, b) => String(b.name || "").localeCompare(String(a.name || "")));
+        list.sort((a, b) =>
+          String(b.name || "").localeCompare(String(a.name || ""))
+        );
         break;
       case SORTS.AGE_ASC:
         list.sort((a, b) => (a.age ?? Infinity) - (b.age ?? Infinity));
@@ -234,7 +282,9 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
         label: labelFrom(a.species_id, lang),
       });
     });
-    return Array.from(map.values()).sort((x, y) => x.label.localeCompare(y.label));
+    return Array.from(map.values()).sort((x, y) =>
+      x.label.localeCompare(y.label)
+    );
   }, [sorted, lang]);
 
   const breedOptions = useMemo(() => {
@@ -247,7 +297,9 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
         label: labelFrom(a.breed_id, lang),
       });
     });
-    return Array.from(map.values()).sort((x, y) => x.label.localeCompare(y.label));
+    return Array.from(map.values()).sort((x, y) =>
+      x.label.localeCompare(y.label)
+    );
   }, [sorted, lang]);
 
   const sizeOptions = useMemo(() => {
@@ -260,142 +312,73 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
         label: labelFrom(a.size_id, lang),
       });
     });
-    return Array.from(map.values()).sort((x, y) => x.label.localeCompare(y.label));
+    return Array.from(map.values()).sort((x, y) =>
+      x.label.localeCompare(y.label)
+    );
   }, [sorted, lang]);
-
-  // Contadores por estado (del lote actual)
-  const statusCounts = useMemo(() => {
-    const counts = {
-      all: total,
-      [STATUS.AVAILABLE]: 0,
-      [STATUS.RESERVED]: 0,
-      [STATUS.ADOPTED]: 0,
-      [STATUS.MEDICAL]: 0,
-      [STATUS.DRAFT]: 0,
-    };
-    animals.forEach((a) => {
-      const s = typeof a.status === "number" ? a.status : STATUS.DRAFT;
-      counts[s] = (counts[s] || 0) + 1;
-    });
-    return counts;
-  }, [animals, total]);
 
   // Reset paginación cuando cambian filtros que afectan al backend
   useEffect(() => {
     setPage(1);
-  }, [text, status, speciesId, breedId, sizeId, ageMin, ageMax, pageSize, shelterId]);
-
-  // Pills de estado
-  const statusPills = [
-    {
-      key: "",
-      label: t("common.all") || "Todos",
-      count: statusCounts.all,
-    },
-    {
-      key: STATUS.AVAILABLE,
-      label: t(STATUS_TKEY[STATUS.AVAILABLE], "Disponible"),
-      count: statusCounts[STATUS.AVAILABLE] || 0,
-    },
-    {
-      key: STATUS.RESERVED,
-      label: t(STATUS_TKEY[STATUS.RESERVED], "En proceso"),
-      count: statusCounts[STATUS.RESERVED] || 0,
-    },
-    {
-      key: STATUS.ADOPTED,
-      label: t(STATUS_TKEY[STATUS.ADOPTED], "Adoptado"),
-      count: statusCounts[STATUS.ADOPTED] || 0,
-    },
-    {
-      key: STATUS.MEDICAL,
-      label: t(STATUS_TKEY[STATUS.MEDICAL], "Médico"),
-      count: statusCounts[STATUS.MEDICAL] || 0,
-    },
-  ];
+  }, [text, status, speciesId, breedId, sizeId, ageMin, ageMax, pageSize]);
 
   return (
     <div className="container mt-4">
-      <div className="d-flex align-items-center justify-content-between mb-3">
-        <h3 className="mb-0">
-          {t("animals.shelter.title", "Animales del refugio")}
-        </h3>
-        <ButtonGroup aria-label="view">
-          <ToggleButton
-            id="view-grid"
-            type="radio"
-            variant={view === "grid" ? "primary" : "outline-primary"}
-            value="grid"
-            checked={view === "grid"}
-            onChange={() => setView("grid")}
-          >
-            <BsGrid3X3GapFill />
-          </ToggleButton>
-          <ToggleButton
-            id="view-list"
-            type="radio"
-            variant={view === "list" ? "primary" : "outline-primary"}
-            value="list"
-            checked={view === "list"}
-            onChange={() => setView("list")}
-          >
-            <BsListUl />
-          </ToggleButton>
-        </ButtonGroup>
-      </div>
+      {/* 🔹 Bloque info refugio */}
+      {loadingShelter ? (
+        <div className="mb-4 text-center text-muted">
+          {t("shelter.loading", "Cargando datos del refugio...")}
+        </div>
+      ) : shelter ? (
+        <div className="p-4 mb-4 border rounded bg-light shadow-sm">
+          <Row className="align-items-center g-3">
+            {/* Logo */}
+            {shelter.logo && (
+              <Col xs="auto">
+                <img
+                  src={`${API}${shelter.logo}`}
+                  alt={shelter.name}
+                  className="rounded-circle border"
+                  style={{
+                    width: 100,
+                    height: 100,
+                    objectFit: "cover",
+                    background: "#fff",
+                  }}
+                />
+              </Col>
+            )}
+            {/* Datos */}
+            <Col>
+              <h2 className="mb-2 fw-bold text-primary">{shelter.name}</h2>
+              {shelter.full_address && (
+                <p className="mb-1">
+                  <strong>{t("shelter.address", "Dirección")}:</strong>{" "}
+                  {shelter.full_address}
+                </p>
+              )}
+              {shelter.phone && (
+                <p className="mb-1">
+                  <strong>{t("shelter.phone", "Teléfono")}:</strong>{" "}
+                  {shelter.phone}
+                </p>
+              )}
+              {shelter.email && (
+                <p className="mb-0">
+                  <strong>{t("shelter.email", "Email")}:</strong>{" "}
+                  {shelter.email}
+                </p>
+              )}
+            </Col>
+          </Row>
+        </div>
+      ) : (
+        <div className="mb-4 text-danger text-center">
+          {t("shelter.notFound", "No se encontraron datos del refugio.")}
+        </div>
+      )}
 
-      {/* Filtros rápidos por estado */}
-      <div className="mb-3 d-flex flex-wrap gap-2">
-        {statusPills.map((p) => {
-          const active = String(status) === String(p.key);
-          const ui = p.key === "" ? { bs: "secondary" } : statusBadge(p.key);
-          return (
-            <Badge
-              key={String(p.key)}
-              bg={active ? ui.bs : "light"}
-              text={active ? "light" : "dark"}
-              style={{ cursor: "pointer" }}
-              onClick={() => setStatus(String(p.key))}
-              className="py-2 px-3"
-              title={
-                t("general.filterBy", { defaultValue: "Filtrar por" }) +
-                " " +
-                p.label
-              }
-            >
-              {p.label} <span className="ms-2">{p.count}</span>
-            </Badge>
-          );
-        })}
-        {(status !== "" ||
-          text ||
-          speciesId ||
-          breedId ||
-          sizeId ||
-          ageMin !== "" ||
-          ageMax !== "") && (
-          <Button
-            size="sm"
-            variant="outline-secondary"
-            className="ms-auto"
-            onClick={() => {
-              setText("");
-              setStatus("");
-              setSpeciesId("");
-              setBreedId("");
-              setSizeId("");
-              setAgeMin("");
-              setAgeMax("");
-              setSortBy(SORTS.NEWEST);
-              setPageSize(18);
-            }}
-          >
-            {t("filters.clear") || "Limpiar filtros"}
-          </Button>
-        )}
-      </div>
-
-      {/* Barra de filtros */}
+      {/* 🔹 Barra de filtros */}
       <div className="p-3 border rounded-3 bg-primary mb-3">
         <Row className="g-2">
           <Col md={4}>
@@ -509,13 +492,39 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
               ))}
             </Form.Select>
           </Col>
-          <Col md="auto" className="d-flex align-items-center">
-            <div className="text-white small">
-              {t("filters.results", { defaultValue: "Resultados" })}:{" "}
-              <strong>{total}</strong>
-            </div>
-          </Col>
         </Row>
+      </div>
+
+      {/* 🔹 Controles debajo de filtros */}
+      <div className="d-flex justify-content-between align-items-center mb-3">
+        <div className="text-muted small">
+          {t("filters.showing", "Mostrando")}{" "}
+          <strong>{Math.min(page * pageSize, total)}</strong>{" "}
+          {t("filters.of", "de")} <strong>{total}</strong>{" "}
+          {t("filters.results", "resultados")}
+        </div>
+        <ButtonGroup aria-label="view">
+          <ToggleButton
+            id="view-grid"
+            type="radio"
+            variant={view === "grid" ? "primary" : "outline-primary"}
+            value="grid"
+            checked={view === "grid"}
+            onChange={() => setView("grid")}
+          >
+            <BsGrid3X3GapFill />
+          </ToggleButton>
+          <ToggleButton
+            id="view-list"
+            type="radio"
+            variant={view === "list" ? "primary" : "outline-primary"}
+            value="list"
+            checked={view === "list"}
+            onChange={() => setView("list")}
+          >
+            <BsListUl />
+          </ToggleButton>
+        </ButtonGroup>
       </div>
 
       {/* contenido */}
