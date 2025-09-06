@@ -71,7 +71,7 @@ const LandingHome = () => {
   const { userData } = useSelector((state) => state.auth || {});
   const token = localStorage.getItem("token") || "";
   const isAuthenticated = Boolean(token);
-  const isAdmin = userData?.role !== "admin";
+  const isEntity = userData?.role !== "entity";
 
   // UI
   const [showModal, setShowModal] = useState(false);
@@ -326,7 +326,7 @@ const LandingHome = () => {
             />
 
             {/* Botón favorito SEPARADO */}
-            {isAuthenticated && isAdmin && (
+            {isAuthenticated && isEntity && (
               <button
                 type="button"
                 className="position-absolute bottom-0 end-0 m-2 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"
@@ -460,7 +460,7 @@ const LandingHome = () => {
 
             {/* Botones */}
             <Col md="auto" className="d-flex gap-2">
-              {isAuthenticated && isAdmin && (
+              {isAuthenticated && isEntity && (
                 <Button
                   type="button"
                   variant="white"

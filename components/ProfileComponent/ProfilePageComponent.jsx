@@ -7,10 +7,13 @@ import defaultLogo from "../../src/assets/logo-noname.png";
 import { loginSuccess } from "../../src/redux/slices/authSlice";
 import { useNavigate } from "react-router-dom";
 import { GoogleMap, Marker } from "@react-google-maps/api";
+import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 
 /* ---------- Helpers para Google address_components ---------- */
 const getComp = (acs, type) =>
   (acs || []).find((c) => (c.types || []).includes(type))?.long_name || "";
+
+const fetchJSON = useAuthFetchJSON(showToast);
 
 const parseAddressComponents = (acs) => ({
   street: getComp(acs, "route"),
@@ -210,7 +213,7 @@ const ProfilePage = () => {
                 );
                 if (logo) formData.append("logo", logo);
 
-                const response = await fetch(
+                const response = await fetchJSON(
                   `http://localhost:3001/entity/update/${userData._id}`,
                   {
                     method: "PUT",

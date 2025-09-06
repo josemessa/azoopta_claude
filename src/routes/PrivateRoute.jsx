@@ -13,11 +13,11 @@ const PrivateRoute = ({ children }) => {
   }, [userData, token]);
 
   const isAuthenticated = !!token && !!userData;
-  const isAdmin = userData?.role === "admin";
+  const isEntity = userData?.role === "entity";
 
   if (!readyToCheck) return <p>Esperando...</p>;
 
-  if (!isAuthenticated || !isAdmin) {
+  if (!isAuthenticated || !isEntity) {
     return <Navigate to="/" replace />;
   }
   return children;

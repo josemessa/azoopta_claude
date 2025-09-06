@@ -3,8 +3,8 @@ import { Formik, Form, Field } from "formik";
 import { useTranslation } from "react-i18next";
 import { useDropzone } from "react-dropzone";
 import { ReactSortable } from "react-sortablejs";
-import { usePrompt } from "../../customHooks/usePrompt";
 import { useSelector } from "react-redux";
+import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 
 const API = "http://localhost:3001";
 
@@ -16,15 +16,7 @@ const fileToBase64 = (file) =>
     reader.onerror = reject;
   });
 
-const fetchJSON = async (url, token) => {
-  const res = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem("token") || token}`,
-    },
-  });
-  if (!res.ok) throw new Error(`Error fetch: ${url}`);
-  return res.json();
-};
+const fetchJSON = useAuthFetchJSON(showToast);
 
 const NewAnimalComponent = () => {
   const { t } = useTranslation();
@@ -229,10 +221,7 @@ const NewAnimalComponent = () => {
             }}
           >
             {({ values, setFieldValue, dirty, resetForm }) => {
-              usePrompt(
-                "Tienes cambios sin guardar. ¿Seguro que quieres salir?",
-                dirty || previews.length > 0
-              );
+            
 
               useEffect(() => {
                 loadDependentCatalogs(values.species_id);

@@ -52,7 +52,7 @@ const LoginPageComponent = () => {
         localStorage.setItem("token", data.token);
   
         // 🔁 Redirección por rol
-        if (data.data.role === "admin") {
+        if (data.data.role === "entity") {
           navigate("/profile");
         } else if (data.data.role === "user") {
           navigate("/");

@@ -10,8 +10,8 @@ import Footer from "../common/Footer";
 import Navbar from "../common/NavbarPublic";
 
 // 🔹 Banners (mismos que en Landing)
- import bannerLeft from "../src/assets/banner_left.png";
- import bannerRight from "../src/assets/banner_right.png";
+import bannerLeft from "../src/assets/banner_left.png";
+import bannerRight from "../src/assets/banner_right.png";
 import bannerTop from "../src/assets/banner.gif";
 
 const PublicLayout = () => {
@@ -67,7 +67,7 @@ const PublicLayout = () => {
           setLoginMessage("");
           handleCloseLogin();
           const role = data.data.role;
-          if (role === "admin") navigate("/main");
+          if (role === "entity") navigate("/main");
           else if (role === "user") navigate("/");
         }, 1500);
       }
@@ -114,14 +114,14 @@ const PublicLayout = () => {
             </div>
 
             {/* Centro: aquí se inyectan las páginas */}
-            <div className="col-12 col-lg-8">
+            <div className="col-12 col-lg-10">
               <div className="">
                 <Outlet />
               </div>
             </div>
 
             {/* Publicidad derecha */}
-            <div className="d-none d-lg-block col-lg-2 p-0">
+            {/* <div className="d-none d-lg-block col-lg-2 p-0">
               <div className="position-sticky" style={{ top: 80 }}>
                 <img
                    src={bannerRight}
@@ -129,7 +129,7 @@ const PublicLayout = () => {
                   style={{ width: "100%", height: "auto", display: "block" }}
                 />
               </div>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

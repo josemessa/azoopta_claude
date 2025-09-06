@@ -19,24 +19,13 @@ import { Link } from "react-router-dom";
 import { FaHeart } from "react-icons/fa";
 import { BsGrid3X3GapFill, BsListUl } from "react-icons/bs";
 import notfound from "../../src/assets/notfound.png";
+import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 
 const API = "http://localhost:3001";
 
 /* ------------------------------- helpers http ------------------------------- */
-const fetchJSON = async (url, opts = {}) => {
-  const res = await fetch(url, {
-    ...opts,
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
-      ...(opts.headers || {}),
-      ...(opts.method && opts.method !== "GET" && opts.body
-        ? { "Content-Type": "application/json" }
-        : {}),
-    },
-  });
-  if (!res.ok) throw new Error((await res.text()) || `HTTP ${res.status}`);
-  return res.json();
-};
+const fetchJSON = useAuthFetchJSON(showToast);
+
 const unwrap = (r) => (r && typeof r === "object" && "data" in r ? r.data : r);
 
 /* ------------------------------ domain helpers ------------------------------ */

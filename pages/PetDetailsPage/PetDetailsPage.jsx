@@ -268,7 +268,7 @@ const PetDetails = () => {
   const effectiveStatus = Number.isFinite(+status) ? +status : STATUS.DRAFT;
   const isVisiblePublic = effectiveStatus === STATUS.AVAILABLE;
 
-  const isAdmin = userData?.role === "admin";
+  const isEntity = userData?.role === "entity";
   const userShelterId =
     userData?.entity_id ||
     userData?.shelter_id ||
@@ -280,10 +280,10 @@ const PetDetails = () => {
     userShelterId &&
     petShelterId &&
     String(userShelterId) === String(petShelterId);
-  const canEdit = isAdmin && sameShelter;
+  const canEdit = isEntity && sameShelter;
 
-  const showContactButtons = !isAdmin && isVisiblePublic;
-  const showNothing = isAdmin && !sameShelter;
+  const showContactButtons = !isEntity && isVisiblePublic;
+  const showNothing = isEntity && !sameShelter;
 
   const imageUrls = images.length
     ? images.map(absImageUrl).filter(Boolean)
@@ -432,7 +432,7 @@ const PetDetails = () => {
           <Card.Body>
             <Card.Title className="mb-3 text-center fs-3 fw-bold d-flex justify-content-center align-items-center gap-3">
               {cap1(name, lang === "en" ? "en-US" : "es-ES")}
-              {!isAdmin && isAuthenticated && (
+              {!isEntity && isAuthenticated && (
                 <button
                   type="button"
                   className="ms-1 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"

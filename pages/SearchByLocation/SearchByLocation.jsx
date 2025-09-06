@@ -125,7 +125,7 @@ const SearchByLocation = () => {
   if (!isLoaded) return <div>Cargando mapa...</div>;
 
   return (
-    <div className="container-fluid mt-4">
+    <div className="container-fluid">
       <div className="row mb-5" style={{ minHeight: "80vh" }}>
         {/* Filtros */}
         <div className="col-md-4 bg-primary text-white p-4 border-end d-flex flex-column">

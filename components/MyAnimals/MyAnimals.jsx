@@ -15,22 +15,12 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import notfound from "../../src/assets/notfound.png";
+import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 
 const API = "http://localhost:3001";
 
 // --- helpers ---
-const fetchJSON = async (url, opts = {}) => {
-  const res = await fetch(url, {
-    ...opts,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
-      ...(opts.headers || {}),
-    },
-  });
-  if (!res.ok) throw new Error((await res.text()) || `HTTP ${res.status}`);
-  return res.json();
-};
+const fetchJSON = useAuthFetchJSON(showToast);
 
 const labelByLang = (obj, lang) =>
   lang === "en" ? obj?.name_en || obj?.name_es || "-" : obj?.name_es || obj?.name_en || "-";

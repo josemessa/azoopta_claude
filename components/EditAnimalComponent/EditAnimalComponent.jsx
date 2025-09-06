@@ -4,7 +4,6 @@ import { Formik, Form, Field } from "formik";
 import { useTranslation } from "react-i18next";
 import { useDropzone } from "react-dropzone";
 import { ReactSortable } from "react-sortablejs";
-import { usePrompt } from "../../customHooks/usePrompt";
 import { useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router-dom";
 
@@ -18,17 +17,8 @@ const fileToBase64 = (file) =>
     reader.onerror = reject;
   });
 
-const authFetchJSON = async (url, options = {}) => {
-  const res = await fetch(url, {
-    ...options,
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
-      ...(options.headers || {}),
-    },
-  });
-  if (!res.ok) throw new Error((await res.text()) || `HTTP ${res.status}`);
-  return res.json();
-};
+const fetchJSON = usefetchJSON(showToast);
+
 
 // === Estados ===
 const STATUS = Object.freeze({
@@ -115,8 +105,8 @@ const EditAnimalComponent = () => {
     (async () => {
       try {
         const [spRes, szRes] = await Promise.all([
-          authFetchJSON(`${API}/species?active=true`),
-          authFetchJSON(`${API}/sizes?active=true`),
+          fetchJSON(`${API}/species?active=true`),
+          fetchJSON(`${API}/sizes?active=true`),
         ]);
         setSpeciesOpts(
           (spRes.data || spRes || []).map((s) => ({
@@ -149,7 +139,7 @@ const EditAnimalComponent = () => {
       return;
     }
     try {
-      const bRes = await authFetchJSON(
+      const bRes = await fetchJSON(
         `${API}/breeds?species_id=${species_id}&active=true`
       );
       const breeds = bRes?.data || bRes || [];
@@ -178,7 +168,7 @@ const EditAnimalComponent = () => {
     (async () => {
       try {
         setLoading(true);
-        const res = await authFetchJSON(`${API}/animals/${id}`);
+        const res = await fetchJSON(`${API}/animals/${id}`);
         const a = res.data || res;
 
         const statusValue =
@@ -456,13 +446,7 @@ const EditAnimalComponent = () => {
             onSubmit={handleSubmit}
           >
             {({ values, setFieldValue, dirty, isSubmitting }) => {
-              usePrompt(
-                t("common.unsaved_changes", {
-                  defaultValue:
-                    "Tienes cambios sin guardar. ¿Seguro que quieres salir?",
-                }),
-                dirty || previews.length > 0
-              );
+            
 
               // Dropzone
               const handleDrop = async (acceptedFiles) => {
