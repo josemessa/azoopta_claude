@@ -16,19 +16,28 @@ import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import notfound from "../../src/assets/notfound.png";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
+import { useToast } from "../../src/customHooks/useToast";
+
 
 const API = "http://localhost:3001";
 
 // --- helpers ---
-const fetchJSON = useAuthFetchJSON(showToast);
 
 const labelByLang = (obj, lang) =>
-  lang === "en" ? obj?.name_en || obj?.name_es || "-" : obj?.name_es || obj?.name_en || "-";
+  lang === "en"
+    ? obj?.name_en || obj?.name_es || "-"
+    : obj?.name_es || obj?.name_en || "-";
 
 const fmtYears = (n, lang = "es") => {
   if (n == null) return "";
   const v = Number(n);
-  return lang === "en" ? (v === 1 ? `${v} year` : `${v} years`) : v === 1 ? `${v} año` : `${v} años`;
+  return lang === "en"
+    ? v === 1
+      ? `${v} year`
+      : `${v} years`
+    : v === 1
+    ? `${v} año`
+    : `${v} años`;
 };
 
 const cap1 = (s, locale = "es-ES") => {
@@ -94,6 +103,8 @@ const MyAnimals = () => {
   const { t } = useTranslation();
   const lang = useSelector((state) => state.language?.lang || "es");
   const { userData } = useSelector((state) => state.auth || {});
+  const showToast = useToast();
+    const fetchJSON = useAuthFetchJSON(showToast);
 
   // shelter id robusto
   const payload = getTokenPayload();
@@ -153,7 +164,8 @@ const MyAnimals = () => {
     const name = labelByLang(ageCat, lang);
     const { min_years: min, max_years: max } = ageCat;
     let range = "";
-    if (min != null && max != null) range = `${fmtYears(min, lang)} – ${fmtYears(max, lang)}`;
+    if (min != null && max != null)
+      range = `${fmtYears(min, lang)} – ${fmtYears(max, lang)}`;
     else if (min != null) range = `≥ ${fmtYears(min, lang)}`;
     else if (max != null) range = `≤ ${fmtYears(max, lang)}`;
     return range ? `${name} (${range})` : name;
@@ -181,18 +193,28 @@ const MyAnimals = () => {
     (async () => {
       try {
         const agesURL = filtros.species
-          ? `${API}/ages?species_id=${encodeURIComponent(filtros.species)}&active=true`
+          ? `${API}/ages?species_id=${encodeURIComponent(
+              filtros.species
+            )}&active=true`
           : `${API}/ages?active=true&scope=global`;
         const promises = [fetchJSON(agesURL)];
         if (filtros.species) {
           promises.push(
-            fetchJSON(`${API}/breeds?species_id=${encodeURIComponent(filtros.species)}&active=true`)
+            fetchJSON(
+              `${API}/breeds?species_id=${encodeURIComponent(
+                filtros.species
+              )}&active=true`
+            )
           );
         }
         const [ag, br] = await Promise.all(promises);
-        setBreedOpts(filtros.species ? (Array.isArray(br) ? br : br?.data || []) : []);
+        setBreedOpts(
+          filtros.species ? (Array.isArray(br) ? br : br?.data || []) : []
+        );
         const _ages = Array.isArray(ag) ? ag : ag?.data || [];
-        _ages.sort((a, b) => (a.min_years ?? -Infinity) - (b.min_years ?? -Infinity));
+        _ages.sort(
+          (a, b) => (a.min_years ?? -Infinity) - (b.min_years ?? -Infinity)
+        );
         setAgeCatOpts(_ages);
       } catch (e) {
         console.error(e);
@@ -332,14 +354,19 @@ const MyAnimals = () => {
           <Form>
             <Row className="g-2 align-items-end justify-content-between">
               <Col xs={12} md={3} lg={3}>
-                <Form.Label className="mb-1">{t("filters.byname") || "Buscar"}</Form.Label>
+                <Form.Label className="mb-1">
+                  {t("filters.byname") || "Buscar"}
+                </Form.Label>
                 <InputGroup>
                   <Form.Control
                     type="text"
                     name="q"
                     value={filtros.q}
                     onChange={handleChange}
-                    placeholder={t("filters.searchnamePlaceholder") || "Nombre o descripción..."}
+                    placeholder={
+                      t("filters.searchnamePlaceholder") ||
+                      "Nombre o descripción..."
+                    }
                   />
                 </InputGroup>
               </Col>
@@ -430,7 +457,9 @@ const MyAnimals = () => {
 
               {/* 👇 NUEVO: filtro por status (default = 1) */}
               <Col xs={6} md={2} lg={2}>
-                <Form.Label className="mb-1">{t("animals.statusselect") || "Estado"}</Form.Label>
+                <Form.Label className="mb-1">
+                  {t("animals.statusselect") || "Estado"}
+                </Form.Label>
                 <Form.Select
                   name="status"
                   value={filtros.status}
@@ -438,11 +467,21 @@ const MyAnimals = () => {
                   className="bg-light text-dark"
                 >
                   <option value="">{t("filters.all")}</option>
-                  <option value={STATUS.AVAILABLE}>{statusLabel(STATUS.AVAILABLE)}</option>
-                  <option value={STATUS.RESERVED}>{statusLabel(STATUS.RESERVED)}</option>
-                  <option value={STATUS.ADOPTED}>{statusLabel(STATUS.ADOPTED)}</option>
-                  <option value={STATUS.MEDICAL}>{statusLabel(STATUS.MEDICAL)}</option>
-                  <option value={STATUS.DRAFT}>{statusLabel(STATUS.DRAFT)}</option>
+                  <option value={STATUS.AVAILABLE}>
+                    {statusLabel(STATUS.AVAILABLE)}
+                  </option>
+                  <option value={STATUS.RESERVED}>
+                    {statusLabel(STATUS.RESERVED)}
+                  </option>
+                  <option value={STATUS.ADOPTED}>
+                    {statusLabel(STATUS.ADOPTED)}
+                  </option>
+                  <option value={STATUS.MEDICAL}>
+                    {statusLabel(STATUS.MEDICAL)}
+                  </option>
+                  <option value={STATUS.DRAFT}>
+                    {statusLabel(STATUS.DRAFT)}
+                  </option>
                 </Form.Select>
               </Col>
 
@@ -482,8 +521,8 @@ const MyAnimals = () => {
           ) : totalItems != null ? (
             <>
               {t("common.showing", "Mostrando")} {animals.length ? startIdx : 0}
-              {animals.length ? `-${endIdx}` : ""} {t("common.of", "de")} {totalItems}{" "}
-              {t("common.results", "resultados")}
+              {animals.length ? `-${endIdx}` : ""} {t("common.of", "de")}{" "}
+              {totalItems} {t("common.results", "resultados")}
             </>
           ) : (
             <>
@@ -507,8 +546,15 @@ const MyAnimals = () => {
 
         {loading ? (
           <div className="d-flex justify-content-center align-items-center py-5">
-            <Spinner animation="border" role="status" variant="primary" size="lg">
-              <span className="visually-hidden">{t("common.loading") || "Cargando..."}</span>
+            <Spinner
+              animation="border"
+              role="status"
+              variant="primary"
+              size="lg"
+            >
+              <span className="visually-hidden">
+                {t("common.loading") || "Cargando..."}
+              </span>
             </Spinner>
           </div>
         ) : (
@@ -522,7 +568,8 @@ const MyAnimals = () => {
                   style={{ maxWidth: "500px", height: "auto" }}
                 />
                 <h5 className="text-center text-muted">
-                  {t("filters.noResults") || "¡Ups! No encontramos ningún peludo con esos filtros."}
+                  {t("filters.noResults") ||
+                    "¡Ups! No encontramos ningún peludo con esos filtros."}
                 </h5>
                 <p className="text-center text-secondary">
                   {t("filters.setFiltersAdmin") ||
@@ -558,8 +605,16 @@ const MyAnimals = () => {
                       >
                         {/* Banner de estado si NO es Disponible */}
                         {!isVisible && (
-                          <div className={`status-banner ${getStatusUI(statusNum).bg} text-white`}>
-                            <i className={`fa ${getStatusUI(statusNum).icon} me-1`} />
+                          <div
+                            className={`status-banner ${
+                              getStatusUI(statusNum).bg
+                            } text-white`}
+                          >
+                            <i
+                              className={`fa ${
+                                getStatusUI(statusNum).icon
+                              } me-1`}
+                            />
                             {statusLabel(statusNum)}
                           </div>
                         )}
@@ -626,26 +681,45 @@ const MyAnimals = () => {
       </div>
 
       {/* Modal imágenes */}
-      <Modal show={showModal} onHide={() => setShowModal(false)} centered size="lg">
+      <Modal
+        show={showModal}
+        onHide={() => setShowModal(false)}
+        centered
+        size="lg"
+      >
         <Modal.Header closeButton>
           <Modal.Title>
             {cap1(selectedPet?.name, lang === "en" ? "en-US" : "es-ES")}
           </Modal.Title>
         </Modal.Header>
         <Modal.Body className="p-0">
-          <Carousel interval={3000} indicators defaultActiveIndex={currentImageIndex}>
+          <Carousel
+            interval={3000}
+            indicators
+            defaultActiveIndex={currentImageIndex}
+          >
             {(selectedPet?.images || []).map((img, index) => {
-              const url = /^https?:\/\//i.test(img) ? img : `${API}/uploads/animals/${img}`;
+              const url = /^https?:\/\//i.test(img)
+                ? img
+                : `${API}/uploads/animals/${img}`;
               return (
                 <Carousel.Item key={index}>
                   <div
                     className="d-flex align-items-center justify-content-center bg-black"
-                    style={{ height: "70vh", maxHeight: "80vh", overflow: "hidden" }}
+                    style={{
+                      height: "70vh",
+                      maxHeight: "80vh",
+                      overflow: "hidden",
+                    }}
                   >
                     <img
                       src={url}
                       alt={`Imagen ${index + 1}`}
-                      style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }}
+                      style={{
+                        maxWidth: "100%",
+                        maxHeight: "100%",
+                        objectFit: "contain",
+                      }}
                     />
                   </div>
                 </Carousel.Item>

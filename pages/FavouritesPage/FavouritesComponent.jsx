@@ -20,14 +20,11 @@ import { FaHeart } from "react-icons/fa";
 import { BsGrid3X3GapFill, BsListUl } from "react-icons/bs";
 import notfound from "../../src/assets/notfound.png";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
+import { useToast } from "../../src/customHooks/useToast";
 
 const API = "http://localhost:3001";
-
 /* ------------------------------- helpers http ------------------------------- */
-const fetchJSON = useAuthFetchJSON(showToast);
-
 const unwrap = (r) => (r && typeof r === "object" && "data" in r ? r.data : r);
-
 /* ------------------------------ domain helpers ------------------------------ */
 const getId = (a) => String(a?._id ?? a?.id ?? "");
 const absImageUrl = (img) =>
@@ -46,7 +43,6 @@ const labelFrom = (obj, lang = "es") => {
   if (lang?.startsWith("en")) return obj.name_en || obj.name_es || "-";
   return obj.name_es || obj.name_en || "-";
 };
-
 /* ---------------------------------- status --------------------------------- */
 const STATUS = Object.freeze({
   DRAFT: 0,
@@ -76,7 +72,6 @@ const statusBadge = (s) => {
       return { bs: "secondary", icon: "fa-file-alt" };
   }
 };
-
 /* ---------------------------------- sorters -------------------------------- */
 const SORTS = {
   NAME_ASC: "NAME_ASC",
@@ -86,29 +81,26 @@ const SORTS = {
   NEWEST: "NEWEST",
   OLDEST: "OLDEST",
 };
-
 /* --------------------------------- component -------------------------------- */
 const FavoritePets = () => {
+  const showToast = useToast();  
+  const fetchJSON = useAuthFetchJSON(showToast);
   const { t, i18n } = useTranslation();
   const lang = i18n.language || "es";
-
   const [favoriteIds, setFavoriteIds] = useState([]);
   const [animals, setAnimals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
-
   // UI state
   const [view, setView] = useState("grid"); // 'grid' | 'list'
   const [showModal, setShowModal] = useState(false);
   const [selectedPet, setSelectedPet] = useState(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-
   // confirm remove
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmBusy, setConfirmBusy] = useState(false);
   const [confirmErr, setConfirmErr] = useState("");
   const [target, setTarget] = useState(null);
-
   // filters
   const [text, setText] = useState("");
   const [status, setStatus] = useState(""); // '' = all
@@ -118,11 +110,9 @@ const FavoritePets = () => {
   const [ageMin, setAgeMin] = useState("");
   const [ageMax, setAgeMax] = useState("");
   const [sortBy, setSortBy] = useState(SORTS.NEWEST);
-
   // pagination
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(18);
-
   /* ------------------------------- data loading ------------------------------ */
   useEffect(() => {
     let cancel = false;
@@ -130,7 +120,6 @@ const FavoritePets = () => {
       try {
         setLoading(true);
         setErr("");
-
         // 1) Traer IDs favoritos del usuario
         const favRes = await fetchJSON(`${API}/favorites`);
         const ids = Array.from(
@@ -138,12 +127,10 @@ const FavoritePets = () => {
         );
         if (cancel) return;
         setFavoriteIds(ids);
-
         if (!ids.length) {
           setAnimals([]);
           return;
         }
-
         // 2) Forma antigua (segura): traer animales uno-a-uno
         const pets = await Promise.all(
           ids.map(async (id) => {
@@ -173,14 +160,12 @@ const FavoritePets = () => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t]);
-
   /* -------------------------- remove favorite (confirm) -------------------------- */
   const askRemoveFavorite = (animal) => {
     setTarget(animal);
     setConfirmErr("");
     setConfirmOpen(true);
   };
-
   const confirmRemove = async () => {
     if (!target) return;
     const idStr = getId(target);
@@ -201,7 +186,6 @@ const FavoritePets = () => {
       setConfirmBusy(false);
     }
   };
-
   /* ----------------------------- options for UI ----------------------------- */
   const speciesOptions = useMemo(() => {
     const map = new Map();
@@ -217,7 +201,6 @@ const FavoritePets = () => {
       x.label.localeCompare(y.label)
     );
   }, [animals, lang]);
-
   const breedOptions = useMemo(() => {
     const map = new Map();
     animals.forEach((a) => {
@@ -232,7 +215,6 @@ const FavoritePets = () => {
       x.label.localeCompare(y.label)
     );
   }, [animals, lang]);
-
   const sizeOptions = useMemo(() => {
     const map = new Map();
     animals.forEach((a) => {
@@ -247,13 +229,11 @@ const FavoritePets = () => {
       x.label.localeCompare(y.label)
     );
   }, [animals, lang]);
-
   /* ------------------------------- status counts ---------------------------- */
   const statusCounts = useMemo(() => {
     let available = 0;
     let tempUnavailable = 0;
     let notAvailable = 0;
-
     animals.forEach((a) => {
       const s = Number(a?.status);
       if (s === STATUS.AVAILABLE) {
@@ -264,13 +244,10 @@ const FavoritePets = () => {
         notAvailable++;
       }
     });
-
     return { available, tempUnavailable, notAvailable, all: animals.length };
   }, [animals]);
-
   const filtered = useMemo(() => {
     let list = animals.slice();
-
     if (text.trim()) {
       const rx = new RegExp(text.trim(), "i");
       list = list.filter(
@@ -281,7 +258,6 @@ const FavoritePets = () => {
           rx.test(labelFrom(a?.species_id, lang))
       );
     }
-
     if (status !== "") {
       if (status === "available") {
         list = list.filter((a) => Number(a?.status) === STATUS.AVAILABLE);
@@ -300,7 +276,6 @@ const FavoritePets = () => {
         );
       }
     }
-
     if (speciesId)
       list = list.filter(
         (a) => String(a?.species_id?._id || a?.species_id) === speciesId
@@ -313,7 +288,6 @@ const FavoritePets = () => {
       list = list.filter(
         (a) => String(a?.size_id?._id || a?.size_id) === sizeId
       );
-
     const min = ageMin === "" ? null : Number(ageMin);
     const max = ageMax === "" ? null : Number(ageMax);
     if (min !== null || max !== null) {
@@ -325,7 +299,6 @@ const FavoritePets = () => {
         return true;
       });
     }
-
     list.sort((a, b) => {
       switch (sortBy) {
         case SORTS.NAME_ASC:
@@ -349,7 +322,6 @@ const FavoritePets = () => {
         }
       }
     });
-
     return list;
   }, [
     animals,
@@ -363,13 +335,11 @@ const FavoritePets = () => {
     sortBy,
     lang,
   ]);
-
   /* -------------------------------- pagination ------------------------------ */
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, totalPages);
   const start = (currentPage - 1) * pageSize;
   const pageItems = filtered.slice(start, start + pageSize);
-
   useEffect(() => {
     setPage(1);
   }, [
@@ -383,7 +353,6 @@ const FavoritePets = () => {
     pageSize,
     sortBy,
   ]);
-
   /* --------------------------------- render --------------------------------- */
   const statusPills = [
     {
@@ -411,7 +380,6 @@ const FavoritePets = () => {
       bs: "danger",
     },
   ];
-
   return (
     <div className="container mt-4">
       <div className="d-flex align-items-center justify-content-between mb-3">
@@ -439,7 +407,6 @@ const FavoritePets = () => {
           </ToggleButton>
         </ButtonGroup>
       </div>
-
       {/* Filtros rápidos por estado */}
       <div className="mb-3 d-flex flex-wrap gap-2">
         {statusPills.map((p) => {
@@ -485,7 +452,6 @@ const FavoritePets = () => {
           </Button>
         )}
       </div>
-
       {/* Barra de filtros detallados */}
       <div className="p-3 border rounded-3 bg-primary mb-3">
         <Row className="g-2">
@@ -608,7 +574,6 @@ const FavoritePets = () => {
           </Col>
         </Row>
       </div>
-
       {/* contenido */}
       {loading ? (
         <div className="d-flex justify-content-center py-5">
@@ -639,7 +604,6 @@ const FavoritePets = () => {
             const id = getId(animal);
             const firstImg = firstImageOrPlaceholder(animal.images);
             const ui = statusBadge(animal.status);
-
             return (
               <div key={id} className="list-group-item py-3">
                 <Row className="g-3 align-items-center">
@@ -804,7 +768,6 @@ const FavoritePets = () => {
           })}
         </div>
       )}
-
       {/* paginación */}
       {filtered.length > 0 && totalPages > 1 && (
         <Pagination className="justify-content-center mt-4">
@@ -822,7 +785,6 @@ const FavoritePets = () => {
           })}
         </Pagination>
       )}
-
       {/* Modal imágenes */}
       <Modal
         show={showModal}
@@ -861,7 +823,6 @@ const FavoritePets = () => {
           </Carousel>
         </Modal.Body>
       </Modal>
-
       {/* Modal confirmación quitar favorito */}
       <Modal
         show={confirmOpen}
@@ -904,7 +865,6 @@ const FavoritePets = () => {
               </small>
             </div>
           </div>
-
           {confirmErr && (
             <div className="alert alert-danger mt-3 mb-0">{confirmErr}</div>
           )}
@@ -941,5 +901,4 @@ const FavoritePets = () => {
     </div>
   );
 };
-
 export default FavoritePets;

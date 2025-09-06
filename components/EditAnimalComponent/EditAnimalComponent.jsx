@@ -6,6 +6,7 @@ import { useDropzone } from "react-dropzone";
 import { ReactSortable } from "react-sortablejs";
 import { useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router-dom";
+import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 
 const API = "http://localhost:3001";
 
@@ -17,7 +18,6 @@ const fileToBase64 = (file) =>
     reader.onerror = reject;
   });
 
-const fetchJSON = usefetchJSON(showToast);
 
 
 // === Estados ===
@@ -44,6 +44,9 @@ const normId = (v) => {
 };
 
 const EditAnimalComponent = () => {
+  const showToast = useToast();  
+  const fetchJSON = useAuthFetchJSON(showToast);
+
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -242,7 +245,7 @@ const EditAnimalComponent = () => {
     variant: "danger",
   });
 
-  const showToast = (message, variant = "danger") => {
+  const showToastError = (message, variant = "danger") => {
     setToast({ show: true, message, variant });
     setTimeout(() => setToast({ show: false, message: "", variant }), 3000);
   };
@@ -300,7 +303,7 @@ const EditAnimalComponent = () => {
         .map((p) => p.file);
       newFiles.forEach((file) => formData.append("images[]", file));
       if (keepImages.length === 0 && newFiles.length === 0) {
-        showToast(
+        showToastError(
           t("animals.need_one_image") ||
             "Añade al menos una imagen antes de guardar."
         );
@@ -352,7 +355,7 @@ const EditAnimalComponent = () => {
   const removeImageAt = (index, values, setFieldValue) => {
     // 👉 Evita borrar la última imagen
     if (previews.length <= 1) {
-      showToast(
+      showToastError(
         t("animals.at_least_one_photo") || "Debe haber al menos una foto."
       );
       return;

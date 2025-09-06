@@ -5,6 +5,8 @@ import { useDropzone } from "react-dropzone";
 import { ReactSortable } from "react-sortablejs";
 import { useSelector } from "react-redux";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
+import { useToast } from "../../src/customHooks/useToast";
+
 
 const API = "http://localhost:3001";
 
@@ -16,9 +18,9 @@ const fileToBase64 = (file) =>
     reader.onerror = reject;
   });
 
-const fetchJSON = useAuthFetchJSON(showToast);
-
 const NewAnimalComponent = () => {
+  const showToast = useToast(); 
+   const fetchJSON = useAuthFetchJSON(showToast);
   const { t } = useTranslation();
   const [successMessage, setSuccessMessage] = useState("");
   const [previews, setPreviews] = useState([]);
@@ -221,8 +223,6 @@ const NewAnimalComponent = () => {
             }}
           >
             {({ values, setFieldValue, dirty, resetForm }) => {
-            
-
               useEffect(() => {
                 loadDependentCatalogs(values.species_id);
                 setFieldValue("breed_id", "");
@@ -576,7 +576,7 @@ const NewAnimalComponent = () => {
                         {({ field, form }) => (
                           <textarea
                             {...field}
-                            rows={3} 
+                            rows={3}
                             className="form-control"
                             placeholder={t("pet.description")}
                             style={{ overflow: "hidden", resize: "none" }}

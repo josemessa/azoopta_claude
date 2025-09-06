@@ -20,16 +20,11 @@ import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { BsGrid3X3GapFill, BsListUl } from "react-icons/bs";
 import { useSelector } from "react-redux";
 import notfound from "../../src/assets/notfound.png";
+import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
+import { useToast } from "../../src/customHooks/useToast";
+
 
 const API = "http://localhost:3001";
-
-const fetchJSON = async (url) => {
-  const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${localStorage.getItem("token") || ""}` },
-  });
-  if (!res.ok) throw new Error(`Error fetch: ${url}`);
-  return res.json();
-};
 
 // Estados del modelo
 const STATUS = Object.freeze({
@@ -65,6 +60,9 @@ const cap1 = (s, locale = "es-ES") => {
 };
 
 const LandingHome = () => {
+  const showToast = useToast();
+  const fetchJSON = useAuthFetchJSON(showToast);
+
   const { t } = useTranslation();
   const location = useLocation();
   const lang = useSelector((state) => state.language.lang);
@@ -126,7 +124,7 @@ const LandingHome = () => {
   });
 
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 20;
+  const itemsPerPage = 18;
   const selectedAssociation = location.state?.association || null;
 
   const resetFilters = () => {
@@ -159,12 +157,8 @@ const LandingHome = () => {
     if (!isAuthenticated) return;
     (async () => {
       try {
-        const res = await fetch(`${API}/favorites`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!res.ok) throw new Error("Favs fetch failed");
-        const data = await res.json();
-        const ids = (data?.data || []).map((id) => String(id));
+        const data = await fetchJSON(`${API}/favorites`);
+        const ids = (data?.data || data || []).map((id) => String(id));
         setFavoritePets(ids);
       } catch (e) {
         console.error("Error cargando favoritos:", e);
@@ -273,22 +267,17 @@ const LandingHome = () => {
     setCurrentPage(1);
   };
 
-  const toggleFavorite = async (id) => {
-    try {
-      const token = localStorage.getItem("token");
-      if (!token) return;
-      const resp = await fetch(`${API}/favorites/${id}/toggle`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!resp.ok) throw new Error(await resp.text());
-      setFavoritePets((prev) =>
-        prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-      );
-    } catch (err) {
-      console.error("Error toggle fav:", err);
-    }
-  };
+ const toggleFavorite = async (id) => {
+  try {
+    await fetchJSON(`${API}/favorites/${id}/toggle`, { method: "POST" });
+    setFavoritePets(prev =>
+      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+    );
+  } catch (err) {
+    console.error("Error toggle fav:", err);
+  }
+};
+
 
   const firstImageUrl = (animal) => {
     const first = animal.images?.[0];
@@ -307,7 +296,7 @@ const LandingHome = () => {
     const isFavorite = favoritePets.includes(id);
 
     return (
-      <div className="col-6 col-md-4 col-lg-3 px-1 mb-2">
+      <div className="col-6 col-md-4 col-lg-2 px-1 mb-2">
         <Card className="h-100 shadow-sm p-0">
           {/* Imagen clicable */}
           <div

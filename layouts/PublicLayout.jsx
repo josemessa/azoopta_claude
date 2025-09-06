@@ -51,26 +51,43 @@ const PublicLayout = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
-      const data = await response.json();
 
+      const data = await response.json(); // { status, data: user, token, token_refresh }
       if (!response.ok) {
         setErrors({
           email: data.message || t("register.errors.invalid_credentials"),
         });
-      } else {
-        dispatch(loginSuccess({ entity: data.data, token: data.token }));
-        localStorage.setItem("authData", JSON.stringify(data.data));
-        localStorage.setItem("token", data.token);
-        setLoginMessage(t("login.success"));
-
-        setTimeout(() => {
-          setLoginMessage("");
-          handleCloseLogin();
-          const role = data.data.role;
-          if (role === "entity") navigate("/main");
-          else if (role === "user") navigate("/");
-        }, 1500);
+        return;
       }
+
+      // ⬇️ recoger refresh del body o del header (por si usas cabecera)
+      const refreshFromHeader = response.headers.get("refresh-token");
+      const refreshToken = data.token_refresh || refreshFromHeader || null;
+
+      // Guarda en localStorage
+      localStorage.setItem("authData", JSON.stringify(data.data));
+      localStorage.setItem("token", data.token);
+      if (refreshToken) localStorage.setItem("refresh_token", refreshToken);
+
+      // ⬇️ IMPORTANTE: despacha ambos tokens a Redux
+      // ajusta a tu slice: user/entity + token + refreshToken
+      dispatch(
+        loginSuccess({
+          entity: data.data,
+          token: data.token,
+          refreshToken,
+        })
+      );
+
+      setLoginMessage(t("login.success"));
+
+      setTimeout(() => {
+        setLoginMessage("");
+        handleCloseLogin();
+        const role = data?.data?.role;
+        if (role === "entity") navigate("/main");
+        else navigate("/");
+      }, 1500);
     } catch (error) {
       console.error("Error al iniciar sesión:", error);
       setErrors({ email: t("register.errors.server_error") });
@@ -203,7 +220,10 @@ const PublicLayout = () => {
 
                   <div className="text-center mt-3 mb-4">
                     {t("login.forgotPassword")}{" "}
-                    <Link to="/forgot-password" className="text-decoration-none">
+                    <Link
+                      to="/forgot-password"
+                      className="text-decoration-none"
+                    >
                       {t("login.forgotPasswordLink")}
                     </Link>
                   </div>

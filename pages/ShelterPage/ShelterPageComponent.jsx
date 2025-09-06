@@ -18,14 +18,11 @@ import { Link, useParams, useLocation } from "react-router-dom";
 import { BsGrid3X3GapFill, BsListUl } from "react-icons/bs";
 import notfound from "../../src/assets/notfound.png";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
+import { useToast } from "../../src/customHooks/useToast";
 
 const API = "http://localhost:3001";
-
 /* ------------------------------- helpers http ------------------------------- */
-const fetchJSON = useAuthFetchJSON(showToast);
-
 const unwrap = (r) => (r && typeof r === "object" && "data" in r ? r.data : r);
-
 /* --------------------------------- domain ---------------------------------- */
 const getId = (a) => String(a?._id ?? a?.id ?? "");
 const absImageUrl = (img) =>
@@ -44,7 +41,6 @@ const labelFrom = (obj, lang = "es") => {
   if (lang?.startsWith("en")) return obj.name_en || obj.name_es || "-";
   return obj.name_es || obj.name_en || "-";
 };
-
 /* ---------------------------------- status --------------------------------- */
 const STATUS = Object.freeze({
   DRAFT: 0,
@@ -67,7 +63,6 @@ const statusBadge = (s) => {
       return { bs: "secondary" };
   }
 };
-
 /* ---------------------------------- sorters -------------------------------- */
 const SORTS = {
   NAME_ASC: "NAME_ASC",
@@ -77,14 +72,14 @@ const SORTS = {
   NEWEST: "NEWEST",
   OLDEST: "OLDEST",
 };
-
 /* ------------------------------- componente -------------------------------- */
 const ShelterPage = ({ shelterId: shelterIdProp }) => {
+  const showToast = useToast();  
+  const fetchJSON = useAuthFetchJSON(showToast);
   const { t, i18n } = useTranslation();
   const lang = i18n.language || "es";
   const params = useParams();
   const location = useLocation();
-
   // Determinar shelterId (prop > state > params > query)
   const qParams = new URLSearchParams(location.search);
   const shelterSlug =
@@ -93,20 +88,17 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
     params.shelter_slug ||
     qParams.get("shelter_slug") ||
     "";
-
   // Datos
   const [animals, setAnimals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
   const [shelter, setShelter] = useState(null);
   const [loadingShelter, setLoadingShelter] = useState(true);
-
   // UI
   const [view, setView] = useState("grid");
   const [showModal, setShowModal] = useState(false);
   const [selectedPet, setSelectedPet] = useState(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-
   // Filtros
   const [text, setText] = useState("");
   const [status, setStatus] = useState("");
@@ -116,13 +108,11 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
   const [ageMin, setAgeMin] = useState("");
   const [ageMax, setAgeMax] = useState("");
   const [sortBy, setSortBy] = useState(SORTS.NEWEST);
-
   // Paginación
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(18);
   const [total, setTotal] = useState(0);
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
-
   /* -------------------- Cargar datos del refugio -------------------- */
   useEffect(() => {
     let cancel = false;
@@ -146,7 +136,6 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
       cancel = true;
     };
   }, [shelterSlug]);
-
   /* -------------------- Cargar animales -------------------- */
   useEffect(() => {
     let cancel = false;
@@ -160,7 +149,6 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
       try {
         setLoading(true);
         setErr("");
-
         const qs = new URLSearchParams();
         qs.set("shelter_slug", shelterSlug);
         if (text.trim()) qs.set("q", text.trim());
@@ -172,7 +160,6 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
         if (ageMax !== "") qs.set("max_age", String(ageMax));
         qs.set("page", String(page));
         qs.set("limit", String(pageSize));
-
         const r = await fetchJSON(`${API}/animals?${qs.toString()}`);
         const items = Array.isArray(r?.data)
           ? r.data
@@ -186,7 +173,10 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
         }
       } catch (e) {
         console.error(e);
-        if (!cancel) setErr(t("animals.loadError") || "No se pudieron cargar los animales.");
+        if (!cancel)
+          setErr(
+            t("animals.loadError") || "No se pudieron cargar los animales."
+          );
       } finally {
         if (!cancel) setLoading(false);
       }
@@ -194,63 +184,92 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
     return () => {
       cancel = true;
     };
-  }, [shelterSlug, text, status, speciesId, breedId, sizeId, ageMin, ageMax, page, pageSize, t]);
-
+  }, [
+    shelterSlug,
+    text,
+    status,
+    speciesId,
+    breedId,
+    sizeId,
+    ageMin,
+    ageMax,
+    page,
+    pageSize,
+    t,
+  ]);
   // Reset página cuando cambian filtros
   useEffect(() => {
     setPage(1);
   }, [text, status, speciesId, breedId, sizeId, ageMin, ageMax, pageSize]);
-
   // Ordenación
   const sorted = useMemo(() => {
     const list = animals.slice();
     switch (sortBy) {
       case SORTS.NAME_ASC:
-        return list.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+        return list.sort((a, b) =>
+          String(a.name || "").localeCompare(String(b.name || ""))
+        );
       case SORTS.NAME_DESC:
-        return list.sort((a, b) => String(b.name || "").localeCompare(String(a.name || "")));
+        return list.sort((a, b) =>
+          String(b.name || "").localeCompare(String(a.name || ""))
+        );
       case SORTS.AGE_ASC:
         return list.sort((a, b) => (a.age ?? Infinity) - (b.age ?? Infinity));
       case SORTS.AGE_DESC:
         return list.sort((a, b) => (b.age ?? -Infinity) - (a.age ?? -Infinity));
       case SORTS.OLDEST:
-        return list.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+        return list.sort(
+          (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
+        );
       default:
-        return list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        return list.sort(
+          (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+        );
     }
   }, [animals, sortBy]);
-
   // Opciones filtros
   const speciesOptions = useMemo(() => {
     const map = new Map();
     sorted.forEach((a) => {
       const sid = a?.species_id?._id || a?.species_id || "";
       if (!sid) return;
-      map.set(String(sid), { value: String(sid), label: labelFrom(a.species_id, lang) });
+      map.set(String(sid), {
+        value: String(sid),
+        label: labelFrom(a.species_id, lang),
+      });
     });
-    return Array.from(map.values()).sort((x, y) => x.label.localeCompare(y.label));
+    return Array.from(map.values()).sort((x, y) =>
+      x.label.localeCompare(y.label)
+    );
   }, [sorted, lang]);
-
   const breedOptions = useMemo(() => {
     const map = new Map();
     sorted.forEach((a) => {
       const bid = a?.breed_id?._id || a?.breed_id || "";
       if (!bid) return;
-      map.set(String(bid), { value: String(bid), label: labelFrom(a.breed_id, lang) });
+      map.set(String(bid), {
+        value: String(bid),
+        label: labelFrom(a.breed_id, lang),
+      });
     });
-    return Array.from(map.values()).sort((x, y) => x.label.localeCompare(y.label));
+    return Array.from(map.values()).sort((x, y) =>
+      x.label.localeCompare(y.label)
+    );
   }, [sorted, lang]);
-
   const sizeOptions = useMemo(() => {
     const map = new Map();
     sorted.forEach((a) => {
       const zid = a?.size_id?._id || a?.size_id || "";
       if (!zid) return;
-      map.set(String(zid), { value: String(zid), label: labelFrom(a.size_id, lang) });
+      map.set(String(zid), {
+        value: String(zid),
+        label: labelFrom(a.size_id, lang),
+      });
     });
-    return Array.from(map.values()).sort((x, y) => x.label.localeCompare(y.label));
+    return Array.from(map.values()).sort((x, y) =>
+      x.label.localeCompare(y.label)
+    );
   }, [sorted, lang]);
-
   /* -------------------- Render -------------------- */
   return (
     <div className="container mt-4">
@@ -260,10 +279,16 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
         </div>
       ) : !shelter ? (
         <div className="d-flex justify-content-center align-items-center mb-4">
-          <Card className="text-center shadow-sm border-0 p-4" style={{ maxWidth: "500px" }}>
+          <Card
+            className="text-center shadow-sm border-0 p-4"
+            style={{ maxWidth: "500px" }}
+          >
             <Card.Body>
               <div className="mb-3">
-                <i className="fa fa-exclamation-circle text-warning" style={{ fontSize: "3rem" }}></i>
+                <i
+                  className="fa fa-exclamation-circle text-warning"
+                  style={{ fontSize: "3rem" }}
+                ></i>
               </div>
               <Card.Title className="mb-2">
                 {t("shelter.notFound", "Refugio no encontrado")}
@@ -295,7 +320,9 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
               </div>
             )}
             <div className="shelter-info">
-              {shelter?.name && <h2 className="text-start shelter-name">{shelter.name}</h2>}
+              {shelter?.name && (
+                <h2 className="text-start shelter-name">{shelter.name}</h2>
+              )}
               {shelter?.full_address && (
                 <p className="text-start mb-1">
                   <i className="fa fa-map me-2"></i> {shelter.full_address}
@@ -312,11 +339,12 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
                 </p>
               )}
               {shelter?.description && (
-                <blockquote className="shelter-description">“{shelter.description}”</blockquote>
+                <blockquote className="shelter-description">
+                  “{shelter.description}”
+                </blockquote>
               )}
             </div>
           </div>
-
           {/* 🔹 Barra de filtros */}
           <div className="p-3 border rounded-3 bg-primary mb-3">
             <Row className="g-2">
@@ -324,14 +352,20 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
                 <InputGroup>
                   <InputGroup.Text>🔎</InputGroup.Text>
                   <Form.Control
-                    placeholder={t("filters.typeto") || "Buscar por nombre, descripción, raza..."}
+                    placeholder={
+                      t("filters.typeto") ||
+                      "Buscar por nombre, descripción, raza..."
+                    }
                     value={text}
                     onChange={(e) => setText(e.target.value)}
                   />
                 </InputGroup>
               </Col>
               <Col md={2}>
-                <Form.Select value={speciesId} onChange={(e) => setSpeciesId(e.target.value)}>
+                <Form.Select
+                  value={speciesId}
+                  onChange={(e) => setSpeciesId(e.target.value)}
+                >
                   <option value="">{t("filters.species") || "Especie"}</option>
                   {speciesOptions.map((o) => (
                     <option key={o.value} value={o.value}>
@@ -341,7 +375,10 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
                 </Form.Select>
               </Col>
               <Col md={2}>
-                <Form.Select value={breedId} onChange={(e) => setBreedId(e.target.value)}>
+                <Form.Select
+                  value={breedId}
+                  onChange={(e) => setBreedId(e.target.value)}
+                >
                   <option value="">{t("filters.breed") || "Raza"}</option>
                   {breedOptions.map((o) => (
                     <option key={o.value} value={o.value}>
@@ -351,7 +388,10 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
                 </Form.Select>
               </Col>
               <Col md={2}>
-                <Form.Select value={sizeId} onChange={(e) => setSizeId(e.target.value)}>
+                <Form.Select
+                  value={sizeId}
+                  onChange={(e) => setSizeId(e.target.value)}
+                >
                   <option value="">{t("filters.size") || "Tamaño"}</option>
                   {sizeOptions.map((o) => (
                     <option key={o.value} value={o.value}>
@@ -361,13 +401,28 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
                 </Form.Select>
               </Col>
               <Col md={2}>
-                <Form.Select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-                  <option value={SORTS.NEWEST}>{t("filters.sort.newest") || "Más nuevos"}</option>
-                  <option value={SORTS.OLDEST}>{t("filters.sort.oldest") || "Más antiguos"}</option>
-                  <option value={SORTS.NAME_ASC}>{t("filters.sort.name_asc") || "Nombre A–Z"}</option>
-                  <option value={SORTS.NAME_DESC}>{t("filters.sort.name_desc") || "Nombre Z–A"}</option>
-                  <option value={SORTS.AGE_ASC}>{t("filters.sort.age_asc") || "Edad ↑"}</option>
-                  <option value={SORTS.AGE_DESC}>{t("filters.sort.age_desc") || "Edad ↓"}</option>
+                <Form.Select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                >
+                  <option value={SORTS.NEWEST}>
+                    {t("filters.sort.newest") || "Más nuevos"}
+                  </option>
+                  <option value={SORTS.OLDEST}>
+                    {t("filters.sort.oldest") || "Más antiguos"}
+                  </option>
+                  <option value={SORTS.NAME_ASC}>
+                    {t("filters.sort.name_asc") || "Nombre A–Z"}
+                  </option>
+                  <option value={SORTS.NAME_DESC}>
+                    {t("filters.sort.name_desc") || "Nombre Z–A"}
+                  </option>
+                  <option value={SORTS.AGE_ASC}>
+                    {t("filters.sort.age_asc") || "Edad ↑"}
+                  </option>
+                  <option value={SORTS.AGE_DESC}>
+                    {t("filters.sort.age_desc") || "Edad ↓"}
+                  </option>
                 </Form.Select>
               </Col>
               <Col md={3}>
@@ -389,17 +444,21 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
                 </InputGroup>
               </Col>
               <Col md="auto" className="ms-auto">
-                <Form.Select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))}>
+                <Form.Select
+                  value={pageSize}
+                  onChange={(e) => setPageSize(Number(e.target.value))}
+                >
                   {[6, 12, 18, 24, 36].map((n) => (
                     <option key={n} value={n}>
-                      {`${n} ${t("filters.perPage", { defaultValue: "por página" })}`}
+                      {`${n} ${t("filters.perPage", {
+                        defaultValue: "por página",
+                      })}`}
                     </option>
                   ))}
                 </Form.Select>
               </Col>
             </Row>
           </div>
-
           {/* 🔹 Contenido */}
           {loading ? (
             <div className="d-flex justify-content-center py-5">
@@ -416,7 +475,8 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
                 style={{ maxWidth: "500px", height: "auto" }}
               />
               <h5 className="text-center text-muted">
-                {t("filters.noResults") || "¡Ups! No encontramos ningún peludo con esos filtros."}
+                {t("filters.noResults") ||
+                  "¡Ups! No encontramos ningún peludo con esos filtros."}
               </h5>
               <p className="text-center text-secondary">
                 {t("filters.setFiltersAdmin") ||
@@ -459,14 +519,18 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
                               ? t("animals.status.adopted", "Adoptado")
                               : animal.status === STATUS.RESERVED ||
                                 animal.status === STATUS.MEDICAL
-                              ? t("animals.temp_unavailable", "Temporalmente no disponible")
+                              ? t(
+                                  "animals.temp_unavailable",
+                                  "Temporalmente no disponible"
+                                )
                               : t("animals.unavailable_cta", "No disponible")}
                           </Badge>
                         </div>
                         <div className="text-muted small mt-1">
-                          {labelFrom(animal.species_id, lang)} • {labelFrom(animal.breed_id, lang)} •{" "}
-                          {labelFrom(animal.size_id, lang)} • {animal.age ?? "-"}{" "}
-                          {t("pet.years") || "años"}
+                          {labelFrom(animal.species_id, lang)} •{" "}
+                          {labelFrom(animal.breed_id, lang)} •{" "}
+                          {labelFrom(animal.size_id, lang)} •{" "}
+                          {animal.age ?? "-"} {t("pet.years") || "años"}
                         </div>
                       </Col>
                       <Col md="auto">
@@ -486,7 +550,11 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
                       <Card.Img
                         variant="top"
                         src={firstImg}
-                        style={{ height: 200, objectFit: "cover", cursor: "pointer" }}
+                        style={{
+                          height: 200,
+                          objectFit: "cover",
+                          cursor: "pointer",
+                        }}
                         onClick={() => {
                           setSelectedPet(animal);
                           setCurrentImageIndex(0);
@@ -495,7 +563,9 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
                       />
                       <Card.Body>
                         <div className="d-flex align-items-center justify-content-between">
-                          <Card.Title className="fs-6 mb-1">{animal.name}</Card.Title>
+                          <Card.Title className="fs-6 mb-1">
+                            {animal.name}
+                          </Card.Title>
                           <Badge bg={statusBadge(animal.status).bs}>
                             {animal.status === STATUS.AVAILABLE
                               ? t("animals.status.available", "Disponible")
@@ -503,12 +573,16 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
                               ? t("animals.status.adopted", "Adoptado")
                               : animal.status === STATUS.RESERVED ||
                                 animal.status === STATUS.MEDICAL
-                              ? t("animals.temp_unavailable", "Temporalmente no disponible")
+                              ? t(
+                                  "animals.temp_unavailable",
+                                  "Temporalmente no disponible"
+                                )
                               : t("animals.unavailable_cta", "No disponible")}
                           </Badge>
                         </div>
                         <Card.Text className="mb-2 small text-muted">
-                          {labelFrom(animal.species_id, lang)} · {labelFrom(animal.breed_id, lang)} ·{" "}
+                          {labelFrom(animal.species_id, lang)} ·{" "}
+                          {labelFrom(animal.breed_id, lang)} ·{" "}
                           {labelFrom(animal.size_id, lang)}
                           <br />
                           {t("filters.age") || "Edad"}: {animal?.age ?? "-"}
@@ -527,23 +601,30 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
               })}
             </div>
           )}
-
           {/* Paginación */}
           {total > 0 && totalPages > 1 && (
             <Pagination className="justify-content-center mt-4">
               {[...Array(totalPages)].map((_, idx) => {
                 const n = idx + 1;
                 return (
-                  <Pagination.Item key={n} active={n === page} onClick={() => setPage(n)}>
+                  <Pagination.Item
+                    key={n}
+                    active={n === page}
+                    onClick={() => setPage(n)}
+                  >
                     {n}
                   </Pagination.Item>
                 );
               })}
             </Pagination>
           )}
-
           {/* Modal imágenes */}
-          <Modal show={showModal} onHide={() => setShowModal(false)} centered size="lg">
+          <Modal
+            show={showModal}
+            onHide={() => setShowModal(false)}
+            centered
+            size="lg"
+          >
             <Modal.Header closeButton>
               <Modal.Title>{selectedPet?.name}</Modal.Title>
             </Modal.Header>
@@ -580,5 +661,4 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
     </div>
   );
 };
-
 export default ShelterPage;

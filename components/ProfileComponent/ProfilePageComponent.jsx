@@ -8,12 +8,12 @@ import { loginSuccess } from "../../src/redux/slices/authSlice";
 import { useNavigate } from "react-router-dom";
 import { GoogleMap, Marker } from "@react-google-maps/api";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
+import { useToast } from "../../src/customHooks/useToast";
+
 
 /* ---------- Helpers para Google address_components ---------- */
 const getComp = (acs, type) =>
   (acs || []).find((c) => (c.types || []).includes(type))?.long_name || "";
-
-const fetchJSON = useAuthFetchJSON(showToast);
 
 const parseAddressComponents = (acs) => ({
   street: getComp(acs, "route"),
@@ -92,6 +92,8 @@ const InlineAddressAutocomplete = ({
 };
 
 const ProfilePage = () => {
+  const showToast = useToast(); 
+   const fetchJSON = useAuthFetchJSON(showToast);
   const { t } = useTranslation();
   const { userData } = useSelector((state) => state.auth);
   const [isEditing, setIsEditing] = useState(false);
