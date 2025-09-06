@@ -6,36 +6,34 @@ import * as Yup from "yup";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { loginSuccess } from "/src/redux/slices/authSlice";
-import banner from "../src/assets/banner.gif";
 import Footer from "../common/Footer";
 import Navbar from "../common/NavbarPublic";
 
+// 🔹 Banners (mismos que en Landing)
+// import bannerLeft from "../../src/assets/banner_left.png";
+// import bannerRight from "../../src/assets/banner_right.png";
+import bannerTop from "../src/assets/banner.gif";
+
 const PublicLayout = () => {
   const [showLogin, setShowLogin] = useState(false);
-  const [showRegisterType, setShowRegisterType] = useState(false); // 👈 Nuevo modal
+  const [showRegisterType, setShowRegisterType] = useState(false);
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [loginMessage, setLoginMessage] = useState("");
+
   const handleCloseLogin = () => setShowLogin(false);
   const handleShowLogin = () => setShowLogin(true);
   const handleShowRegisterType = () => setShowRegisterType(true);
   const handleCloseRegisterType = () => setShowRegisterType(false);
-  const [loginMessage, setLoginMessage] = useState("");
-
 
   const handleRegisterChoice = (type) => {
     handleCloseRegisterType();
-    if (type === "protectora") {
-      navigate("/register");
-    } else {
-      navigate("/register-user");
-    }
-  };  
-
-  const initialValues = {
-    email: "",
-    password: "",
+    if (type === "protectora") navigate("/register");
+    else navigate("/register-user");
   };
+
+  const initialValues = { email: "", password: "" };
 
   const validationSchema = Yup.object({
     email: Yup.string()
@@ -50,24 +48,17 @@ const PublicLayout = () => {
     try {
       const response = await fetch("http://localhost:3001/auth/login", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
-  
       const data = await response.json();
-  
+
       if (!response.ok) {
-        console.warn("Error del backend:", data);
-        setErrors({ email: data.message || t("register.errors.invalid_credentials") });
+        setErrors({
+          email: data.message || t("register.errors.invalid_credentials"),
+        });
       } else {
-        dispatch(
-          loginSuccess({
-            entity: data.data,
-            token: data.token,
-          })
-        );
+        dispatch(loginSuccess({ entity: data.data, token: data.token }));
         localStorage.setItem("authData", JSON.stringify(data.data));
         localStorage.setItem("token", data.token);
         setLoginMessage(t("login.success"));
@@ -75,15 +66,10 @@ const PublicLayout = () => {
         setTimeout(() => {
           setLoginMessage("");
           handleCloseLogin();
-        
           const role = data.data.role;
-          if (role === "admin") {
-            navigate("/main");
-          } else if (role === "user") {
-            navigate("/");
-          } 
-        }, 3000);
-        
+          if (role === "admin") navigate("/main");
+          else if (role === "user") navigate("/");
+        }, 1500);
       }
     } catch (error) {
       console.error("Error al iniciar sesión:", error);
@@ -92,99 +78,143 @@ const PublicLayout = () => {
       setSubmitting(false);
     }
   };
-  
 
   return (
     <div className="d-flex flex-column min-vh-100">
-      {/* Navbar */}
-      <Navbar onLoginClick={handleShowLogin} onRegisterClick={handleShowRegisterType} />
-      {/* <img  alt="Ofertas en accesorio: -50% en la 2ª unidad en selección de accesorio y súper precio en selección de accesorio" src={banner} title="Ofertas en accesorio: -50% en la 2ª unidad en selección de accesorio y súper precio en selección de accesorio"></img>       */}
-      {/* Contenido principal */}
-      <div className="flex-grow-1 px-4">
-        <Outlet />
+      {/* Navbar sticky */}
+      <div className="sticky-top bg-white shadow-sm" style={{ zIndex: 1030 }}>
+        <Navbar
+          onLoginClick={handleShowLogin}
+          onRegisterClick={handleShowRegisterType}
+        />
       </div>
-     <Footer/>
-      {/* Modal de login */}
+
+      {/* Banner superior (opcional) */}
+      <img
+        src={bannerTop}
+        alt="Ofertas y promociones"
+        title="Ofertas y promociones"
+        className="w-100"
+        style={{ display: "block" }}
+      />
+
+      {/* Cuerpo con 3 columnas: publi izq / centro (Outlet) / publi der */}
+      <div className="flex-grow-1">
+        <div className="container-fluid my-4">
+          <div className="row">
+            {/* Publicidad izquierda */}
+            <div className="d-none d-lg-block col-lg-2 p-0">
+              <div className="position-sticky" style={{ top: 80 }}>
+                <img
+                  // src={bannerLeft}
+                  alt="Publicidad izquierda"
+                  style={{ width: "100%", height: "auto", display: "block" }}
+                />
+              </div>
+            </div>
+
+            {/* Centro: aquí se inyectan las páginas */}
+            <div className="col-12 col-lg-8">
+              <div className="px-3 px-lg-2">
+                <Outlet />
+              </div>
+            </div>
+
+            {/* Publicidad derecha */}
+            <div className="d-none d-lg-block col-lg-2 p-0">
+              <div className="position-sticky" style={{ top: 80 }}>
+                <img
+                  // src={bannerRight}
+                  alt="Publicidad derecha"
+                  style={{ width: "100%", height: "auto", display: "block" }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <Footer />
+
+      {/* Modal login */}
       <Modal show={showLogin} onHide={handleCloseLogin} centered>
         <Modal.Header closeButton>
           <Modal.Title>{t("login.submit")}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
-        {loginMessage ? (
+          {loginMessage ? (
             <div className="text-center">
               <div className="animated-check">✅</div>
-              <div className="alert alert-success">
-                {loginMessage}
-              </div>
+              <div className="alert alert-success">{loginMessage}</div>
             </div>
           ) : (
-          <Formik
-            initialValues={initialValues}
-            validationSchema={validationSchema}
-            onSubmit={onSubmit}
-          >
-            {({
-              handleSubmit,
-              handleChange,
-              values,
-              errors,
-              touched,
-              isSubmitting,
-            }) => (
-              <Form noValidate onSubmit={handleSubmit}>
-                <Form.Group controlId="formEmail" className="mb-3">
-                  <Form.Label>{t("login.email")}</Form.Label>
-                  <Form.Control
-                    type="email"
-                    name="email"
-                    placeholder="usuario@ejemplo.com"
-                    value={values.email}
-                    onChange={handleChange}
-                    isInvalid={touched.email && !!errors.email}
-                  />
-                  <Form.Control.Feedback type="invalid">
-                    {errors.email}
-                  </Form.Control.Feedback>
-                </Form.Group>
+            <Formik
+              initialValues={initialValues}
+              validationSchema={validationSchema}
+              onSubmit={onSubmit}
+            >
+              {({
+                handleSubmit,
+                handleChange,
+                values,
+                errors,
+                touched,
+                isSubmitting,
+              }) => (
+                <Form noValidate onSubmit={handleSubmit}>
+                  <Form.Group controlId="formEmail" className="mb-3">
+                    <Form.Label>{t("login.email")}</Form.Label>
+                    <Form.Control
+                      type="email"
+                      name="email"
+                      placeholder="usuario@ejemplo.com"
+                      value={values.email}
+                      onChange={handleChange}
+                      isInvalid={touched.email && !!errors.email}
+                    />
+                    <Form.Control.Feedback type="invalid">
+                      {errors.email}
+                    </Form.Control.Feedback>
+                  </Form.Group>
 
-                <Form.Group controlId="formPassword" className="mb-3">
-                  <Form.Label>{t("login.password")}</Form.Label>
-                  <Form.Control
-                    type="password"
-                    name="password"
-                    placeholder="********"
-                    value={values.password}
-                    onChange={handleChange}
-                    isInvalid={touched.password && !!errors.password}
-                  />
-                  <Form.Control.Feedback type="invalid">
-                    {errors.password}
-                  </Form.Control.Feedback>
-                </Form.Group>
+                  <Form.Group controlId="formPassword" className="mb-3">
+                    <Form.Label>{t("login.password")}</Form.Label>
+                    <Form.Control
+                      type="password"
+                      name="password"
+                      placeholder="********"
+                      value={values.password}
+                      onChange={handleChange}
+                      isInvalid={touched.password && !!errors.password}
+                    />
+                    <Form.Control.Feedback type="invalid">
+                      {errors.password}
+                    </Form.Control.Feedback>
+                  </Form.Group>
 
-                <Button
-                  variant="primary"
-                  type="submit"
-                  className="w-100"
-                  disabled={isSubmitting}
-                >
-                  {t("login.submit")}
-                </Button>
+                  <Button
+                    variant="primary"
+                    type="submit"
+                    className="w-100"
+                    disabled={isSubmitting}
+                  >
+                    {t("login.submit")}
+                  </Button>
 
-                <div className="text-center mt-3 mb-4">
-                  {t("login.forgotPassword")}{" "}
-                  <Link to="/forgot-password" className="text-decoration-none">
-                    {t("login.forgotPasswordLink")}
-                  </Link>
-                </div>
-              </Form>
-            )}
-          </Formik>
-        )}
+                  <div className="text-center mt-3 mb-4">
+                    {t("login.forgotPassword")}{" "}
+                    <Link to="/forgot-password" className="text-decoration-none">
+                      {t("login.forgotPasswordLink")}
+                    </Link>
+                  </div>
+                </Form>
+              )}
+            </Formik>
+          )}
         </Modal.Body>
       </Modal>
 
-      {/* Modal de selección de tipo de registro */}
+      {/* Modal selección tipo de registro */}
       <Modal show={showRegisterType} onHide={handleCloseRegisterType} centered>
         <Modal.Header closeButton>
           <Modal.Title>{t("register.chooseType")}</Modal.Title>
@@ -195,7 +225,7 @@ const PublicLayout = () => {
             className="w-100"
             onClick={() => handleRegisterChoice("protectora")}
           >
-              {t("register.asShelter")}
+            {t("register.asShelter")}
           </Button>
           <Button
             variant="secondary"
