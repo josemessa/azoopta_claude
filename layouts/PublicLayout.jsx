@@ -10,8 +10,8 @@ import Footer from "../common/Footer";
 import Navbar from "../common/NavbarPublic";
 
 // 🔹 Banners (mismos que en Landing)
-// import bannerLeft from "../../src/assets/banner_left.png";
-// import bannerRight from "../../src/assets/banner_right.png";
+ import bannerLeft from "../src/assets/banner_left.png";
+ import bannerRight from "../src/assets/banner_right.png";
 import bannerTop from "../src/assets/banner.gif";
 
 const PublicLayout = () => {
@@ -94,7 +94,7 @@ const PublicLayout = () => {
         src={bannerTop}
         alt="Ofertas y promociones"
         title="Ofertas y promociones"
-        className="w-100"
+        className="w-100 px-4 py-3"
         style={{ display: "block" }}
       />
 
@@ -106,7 +106,7 @@ const PublicLayout = () => {
             <div className="d-none d-lg-block col-lg-2 p-0">
               <div className="position-sticky" style={{ top: 80 }}>
                 <img
-                  // src={bannerLeft}
+                  src={bannerLeft}
                   alt="Publicidad izquierda"
                   style={{ width: "100%", height: "auto", display: "block" }}
                 />
@@ -115,7 +115,7 @@ const PublicLayout = () => {
 
             {/* Centro: aquí se inyectan las páginas */}
             <div className="col-12 col-lg-8">
-              <div className="px-3 px-lg-2">
+              <div className="">
                 <Outlet />
               </div>
             </div>
@@ -124,7 +124,7 @@ const PublicLayout = () => {
             <div className="d-none d-lg-block col-lg-2 p-0">
               <div className="position-sticky" style={{ top: 80 }}>
                 <img
-                  // src={bannerRight}
+                   src={bannerRight}
                   alt="Publicidad derecha"
                   style={{ width: "100%", height: "auto", display: "block" }}
                 />

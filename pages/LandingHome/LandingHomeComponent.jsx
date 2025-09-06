@@ -126,7 +126,7 @@ const LandingHome = () => {
   });
 
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 18;
+  const itemsPerPage = 20;
   const selectedAssociation = location.state?.association || null;
 
   const resetFilters = () => {
@@ -307,7 +307,7 @@ const LandingHome = () => {
     const isFavorite = favoritePets.includes(id);
 
     return (
-      <div className="col-6 col-md-4 col-lg-2 px-1 mb-2">
+      <div className="col-6 col-md-4 col-lg-3 px-1 mb-2">
         <Card className="h-100 shadow-sm p-0">
           {/* Imagen clicable */}
           <div
