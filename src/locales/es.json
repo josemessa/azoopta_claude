@@ -302,7 +302,7 @@
     "shelterTitle": "Datos del refugio",
     "images": "Imágenes",
     "imageUrl": "URL de imagen",
-    "addImage": "Arrastra o haz clic para subir imágenes JPG/PNG (máx. 6MB)",
+    "addImage": "Arrastra o haz clic para subir imágenes JPG/PNG",
     "requestInfo": "Solicitar información",
     "adopt": "Quiero adoptar a",
     "scheduleVisit": "Concertar una visita",
@@ -317,8 +317,9 @@
     "general": "Datos generales",
     "temperament": "Comportamiento",
     "breedGroups": "Grupo de trabajo",
-        "viewShelterAnimals": "Ver animales de la protectora",
-
+    "viewShelterAnimals": "Ver animales de la protectora",
+    "addImageIndications": "Máx. 8 imágenes • Tamaño recomendado 1920×1080 • Hasta ~2–3MB/imagen",
+    "addImageIndications2": "La fotografia debe estar centrada para una correcta visualizacion en la plataforma",    
     "activity": {
       "low": "Bajo",
       "medium": "Medio",

@@ -123,7 +123,7 @@ const PublicLayout = () => {
             <div className="d-none d-lg-block col-lg-2 p-0">
               <div className="position-sticky" style={{ top: 80 }}>
                 <img
-                  src={bannerLeft}
+                  src={bannerRight}
                   alt="Publicidad izquierda"
                   style={{ width: "100%", height: "auto", display: "block" }}
                 />

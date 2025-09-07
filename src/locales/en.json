@@ -318,7 +318,7 @@
     "shelterTitle": "Shelter Information",
     "images": "Images",
     "imageUrl": "Image URL",
-    "addImage": "Drag or click to upload JPG/PNG images (max. 6MB)",
+    "addImage": "Drag or click to upload JPG/PNG images",
     "requestInfo": "Request more information",
     "adopt": "I want to adopt",
     "scheduleVisit": "Schedule a Visit",
@@ -328,7 +328,8 @@
     "formSubtitle": "Fill in the form with as much information about the animal as possible.",
     "description_help": "Describe their character, routines, fears, or special needs. Be brief and clear: maximum 500 characters.",
     "viewShelterAnimals": "View shelter's animals",
-
+    "addImageIndication": "Máx. 8 pictures • Recomended size 1920×1080 • ~2–3MB/picture",
+    "addImageIndication2": "The photograph must be centered for correct display on the platform.",
     "male": "Male",
     "female": "Female",
     "unknown": "Unknown",

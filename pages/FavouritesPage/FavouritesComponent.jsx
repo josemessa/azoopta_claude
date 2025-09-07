@@ -836,36 +836,27 @@ const FavoritePets = () => {
         }}
         centered
       >
-        <Modal.Header closeButton>
-          <Modal.Title>
-            {t("favorites.confirmRemoveTitle") || "Quitar de favoritos"}
-          </Modal.Title>
-        </Modal.Header>
+        
         <Modal.Body>
           <div className="d-flex align-items-center gap-3">
             <img
               src={firstImageOrPlaceholder(target?.images)}
               alt={target?.name || "pet"}
               style={{
-                width: 96,
-                height: 64,
+                height: 150,
                 objectFit: "cover",
                 borderRadius: 8,
               }}
             />
             <div>
-              <p className="mb-1">
+              <p className="mb-1 h5">
                 {t("favorites.confirmRemoveText", {
                   defaultValue:
                     "¿Seguro que quieres quitar «{{name}}» de tus favoritos?",
                   name: target?.name || "",
                 })}
               </p>
-              <small className="text-muted">
-                {labelFrom(target?.species_id, lang)} ·{" "}
-                {labelFrom(target?.breed_id, lang)}
-              </small>
-            </div>
+             </div>
           </div>
           {confirmErr && (
             <div className="alert alert-danger mt-3 mb-0">{confirmErr}</div>

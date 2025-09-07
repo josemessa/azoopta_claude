@@ -314,36 +314,7 @@ const MyAnimals = () => {
 
   return (
     <div className="container-fluid px-0">
-      {/* estilos */}
-      <style jsx="true">{`
-        select[name="breed"]:disabled {
-          background-color: #e2e3e5 !important;
-        }
-       
-        @media (max-width: 767.98px) {
-          .filters-sticky {
-            position: static !important;
-            top: auto !important;
-          }
-          .filters-actions {
-            justify-content: center !important;
-          }
-        }
-        /* Banner de estado (sin color fijo; lo pone la clase bg-*) */
-        .status-banner {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          font-weight: 700;
-          text-align: center;
-          padding: 6px 8px;
-          letter-spacing: 0.5px;
-          opacity: 0.95;
-          z-index: 2;
-        }
-      `}</style>
-
+      
       {/* BARRA DE FILTROS */}
       <div className="filters-sticky">
         <div className="bg-primary text-white p-2 shadow-sm rounded-2">
@@ -624,7 +595,7 @@ const MyAnimals = () => {
                       </div>
 
                       <Card.Body className="p-2">
-                        <Card.Title className="fs-6 mb-1">
+                        <Card.Title className="mb-1 h5">
                           {cap1(animal.name, lang === "en" ? "en-US" : "es-ES")}
                         </Card.Title>
                         <Card.Text className="mb-2">
