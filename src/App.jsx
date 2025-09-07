@@ -23,6 +23,7 @@ import { LoadScript } from "@react-google-maps/api";
 import MyAnimals from "../components/MyAnimals/MyAnimals";
 import EditAnimalComponent from "../components/EditAnimalComponent/EditAnimalComponent";
 import ShelterPage from "../pages/ShelterPage/ShelterPageComponent";
+import AdoptionRequestsPage from "../pages/RequestPage/AdoptionRequestsPage";
 
 function App() {
   useEffect(() => {
@@ -95,6 +96,14 @@ function App() {
               element={
                 <PrivateRoute>
                   <EditAnimalComponent />
+                </PrivateRoute>
+              }
+            />
+             <Route
+              path="/adopciones/solicitudes"
+              element={
+                <PrivateRoute>
+                  <AdoptionRequestsPage />
                 </PrivateRoute>
               }
             />
