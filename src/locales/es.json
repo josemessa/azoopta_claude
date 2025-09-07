@@ -393,5 +393,13 @@
       "requests": "Solicitudes",
       "tracking": "Seguimiento"
     }
+  },
+  "camera": {
+    "title": "Tomar foto",
+    "hint": "Consejo: mantén el animal centrado. La imagen se guardará en 1:1 para cuadrar con las tarjetas.",
+    "open_error": "No se pudo abrir la cámara. Prueba el botón Hacer foto (nativo) o revisa permisos.",
+    "capture": "Capturar",
+    "takePhotoNative": "Hacer foto",
+    "openCameraInApp": "Abrir cámara"
   }
 }

@@ -1,4 +1,10 @@
-import React, { useEffect, useMemo, useState, useRef, useCallback } from "react";
+import React, {
+  useEffect,
+  useMemo,
+  useState,
+  useRef,
+  useCallback,
+} from "react";
 import { Modal, Spinner, Button } from "react-bootstrap";
 import { Formik, Form, Field, useFormikContext } from "formik";
 import { useTranslation } from "react-i18next";
@@ -91,6 +97,13 @@ const EditAnimalComponent = () => {
 
   const [showConfirm, setShowConfirm] = useState(false);
   const pendingSubmitRef = useRef(null);
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  // --- Cámara: refs/estado
+  const cameraInputRef = useRef(null);
+  const [showCam, setShowCam] = useState(false);
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
 
   const firstImageUrl = (img) => {
     if (!img) return "";
@@ -304,6 +317,74 @@ const EditAnimalComponent = () => {
     },
   });
 
+  // --- Cámara (nativo)
+  const handleCameraPick = (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length) onDrop(files);
+    e.target.value = ""; // permite volver a abrir y sacar otra
+  };
+
+  // --- Cámara (in-app getUserMedia)
+  const openCamera = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+        },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setShowCam(true);
+      setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          videoRef.current.play();
+        }
+      }, 50);
+    } catch (err) {
+      console.error("No se pudo abrir la cámara:", err);
+      alert(
+        "No se pudo abrir la cámara. Prueba el botón Hacer foto (nativo) o revisa permisos."
+      );
+    }
+  };
+
+  const closeCamera = () => {
+    setShowCam(false);
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+  };
+
+  const capturePhoto = async () => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const size = Math.min(video.videoWidth, video.videoHeight) || 1080;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+
+    // recorte cuadrado centrado
+    const sx = (video.videoWidth - size) / 2;
+    const sy = (video.videoHeight - size) / 2;
+    ctx.drawImage(video, sx, sy, size, size, 0, 0, size, size);
+
+    const blob = await new Promise((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.92)
+    );
+    const file = new File([blob], `cam_${Date.now()}.jpg`, {
+      type: "image/jpeg",
+    });
+
+    await onDrop([file]);
+    closeCamera();
+  };
+
   // Envío al servidor
   const doSubmit = async (values, { setSubmitting }) => {
     try {
@@ -326,7 +407,9 @@ const EditAnimalComponent = () => {
         cat_friendly: values.cat_friendly === "" ? null : !!values.cat_friendly,
         activity_level: values.activity_level || "medium",
         has_special_needs: !!values.has_special_needs,
-        special_needs: values.has_special_needs ? values.special_needs || "" : "",
+        special_needs: values.has_special_needs
+          ? values.special_needs || ""
+          : "",
         arrival_date: values.arrival_date || "",
         status: Number(values.status),
         shelter_id: values.shelter_id || normId(userData?._id) || "",
@@ -353,7 +436,10 @@ const EditAnimalComponent = () => {
         .filter((p) => p.origin === "new" && p.file instanceof File)
         .forEach((p) => formData.append("images", p.file));
 
-      if (keepImages.length === 0 && previews.every((p) => p.origin !== "new")) {
+      if (
+        keepImages.length === 0 &&
+        previews.every((p) => p.origin !== "new")
+      ) {
         showToastError(
           t("animals.need_one_image") ||
             "Añade al menos una imagen antes de guardar."
@@ -370,7 +456,11 @@ const EditAnimalComponent = () => {
         body: formData,
       });
       if (!res.ok) throw new Error(await res.text());
-
+if (!res.ok) {
+  const txt = await res.text();
+  console.error("Update error:", txt);
+  throw new Error(txt);
+}
       setSuccessMessage(
         t("animals.updated_ok", {
           defaultValue: "Animal actualizado correctamente",
@@ -498,8 +588,12 @@ const EditAnimalComponent = () => {
             <div className="alert alert-success">{successMessage}</div>
           )}
 
-          <Formik initialValues={initialValues} enableReinitialize onSubmit={handleSubmit}>
-            {({ values, setFieldValue, isSubmitting }) => (
+          <Formik
+            initialValues={initialValues}
+            enableReinitialize
+            onSubmit={handleSubmit}
+          >
+            {({ isSubmitting, setFieldValue }) => (
               <Form className="needs-validation" noValidate>
                 {/* Sincroniza values.images con previews */}
                 <SyncImagesFromPreviews previews={previews} />
@@ -508,11 +602,21 @@ const EditAnimalComponent = () => {
                   <div className="col-12 col-md-4">
                     <div className="form-floating">
                       <Field name="status" as="select" className="form-select">
-                        <option value={STATUS.DRAFT}>{statusLabel(STATUS.DRAFT)}</option>
-                        <option value={STATUS.AVAILABLE}>{statusLabel(STATUS.AVAILABLE)}</option>
-                        <option value={STATUS.RESERVED}>{statusLabel(STATUS.RESERVED)}</option>
-                        <option value={STATUS.ADOPTED}>{statusLabel(STATUS.ADOPTED)}</option>
-                        <option value={STATUS.MEDICAL}>{statusLabel(STATUS.MEDICAL)}</option>
+                        <option value={STATUS.DRAFT}>
+                          {statusLabel(STATUS.DRAFT)}
+                        </option>
+                        <option value={STATUS.AVAILABLE}>
+                          {statusLabel(STATUS.AVAILABLE)}
+                        </option>
+                        <option value={STATUS.RESERVED}>
+                          {statusLabel(STATUS.RESERVED)}
+                        </option>
+                        <option value={STATUS.ADOPTED}>
+                          {statusLabel(STATUS.ADOPTED)}
+                        </option>
+                        <option value={STATUS.MEDICAL}>
+                          {statusLabel(STATUS.MEDICAL)}
+                        </option>
                       </Field>
                       <label htmlFor="status">
                         {t("animals.statusselect", { defaultValue: "Estado" })}
@@ -569,7 +673,9 @@ const EditAnimalComponent = () => {
                           >
                             <option value="">
                               {breedOpts.length === 0
-                                ? t("select.noBreedsAvailable", { defaultValue: "No disponible" })
+                                ? t("select.noBreedsAvailable", {
+                                    defaultValue: "No disponible",
+                                  })
                                 : t("select.breed")}
                             </option>
                             {breedOpts.map((o) => (
@@ -585,7 +691,11 @@ const EditAnimalComponent = () => {
                       {/* Tamaño */}
                       <div className="col-12 col-md-4">
                         <div className="form-floating">
-                          <Field name="size_id" as="select" className="form-select">
+                          <Field
+                            name="size_id"
+                            as="select"
+                            className="form-select"
+                          >
                             <option value="">{t("select.size")}</option>
                             {sizeOpts.map((o) => (
                               <option key={o.value} value={o.value}>
@@ -614,7 +724,11 @@ const EditAnimalComponent = () => {
                       {/* Género */}
                       <div className="col-12 col-md-2">
                         <div className="form-floating">
-                          <Field name="gender" as="select" className="form-select">
+                          <Field
+                            name="gender"
+                            as="select"
+                            className="form-select"
+                          >
                             <option value="">{t("select.gender")}</option>
                             <option value="male">{t("pet.male")}</option>
                             <option value="female">{t("pet.female")}</option>
@@ -627,19 +741,27 @@ const EditAnimalComponent = () => {
                       {/* Nivel de actividad */}
                       <div className="col-12 col-md-2">
                         <div className="form-floating">
-                          <Field name="activity_level" as="select" className="form-select">
+                          <Field
+                            name="activity_level"
+                            as="select"
+                            className="form-select"
+                          >
                             <option value="low">
                               {t("pet.activity.low", { defaultValue: "Bajo" })}
                             </option>
                             <option value="medium">
-                              {t("pet.activity.medium", { defaultValue: "Medio" })}
+                              {t("pet.activity.medium", {
+                                defaultValue: "Medio",
+                              })}
                             </option>
                             <option value="high">
                               {t("pet.activity.high", { defaultValue: "Alto" })}
                             </option>
                           </Field>
                           <label htmlFor="activity_level">
-                            {t("pet.activityLevel", { defaultValue: "Nivel de actividad" })}
+                            {t("pet.activityLevel", {
+                              defaultValue: "Nivel de actividad",
+                            })}
                           </label>
                         </div>
                       </div>
@@ -647,8 +769,14 @@ const EditAnimalComponent = () => {
                       {/* Fecha llegada */}
                       <div className="col-12 col-md-2">
                         <div className="form-floating">
-                          <Field name="arrival_date" type="date" className="form-control" />
-                          <label htmlFor="arrival_date">{t("pet.arrivalDate")}</label>
+                          <Field
+                            name="arrival_date"
+                            type="date"
+                            className="form-control"
+                          />
+                          <label htmlFor="arrival_date">
+                            {t("pet.arrivalDate")}
+                          </label>
                         </div>
                       </div>
                     </div>
@@ -658,22 +786,46 @@ const EditAnimalComponent = () => {
                       <div className="row g-3">
                         <div className="col-12 col-sm-6">
                           <div className="form-check text-start">
-                            <Field type="checkbox" name="neutered" className="form-check-input" id="neutered" />
-                            <label htmlFor="neutered" className="form-check-label">
+                            <Field
+                              type="checkbox"
+                              name="neutered"
+                              className="form-check-input"
+                              id="neutered"
+                            />
+                            <label
+                              htmlFor="neutered"
+                              className="form-check-label"
+                            >
                               {t("pet.neutered")}
                             </label>
                           </div>
 
                           <div className="form-check text-start">
-                            <Field type="checkbox" name="vaccinated" className="form-check-input" id="vaccinated" />
-                            <label htmlFor="vaccinated" className="form-check-label">
+                            <Field
+                              type="checkbox"
+                              name="vaccinated"
+                              className="form-check-input"
+                              id="vaccinated"
+                            />
+                            <label
+                              htmlFor="vaccinated"
+                              className="form-check-label"
+                            >
                               {t("pet.vaccinated")}
                             </label>
                           </div>
 
                           <div className="form-check text-start">
-                            <Field type="checkbox" name="microchip" className="form-check-input" id="microchip" />
-                            <label htmlFor="microchip" className="form-check-label">
+                            <Field
+                              type="checkbox"
+                              name="microchip"
+                              className="form-check-input"
+                              id="microchip"
+                            />
+                            <label
+                              htmlFor="microchip"
+                              className="form-check-label"
+                            >
                               {t("pet.microchip")}
                             </label>
                           </div>
@@ -682,7 +834,10 @@ const EditAnimalComponent = () => {
                             {({ field }) =>
                               field.value && (
                                 <div className="mt-2 mb-2">
-                                  <label htmlFor="chip_number" className="form-label">
+                                  <label
+                                    htmlFor="chip_number"
+                                    className="form-label"
+                                  >
                                     {t("pet.chipNumber")}
                                   </label>
                                   <Field
@@ -698,15 +853,31 @@ const EditAnimalComponent = () => {
 
                         <div className="col-12 col-sm-6">
                           <div className="form-check text-start">
-                            <Field type="checkbox" name="dog_friendly" className="form-check-input" id="dog_friendly" />
-                            <label htmlFor="dog_friendly" className="form-check-label">
+                            <Field
+                              type="checkbox"
+                              name="dog_friendly"
+                              className="form-check-input"
+                              id="dog_friendly"
+                            />
+                            <label
+                              htmlFor="dog_friendly"
+                              className="form-check-label"
+                            >
                               {t("pet.dogFriendly")}
                             </label>
                           </div>
 
                           <div className="form-check text-start">
-                            <Field type="checkbox" name="cat_friendly" className="form-check-input" id="cat_friendly" />
-                            <label htmlFor="cat_friendly" className="form-check-label">
+                            <Field
+                              type="checkbox"
+                              name="cat_friendly"
+                              className="form-check-input"
+                              id="cat_friendly"
+                            />
+                            <label
+                              htmlFor="cat_friendly"
+                              className="form-check-label"
+                            >
                               {t("pet.catFriendly")}
                             </label>
                           </div>
@@ -718,7 +889,10 @@ const EditAnimalComponent = () => {
                               className="form-check-input"
                               id="has_special_needs"
                             />
-                            <label htmlFor="has_special_needs" className="form-check-label">
+                            <label
+                              htmlFor="has_special_needs"
+                              className="form-check-label"
+                            >
                               {t("pet.specialNeedsBadge")}
                             </label>
                           </div>
@@ -727,7 +901,10 @@ const EditAnimalComponent = () => {
                             {({ field }) =>
                               field.value && (
                                 <div className="mt-2 mb-2">
-                                  <label htmlFor="special_needs" className="form-label">
+                                  <label
+                                    htmlFor="special_needs"
+                                    className="form-label"
+                                  >
                                     {t("pet.specialNeeds")}
                                   </label>
                                   <Field
@@ -746,7 +923,9 @@ const EditAnimalComponent = () => {
                     </div>
 
                     <hr className="my-4" />
-                    <h6>{t("pet.description", { defaultValue: "Descripción" })}</h6>
+                    <h6>
+                      {t("pet.description", { defaultValue: "Descripción" })}
+                    </h6>
                     <div className="p-3">
                       <Field name="description">
                         {({ field }) => (
@@ -765,7 +944,8 @@ const EditAnimalComponent = () => {
                       </Field>
                       <div className="form-text">
                         {t("pet.description_help", {
-                          defaultValue: "Cuenta su carácter, rutinas, miedos o necesidades.",
+                          defaultValue:
+                            "Cuenta su carácter, rutinas, miedos o necesidades.",
                         })}
                       </div>
                     </div>
@@ -776,13 +956,70 @@ const EditAnimalComponent = () => {
                 <hr className="my-4" />
                 <div className="d-flex align-items-center gap-2 mb-2">
                   <i className="bi bi-images text-primary" />
-                  <h6 className="mb-0">{t("pet.images", { defaultValue: "Imágenes" })}</h6>
-                  <span className="text-secondary small">({previews.length}/8)</span>
+                  <h6 className="mb-0">
+                    {t("pet.images", { defaultValue: "Imágenes" })}
+                  </h6>
+                  <span className="text-secondary small">
+                    ({previews.length}/8)
+                  </span>
                 </div>
+
+                {/* Controles de cámara */}
+                <div className="d-flex justify-content-center flex-wrap gap-3 mb-4">
+                  {/* Botón cámara nativa */}
+                  {isMobile && (
+                    <button
+                      type="button"
+                      onClick={() => cameraInputRef.current?.click()}
+                      className="btn border rounded-3 bg-light p-4 d-flex flex-column align-items-center shadow-sm"
+                      style={{ width: "160px", height: "160px" }}
+                    >
+                      <i
+                        className="fa fa-camera text-primary mb-2"
+                        style={{ fontSize: "2rem" }}
+                      />
+                      <span className="fw-semibold text-center">
+                        {t("camera.takePhotoNative", {
+                          defaultValue: "Hacer foto",
+                        })}
+                      </span>
+                    </button>
+                  )}
+
+                  {/* Botón cámara in-app */}
+                  <button
+                    type="button"
+                    onClick={openCamera}
+                    className="btn border rounded-3 bg-light p-4 d-flex flex-column align-items-center shadow-sm"
+                    style={{ width: "160px", height: "160px" }}
+                  >
+                    <i
+                      className="fa fa-video-camera text-secondary mb-2"
+                      style={{ fontSize: "2rem" }}
+                    />
+                    <span className="fw-semibold text-center">
+                      {t("camera.openCameraInApp", {
+                        defaultValue: "Abrir cámara",
+                      })}
+                    </span>
+                  </button>
+                </div>
+
+                <input
+                  ref={cameraInputRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  multiple={false}
+                  onChange={handleCameraPick}
+                  style={{ display: "none" }}
+                />
 
                 <div
                   {...getRootProps({
-                    className: `dropzone dz-hover mb-3 ${isDragActive ? "is-drag" : ""}`,
+                    className: `dropzone dz-hover mb-3 ${
+                      isDragActive ? "is-drag" : ""
+                    }`,
                   })}
                 >
                   <input {...getInputProps()} />
@@ -790,7 +1027,8 @@ const EditAnimalComponent = () => {
                     <i className="bi bi-cloud-arrow-up-fill fs-1 text-primary mb-2" />
                     <small className="mb-1 fw-semibold d-block">
                       {t("pet.addImage", {
-                        defaultValue: "Arrastra o haz clic para subir imágenes JPG/PNG/WebP",
+                        defaultValue:
+                          "Arrastra o haz clic para subir imágenes JPG/PNG/WebP",
                       })}
                     </small>
                     <small className="text-secondary d-block">
@@ -823,13 +1061,17 @@ const EditAnimalComponent = () => {
                         />
                         {img.origin === "existing" && (
                           <span className="badge bg-secondary position-absolute start-0 top-0 m-2">
-                            {t("common.existing", { defaultValue: "Existente" })}
+                            {t("common.existing", {
+                              defaultValue: "Existente",
+                            })}
                           </span>
                         )}
                         <button
                           type="button"
                           className="btn btn-light btn-sm position-absolute top-0 end-0 m-2 rounded-pill shadow-sm"
-                          title={t("common.remove", { defaultValue: "Eliminar" })}
+                          title={t("common.remove", {
+                            defaultValue: "Eliminar",
+                          })}
                           onClick={(e) => {
                             e.stopPropagation();
                             removeImageAt(index);
@@ -843,12 +1085,22 @@ const EditAnimalComponent = () => {
                 </ReactSortable>
 
                 <div className="mt-4 d-flex flex-wrap gap-2">
-                  <button type="submit" className="btn btn-primary" disabled={isSubmitting || previews.length === 0}>
+                  <button
+                    type="submit"
+                    className="btn btn-primary"
+                    disabled={isSubmitting || previews.length === 0}
+                  >
                     <i className="bi bi-check2-circle me-1" />
-                    {t("animals.save_changes", { defaultValue: "Guardar cambios" })}
+                    {t("animals.save_changes", {
+                      defaultValue: "Guardar cambios",
+                    })}
                   </button>
 
-                  <button type="button" className="btn btn-outline-secondary" onClick={() => navigate(-1)}>
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary"
+                    onClick={() => navigate(-1)}
+                  >
                     <i className="bi bi-arrow-left me-1" />
                     {t("common.cancel", { defaultValue: "Volver" })}
                   </button>
@@ -871,7 +1123,9 @@ const EditAnimalComponent = () => {
       >
         <Modal.Header closeButton>
           <Modal.Title>
-            {t("common.confirm_status_change", { defaultValue: "Confirmar cambio de estado" })}
+            {t("common.confirm_status_change", {
+              defaultValue: "Confirmar cambio de estado",
+            })}
           </Modal.Title>
         </Modal.Header>
 
@@ -895,22 +1149,30 @@ const EditAnimalComponent = () => {
                 </p>
                 <div className="d-flex align-items-center justify-content-center gap-2 mb-3">
                   <span className={`badge ${getStatusUI(oldStatus).bg}`}>
-                    <i className={`fa ${getStatusUI(oldStatus).icon} me-1`} aria-hidden="true" />
+                    <i
+                      className={`fa ${getStatusUI(oldStatus).icon} me-1`}
+                      aria-hidden="true"
+                    />
                     {oldLabel}
                   </span>
                   <i className="fa fa-arrow-right" aria-hidden="true" />
                   <span className={`badge ${getStatusUI(targetStatus).bg}`}>
-                    <i className={`fa ${getStatusUI(targetStatus).icon} me-1`} aria-hidden="true" />
+                    <i
+                      className={`fa ${getStatusUI(targetStatus).icon} me-1`}
+                      aria-hidden="true"
+                    />
                     {newLabel}
                   </span>
                 </div>
                 <p className="text-center text-muted mb-0">
                   {willBeVisible
                     ? t("animals.visibility_after_change_visible", {
-                        defaultValue: "Tras el cambio, el animal pasará a estar visible en la plataforma.",
+                        defaultValue:
+                          "Tras el cambio, el animal pasará a estar visible en la plataforma.",
                       })
                     : t("animals.visibility_after_change_hidden", {
-                        defaultValue: "Tras el cambio, el animal no será visible en la plataforma.",
+                        defaultValue:
+                          "Tras el cambio, el animal no será visible en la plataforma.",
                       })}
                 </p>
               </>
@@ -945,11 +1207,46 @@ const EditAnimalComponent = () => {
         </Modal.Footer>
       </Modal>
 
+      {/* Modal de cámara in-app */}
+      <Modal show={showCam} onHide={closeCamera} centered size="lg">
+        <Modal.Header closeButton>
+          <Modal.Title>Tomar foto</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <div className="ratio ratio-4x3 bg-dark rounded">
+            <video
+              ref={videoRef}
+              playsInline
+              muted
+              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            />
+          </div>
+          <div className="form-text mt-2">
+            Consejo: mantén el animal centrado. Se guardará en 1:1 para cuadrar
+            con las tarjetas.
+          </div>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={closeCamera}>
+            Cancelar
+          </Button>
+          <Button variant="primary" onClick={capturePhoto}>
+            <i className="bi bi-camera me-1" />
+            Capturar
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
       {/* Modal de éxito */}
       <Modal show={showSuccess} onHide={() => navigate(`/pet/${id}`)} centered>
         <Modal.Body className="text-center">
           <div className="d-flex flex-column align-items-center">
-            <Spinner animation="border" variant="primary" role="status" className="mb-3">
+            <Spinner
+              animation="border"
+              variant="primary"
+              role="status"
+              className="mb-3"
+            >
               <span className="visually-hidden">
                 {t("common.loading", { defaultValue: "Cargando..." })}
               </span>
@@ -967,6 +1264,7 @@ const EditAnimalComponent = () => {
         </Modal.Body>
       </Modal>
 
+      {/* Toast simple */}
       <div
         aria-live="polite"
         aria-atomic="true"
@@ -974,9 +1272,9 @@ const EditAnimalComponent = () => {
         style={{ zIndex: 9999 }}
       >
         <div
-          className={`toast align-items-center text-bg-${toast.variant} border-0 ${
-            toast.show ? "show" : "hide"
-          }`}
+          className={`toast align-items-center text-bg-${
+            toast.variant
+          } border-0 ${toast.show ? "show" : "hide"}`}
           role="alert"
         >
           <div className="d-flex">

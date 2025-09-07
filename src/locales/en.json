@@ -391,5 +391,14 @@
     "title": "My Favorites",
     "noFavorites": "You have no animals in your favorites list.",
     "remove": "Remove from favorites"
-  }
+  },
+  "camera": {
+  "title": "Take Photo",
+  "hint": "Tip: Keep the animal centered. The image will be saved in 1:1 ratio to fit the cards.",
+  "open_error": "Could not open the camera. Try the Take Photo (native) button or check your permissions.",
+  "capture": "Capture",
+  "takePhotoNative": "Take Photo",
+  "openCameraInApp": "Open Camera"
+}
+
 }
