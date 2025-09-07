@@ -83,7 +83,7 @@ const SORTS = {
 };
 /* --------------------------------- component -------------------------------- */
 const FavoritePets = () => {
-  const showToast = useToast();  
+  const showToast = useToast();
   const fetchJSON = useAuthFetchJSON(showToast);
   const { t, i18n } = useTranslation();
   const lang = i18n.language || "es";
@@ -381,7 +381,7 @@ const FavoritePets = () => {
     },
   ];
   return (
-    <div className="container mt-4">
+    <div className=" mt-4">
       <div className="d-flex align-items-center justify-content-between mb-3">
         <h3 className="mb-0">{t("favorites.title")}</h3>
         <ButtonGroup aria-label="view">
@@ -688,70 +688,72 @@ const FavoritePets = () => {
           {pageItems.map((animal) => {
             const id = getId(animal);
             const firstImg = firstImageOrPlaceholder(animal.images);
-            const ui = statusBadge(animal.status);
+
             return (
               <div key={id} className="col-6 col-md-4 col-lg-3 mb-4">
-                <div className="h-100 shadow-sm border rounded-3 overflow-hidden">
-                  <Card.Img
-                    variant="top"
-                    src={firstImg}
+                <Card className="h-100 shadow-sm p-0 border-0">
+                  {/* Imagen clicable con degradado y nombre */}
+                  <div
+                    className="position-relative"
                     style={{
-                      height: 200,
-                      objectFit: "cover",
                       cursor: "pointer",
+                      height: 200,
+                      overflow: "hidden",
                     }}
                     onClick={() => {
                       setSelectedPet(animal);
                       setCurrentImageIndex(0);
                       setShowModal(true);
                     }}
-                  />
-                  <Card.Body>
-                    <div className="d-flex align-items-center justify-content-between">
-                      <Card.Title className="fs-6 mb-1">
-                        {animal.name}
-                      </Card.Title>
-                      <Badge
-                        bg={
-                          animal.status === STATUS.AVAILABLE
-                            ? "success"
-                            : animal.status === STATUS.ADOPTED
-                            ? "primary"
-                            : animal.status === STATUS.RESERVED
-                            ? "warning"
-                            : animal.status === STATUS.MEDICAL
-                            ? "danger"
-                            : "secondary"
-                        }
-                      >
-                        {animal.status === STATUS.AVAILABLE
-                          ? t("animals.status.available", "Disponible")
-                          : animal.status === STATUS.ADOPTED
-                          ? t("animals.status.adopted", "Adoptado")
-                          : animal.status === STATUS.RESERVED ||
-                            animal.status === STATUS.MEDICAL
-                          ? t(
-                              "animals.temp_unavailable",
-                              "Temporalmente no disponible"
-                            )
-                          : t("animals.unavailable_cta", "No disponible")}
-                      </Badge>
+                  >
+                    <Card.Img
+                      variant="top"
+                      src={firstImg}
+                      style={{ height: "100%", objectFit: "cover" }}
+                    />
+
+                    {/* Degradado */}
+                    <div
+                      className="position-absolute bottom-0 start-0 w-100"
+                      style={{
+                        background:
+                          "linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 50%, transparent 100%)",
+                        height: 50,
+                      }}
+                    />
+
+                    {/* Nombre abajo a la izquierda */}
+                    <div
+                      className="position-absolute bottom-0 start-0 px-2 pb-1"
+                      style={{
+                        color: "#fff",
+                        fontWeight: 600,
+                        fontSize: "1.5rem",
+                        textShadow: "0 2px 4px rgba(0,0,0,0.6)",
+                      }}
+                    >
+                      {animal.name}
                     </div>
-                    <Card.Text className="mb-2 small text-muted">
-                      {labelFrom(animal.species_id, lang)} ·{" "}
-                      {labelFrom(animal.breed_id, lang)} ·{" "}
-                      {labelFrom(animal.size_id, lang)}
+                  </div>
+
+                  {/* Info simple */}
+                  <Card.Body className="p-2 d-flex flex-column">
+                    <Card.Text className="mb-2 small flex-grow-1">
+                      <strong>{t("filters.breed")}:</strong>{" "}
+                      {labelFrom(animal.breed_id, lang)}
                       <br />
-                      {t("filters.age") || "Edad"}: {animal?.age ?? "-"}
+                      <strong>{t("filters.size")}:</strong>{" "}
+                      {labelFrom(animal.size_id, lang)}
                     </Card.Text>
-                    <div className="d-flex gap-2 mt-2">
+
+                    {/* Botón eliminar de favoritos */}
+                    <div className="d-flex gap-2 mt-auto">
                       <Button
-                        variant="white"
+                        variant="danger"
+                        className="w-100 btn-sm"
                         onClick={() => askRemoveFavorite(animal)}
-                        title={t("favorites.remove")}
-                        className="border"
                       >
-                        <FaHeart size={18} color="red" />
+                        {t("favorites.remove") || "Eliminar de favoritos"}
                       </Button>
                       <Link
                         to={`/pet/${id}`}
@@ -762,7 +764,7 @@ const FavoritePets = () => {
                       </Link>
                     </div>
                   </Card.Body>
-                </div>
+                </Card>
               </div>
             );
           })}

@@ -311,7 +311,7 @@ const PetDetails = () => {
   const coords = getLatLngFromEntity(shelter_id);
 
   return (
-    <div className="container my-4">
+    <div className="my-4">
       <Row className="mb-4">
         {/* Imagen principal + thumbs */}
         <Col md={6}>
@@ -402,7 +402,7 @@ const PetDetails = () => {
           </div>
 
           {imageUrls.length > 1 && (
-            <div className="d-flex gap-2 justify-content-center flex-wrap">
+            <div className="d-none d-md-flex gap-2 justify-content-center flex-wrap">
               {imageUrls.map((url, index) => (
                 <img
                   key={index}

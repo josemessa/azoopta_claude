@@ -13,12 +13,16 @@ import {
   Col,
   InputGroup,
 } from "react-bootstrap";
+import { FaHeart, FaRegHeart } from "react-icons/fa";
+
 import { useTranslation } from "react-i18next";
 import { Link, useParams, useLocation } from "react-router-dom";
 import { BsGrid3X3GapFill, BsListUl } from "react-icons/bs";
 import notfound from "../../src/assets/notfound.png";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 import { useToast } from "../../src/customHooks/useToast";
+import { useSelector } from "react-redux";
+// ...
 
 const API = "http://localhost:3001";
 /* ------------------------------- helpers http ------------------------------- */
@@ -74,12 +78,15 @@ const SORTS = {
 };
 /* ------------------------------- componente -------------------------------- */
 const ShelterPage = ({ shelterId: shelterIdProp }) => {
-  const showToast = useToast();  
+  const showToast = useToast();
   const fetchJSON = useAuthFetchJSON(showToast);
   const { t, i18n } = useTranslation();
   const lang = i18n.language || "es";
   const params = useParams();
   const location = useLocation();
+  const { userData } = useSelector((state) => state.auth || {});
+  const isEntity = userData?.role !== "entity";
+
   // Determinar shelterId (prop > state > params > query)
   const qParams = new URLSearchParams(location.search);
   const shelterSlug =
@@ -113,6 +120,55 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
   const [pageSize, setPageSize] = useState(18);
   const [total, setTotal] = useState(0);
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const token = localStorage.getItem("token") || "";
+  const isAuthenticated = !!token;
+
+  // Favoritos
+  const [favoritePets, setFavoritePets] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("favoritePets") || "[]");
+    } catch (_) {
+      return [];
+    }
+  });
+  const isFavorite = (id) => favoritePets.includes(id);
+
+  useEffect(() => {
+    localStorage.setItem("favoritePets", JSON.stringify(favoritePets));
+  }, [favoritePets]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    (async () => {
+      try {
+        const data = await fetchJSON(`${API}/favorites`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const ids = (data?.data || []).map(String);
+        setFavoritePets(ids);
+      } catch (e) {
+        console.error("Error cargando favoritos:", e);
+      }
+    })();
+  }, [isAuthenticated, token]);
+
+  const toggleFavorite = async (petId) => {
+    if (!isAuthenticated) return;
+    try {
+      const resp = await fetch(`${API}/favorites/${petId}/toggle`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!resp.ok) throw new Error(await resp.text());
+      setFavoritePets((prev) =>
+        prev.includes(petId)
+          ? prev.filter((x) => x !== petId)
+          : [...prev, petId]
+      );
+    } catch (err) {
+      console.error("Error toggle fav:", err);
+    }
+  };
   /* -------------------- Cargar datos del refugio -------------------- */
   useEffect(() => {
     let cancel = false;
@@ -272,7 +328,7 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
   }, [sorted, lang]);
   /* -------------------- Render -------------------- */
   return (
-    <div className="container mt-4">
+    <div className="mt-4">
       {loadingShelter ? (
         <div className="mb-4 text-center text-muted">
           {t("shelter.loading", "Cargando datos del refugio...")}
@@ -459,6 +515,53 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
               </Col>
             </Row>
           </div>
+          <div className="d-flex align-items-center justify-content-between mb-3">
+            <div className="text-muted small">
+              {t("filters.results", { defaultValue: "Resultados" })}:{" "}
+              <strong>{sorted.length}</strong>
+            </div>
+            <ButtonGroup aria-label="view">
+              <ToggleButton
+                id="view-grid"
+                type="radio"
+                name="view"
+                value="grid"
+                checked={view === "grid"}
+                onChange={(e) => setView(e.currentTarget.value)}
+                className="d-inline-flex align-items-center justify-content-center p-0"
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: "8px 0 0 8px",
+                  backgroundColor: view === "grid" ? "#2c1c75" : "#fff",
+                  border: view === "grid" ? "1px solid #fff" : "1px solid #ccc",
+                  color: view === "grid" ? "#fff" : "#333",
+                }}
+              >
+                <BsGrid3X3GapFill size={18} />
+              </ToggleButton>
+              <ToggleButton
+                id="view-list"
+                type="radio"
+                name="view"
+                value="list"
+                checked={view === "list"}
+                onChange={(e) => setView(e.currentTarget.value)}
+                className="d-none d-md-flex d-inline-flex align-items-center justify-content-center p-0"
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: "0 8px 8px 0",
+                  backgroundColor: view === "list" ? "#2c1c75" : "#fff",
+                  border: view === "list" ? "1px solid #fff" : "1px solid #ccc",
+                  color: view === "list" ? "#fff" : "#333",
+                }}
+              >
+                <BsListUl size={18} />
+              </ToggleButton>
+            </ButtonGroup>
+          </div>
+
           {/* 🔹 Contenido */}
           {loading ? (
             <div className="d-flex justify-content-center py-5">
@@ -489,30 +592,41 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
                 const id = getId(animal);
                 const firstImg = firstImageOrPlaceholder(animal.images);
                 return view === "list" ? (
-                  <div key={id} className="list-group-item py-3">
-                    <Row className="g-3 align-items-center">
-                      <Col md="auto">
+                  <div key={id} className="mb-3">
+                    <div
+                      className="d-flex shadow-sm rounded-3 overflow-hidden bg-white border"
+                      style={{ cursor: "pointer" }}
+                      onClick={() => {
+                        setSelectedPet(animal);
+                        setCurrentImageIndex(0);
+                        setShowModal(true);
+                      }}
+                    >
+                      {/* Imagen sin padding */}
+                      <div
+                        style={{ width: 220, minWidth: 220, height: 160 }}
+                        onClick={(e) => e.stopPropagation()} // 🔹 Evita click desde imagen
+                      >
                         <img
                           src={firstImg}
                           alt={animal.name}
                           style={{
-                            width: 120,
-                            height: 80,
+                            width: "100%",
+                            height: "100%",
                             objectFit: "cover",
-                            borderRadius: 8,
-                            cursor: "pointer",
-                          }}
-                          onClick={() => {
-                            setSelectedPet(animal);
-                            setCurrentImageIndex(0);
-                            setShowModal(true);
+                            display: "block",
                           }}
                         />
-                      </Col>
-                      <Col>
-                        <div className="d-flex align-items-center gap-2 flex-wrap">
-                          <h5 className="mb-0">{animal.name}</h5>
-                          <Badge bg={statusBadge(animal.status).bs}>
+                      </div>
+
+                      {/* Contenido principal */}
+                      <div className="flex-grow-1 p-3">
+                        {/* Nombre y estado */}
+                        <div className="d-flex align-items-center gap-2 mb-2">
+                          <h3 className="mb-0 fw-bold text-dark">
+                            {animal.name}
+                          </h3>
+                          {/* <Badge bg={statusBadge(animal.status).bs}>
                             {animal.status === STATUS.AVAILABLE
                               ? t("animals.status.available", "Disponible")
                               : animal.status === STATUS.ADOPTED
@@ -524,49 +638,179 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
                                   "Temporalmente no disponible"
                                 )
                               : t("animals.unavailable_cta", "No disponible")}
-                          </Badge>
+                          </Badge> */}
                         </div>
-                        <div className="text-muted small mt-1">
-                          {labelFrom(animal.species_id, lang)} •{" "}
-                          {labelFrom(animal.breed_id, lang)} •{" "}
-                          {labelFrom(animal.size_id, lang)} •{" "}
-                          {animal.age ?? "-"} {t("pet.years") || "años"}
+
+                        {/* Raza y tamaño */}
+                        <div className="small text-muted mb-1">
+                          <strong>{t("filters.breed")}:</strong>{" "}
+                          {labelFrom(animal.breed_id, lang)} &nbsp;·&nbsp;
+                          <strong>{t("filters.size")}:</strong>{" "}
+                          {labelFrom(animal.size_id, lang)}
                         </div>
-                      </Col>
-                      <Col md="auto">
+
+                        {/* Descripción corta */}
+                        {animal.description && (
+                          <p
+                            className="small text-secondary mb-0"
+                            style={{
+                              display: "-webkit-box",
+                              WebkitLineClamp: 2,
+                              WebkitBoxOrient: "vertical",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            {animal.description}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Botones a la derecha */}
+                      <div
+                        className="d-flex flex-column justify-content-center p-3 gap-2"
+                        onClick={(e) => e.stopPropagation()} // 🔹 Evita click desde botones
+                      >
+                        {isAuthenticated && isEntity && (
+                          <button
+                            type="button"
+                            className={`btn btn-sm d-flex align-items-center justify-content-center ${
+                              isFavorite(id)
+                                ? "btn-outline-danger"
+                                : "btn-outline-primary"
+                            }`}
+                            onClick={() => toggleFavorite(id)}
+                          >
+                            {isFavorite(id) ? (
+                              <>
+                                <FaHeart
+                                  size={16}
+                                  className="me-2 text-danger"
+                                />
+                                {t("favorites.remove", "Eliminar de favoritos")}
+                              </>
+                            ) : (
+                              <>
+                                <FaRegHeart size={16} className="me-2" />
+                                {t("favorites.add", "Añadir a favoritos")}
+                              </>
+                            )}
+                          </button>
+                        )}
+
                         <Link
                           to={`/pet/${id}`}
                           state={{ pet: animal }}
-                          className="btn btn-warning"
+                          className="btn btn-warning btn-sm"
                         >
                           {t("filters.viewMore")} {animal.name}
                         </Link>
-                      </Col>
-                    </Row>
+                      </div>
+                    </div>
                   </div>
                 ) : (
                   <div key={id} className="col-6 col-md-4 col-lg-3 mb-4">
-                    <div className="h-100 shadow-sm border rounded-3 overflow-hidden">
-                      <Card.Img
-                        variant="top"
-                        src={firstImg}
-                        style={{
-                          height: 200,
-                          objectFit: "cover",
-                          cursor: "pointer",
-                        }}
+                    <Card className="h-100 shadow-sm p-0 border-0">
+                      {/* Imagen + degradado + nombre */}
+                      <div
+                        className="position-relative"
+                        style={{ cursor: "pointer" }}
                         onClick={() => {
                           setSelectedPet(animal);
                           setCurrentImageIndex(0);
                           setShowModal(true);
                         }}
-                      />
-                      <Card.Body>
-                        <div className="d-flex align-items-center justify-content-between">
-                          <Card.Title className="fs-6 mb-1">
-                            {animal.name}
-                          </Card.Title>
-                          <Badge bg={statusBadge(animal.status).bs}>
+                      >
+                        <Card.Img
+                          variant="top"
+                          src={firstImg}
+                          style={{ height: 200, objectFit: "cover" }}
+                        />
+
+                        {/* Degradado inferior */}
+                        <div
+                          className="position-absolute bottom-0 start-0 w-100"
+                          style={{
+                            background:
+                              "linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 50%, transparent 100%)",
+                            height: 50,
+                          }}
+                        />
+
+                        {/* Nombre abajo-izquierda */}
+                        <div
+                          className="position-absolute bottom-0 start-0 px-2 pb-1"
+                          style={{
+                            color: "#fff",
+                            fontWeight: 600,
+                            fontSize: "1.25rem",
+                            textShadow: "0 2px 4px rgba(0,0,0,0.6)",
+                          }}
+                        >
+                          {animal.name}
+                        </div>
+
+                        {/* Corazón arriba-dcha en GRID */}
+                        {isAuthenticated && isEntity && (
+                          <button
+                            type="button"
+                            className="position-absolute top-0 end-0 m-2 d-inline-flex align-items-center justify-content-center border-0 bg-white shadow-sm rounded-circle"
+                            style={{
+                              width: 36,
+                              height: 36,
+                              lineHeight: 1,
+                              zIndex: 10,
+                            }}
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                            }}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              toggleFavorite(id);
+                            }}
+                            aria-label={
+                              isFavorite(id)
+                                ? "Quitar de favoritos"
+                                : "Añadir a favoritos"
+                            }
+                            title={
+                              isFavorite(id)
+                                ? t("filters.removefromfav")
+                                : t("filters.addto")
+                            }
+                          >
+                            {isFavorite(id) ? (
+                              <FaHeart
+                                size={18}
+                                style={{
+                                  color: "#dc3545",
+                                  fill: "#dc3545",
+                                  flexShrink: 0,
+                                }}
+                              />
+                            ) : (
+                              <FaRegHeart
+                                size={18}
+                                style={{
+                                  color: "#212529",
+                                  fill: "#212529",
+                                  flexShrink: 0,
+                                }}
+                              />
+                            )}
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Info: SOLO raza y tamaño */}
+                      <Card.Body className="p-2 d-flex flex-column">
+                        <div className="d-flex align-items-center justify-content-between mb-1">
+                          {/* <Badge
+                            bg={statusBadge(animal.status).bs}
+                            className="ms-auto"
+                          >
                             {animal.status === STATUS.AVAILABLE
                               ? t("animals.status.available", "Disponible")
                               : animal.status === STATUS.ADOPTED
@@ -578,24 +822,26 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
                                   "Temporalmente no disponible"
                                 )
                               : t("animals.unavailable_cta", "No disponible")}
-                          </Badge>
+                          </Badge> */}
                         </div>
-                        <Card.Text className="mb-2 small text-muted">
-                          {labelFrom(animal.species_id, lang)} ·{" "}
-                          {labelFrom(animal.breed_id, lang)} ·{" "}
-                          {labelFrom(animal.size_id, lang)}
+
+                        <Card.Text className="mb-2 small flex-grow-1">
+                          <strong>{t("filters.breed")}:</strong>{" "}
+                          {labelFrom(animal.breed_id, lang)}
                           <br />
-                          {t("filters.age") || "Edad"}: {animal?.age ?? "-"}
+                          <strong>{t("filters.size")}:</strong>{" "}
+                          {labelFrom(animal.size_id, lang)}
                         </Card.Text>
+
                         <Link
                           to={`/pet/${id}`}
                           state={{ pet: animal }}
-                          className="btn btn-warning w-100"
+                          className="btn btn-warning w-100 btn-sm mt-auto rounded-2"
                         >
                           {t("filters.viewMore")} {animal.name}
                         </Link>
                       </Card.Body>
-                    </div>
+                    </Card>
                   </div>
                 );
               })}

@@ -196,17 +196,17 @@ textarea.form-control {
     padding: 0;
   }
 }
-
+/* ===== Base (desktop / >= 768px) ===== */
 .shelter-card {
-  display: flex;
+  display: grid;
+  grid-template-columns: 140px 1fr; /* logo | info */
   gap: 16px;
-  align-items: stretch;      /* mismo alto para logo e info */
-  min-height: 140px;         /* alto base de la tarjeta */
+  align-items: stretch;
+  min-height: 140px;
   overflow: hidden;
 }
 
 .shelter-logo {
-  flex: 0 0 140px;           /* ancho fijo para el logo */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -217,28 +217,26 @@ textarea.form-control {
 .shelter-img {
   width: 100%;
   height: 100%;
-  max-height: 140px;         /* que no crezca más que la tarjeta */
-  object-fit: contain;       /* encajar sin deformar */
+  max-height: 140px;
+  object-fit: contain;
   border-radius: 6px;
   background: #fff;
   border: 2px solid #eee;
 }
 
 .shelter-info {
-  flex: 1;                   /* ocupa el resto */
   display: flex;
   flex-direction: column;
-  justify-content: center;   /* centra verticalmente los datos */
+  justify-content: center;
 }
 
 .shelter-name {
   margin: 0 0 .25rem 0;
   font-weight: 700;
-  color: #0d6efd;            /* similar a .text-primary */
+  color: #0d6efd;
   font-size: 1.4rem;
 }
 
-/* Descripción con comillas y truncado a 2–3 líneas */
 .shelter-description {
   margin: .5rem 0 0 0;
   padding-left: 10px;
@@ -247,22 +245,71 @@ textarea.form-control {
   font-style: italic;
   line-height: 1.4;
   display: -webkit-box;
-  -webkit-line-clamp: 3;     /* nº de líneas visibles */
+  -webkit-line-clamp: 3;      /* 3 líneas en desktop */
   -webkit-box-orient: vertical;
   overflow: hidden;
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
+/* ===== Tablets (>= 576px y < 768px) ===== */
+@media (max-width: 767.98px) and (min-width: 576px) {
+  .shelter-card {
+    grid-template-columns: 110px 1fr; /* logo un poco más pequeño */
+    gap: 14px;
+    min-height: 120px;
+  }
+  .shelter-img { max-height: 120px; }
+  .shelter-name { font-size: 1.25rem; }
+  .shelter-description { -webkit-line-clamp: 4; } /* muestra algo más */
+}
 
-.shelter-description {
-  margin: .5rem 0 0 0;
-  padding-left: 10px;
-  border-left: 3px solid #ddd;
-  color: #555;
-  font-style: italic;
-  line-height: 1.5;
+/* ===== Móviles (< 576px) ===== */
+@media (max-width: 575.98px) {
+  .shelter-card {
+    grid-template-columns: 1fr;    /* apila logo arriba e info abajo */
+    grid-auto-rows: auto;
+    gap: 12px;
+    min-height: unset;
+  }
 
-  /* 🔹 Ajustes para dividir en varias líneas */
-  white-space: normal;       /* Permite saltos de línea */
-  word-wrap: break-word;     /* Divide palabras largas si es necesario */
-  overflow-wrap: break-word; /* Estándar moderno */
+  .shelter-logo {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto;                /* centra el logo */
+    border-radius: 50%;            /* opcional: avatar circular */
+    background: #fff;
+    border: 2px solid #eee;
+    overflow: hidden;
+  }
+
+  .shelter-img {
+    width: 100%;
+    height: 100%;
+    max-height: unset;
+    object-fit: cover;             /* rellena el círculo */
+    border: 0;
+    border-radius: 50%;
+  }
+
+  .shelter-info {
+    align-items: center;           /* centra texto en móvil */
+    text-align: center;
+  }
+
+  .shelter-name {
+    font-size: 1.2rem;
+    margin-bottom: .25rem;
+  }
+
+  .shelter-info p {
+    margin-bottom: .25rem;
+  }
+
+  .shelter-description {
+    padding-left: 0;
+    border-left: 0;
+    -webkit-line-clamp: 5;         /* más texto en móvil */
+  }
 }

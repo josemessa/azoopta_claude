@@ -295,84 +295,100 @@ const LandingHome = () => {
     const id = String(animal._id || animal.id);
     const isFavorite = favoritePets.includes(id);
 
-    return (
-      <div className="col-6 col-md-4 col-lg-2 px-1 mb-2">
-        <Card className="h-100 shadow-sm p-0">
-          {/* Imagen clicable */}
-          <div
-            className="position-relative"
-            style={{ cursor: "pointer" }}
-            onClick={() => {
-              setSelectedPet(animal);
-              setCurrentImageIndex(0);
-              setShowModal(true);
+   return (
+  <div className="col-6 col-md-4 col-lg-2 px-1 mb-2">
+    <Card className="h-100 shadow-sm p-0 border-0">
+      {/* Imagen clicable */}
+      <div
+        className="position-relative"
+        style={{ cursor: "pointer" }}
+        onClick={() => {
+          setSelectedPet(animal);
+          setCurrentImageIndex(0);
+          setShowModal(true);
+        }}
+      >
+        {/* Imagen */}
+        <Card.Img
+          variant="top"
+          src={firstImageUrl(animal)}
+          style={{ height: "200px", objectFit: "cover" }}
+        />
+
+        {/* Degradado */}
+        <div
+          className="position-absolute bottom-0 start-0 w-100"
+          style={{
+            background:
+              "linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 50%, transparent 100%)",
+            height: "50px",
+          }}
+        ></div>
+
+        {/* Nombre abajo a la izquierda */}
+        <div
+          className="position-absolute bottom-0 start-0 px-2 pb-1"
+          style={{
+            color: "#fff",
+            fontWeight: "600",
+            fontSize: "1.5rem",
+            textShadow: "0px 2px 4px rgba(0,0,0,0.6)",
+          }}
+        >
+          {cap1(animal.name, lang === "en" ? "en-US" : "es-ES")}
+        </div>
+
+        {/* Botón favorito en esquina superior derecha */}
+        {isAuthenticated && isEntity && (
+          <button
+            type="button"
+            className="position-absolute top-0 end-0 m-2 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"
+            style={{ width: 36, height: 36, padding: 0, lineHeight: 1 }}
+            onMouseDown={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
             }}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              e.nativeEvent?.stopImmediatePropagation?.();
+              toggleFavorite(id);
+            }}
+            aria-label={
+              isFavorite ? "Quitar de favoritos" : "Añadir a favoritos"
+            }
           >
-            <Card.Img
-              variant="top"
-              src={firstImageUrl(animal)}
-              style={{ height: "200px", objectFit: "cover" }}
-            />
-
-            {/* Botón favorito SEPARADO */}
-            {isAuthenticated && isEntity && (
-              <button
-                type="button"
-                className="position-absolute bottom-0 end-0 m-2 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"
-                style={{ width: 36, height: 36, padding: 0, lineHeight: 1 }}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                }}
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  e.nativeEvent?.stopImmediatePropagation?.();
-                  toggleFavorite(id);
-                }}
-                aria-label={
-                  isFavorite ? "Quitar de favoritos" : "Añadir a favoritos"
-                }
-              >
-                {isFavorite ? (
-                  <FaHeart size={18} color="red" />
-                ) : (
-                  <FaRegHeart size={18} />
-                )}
-              </button>
+            {isFavorite ? (
+              <FaHeart size={18} color="red" />
+            ) : (
+              <FaRegHeart size={18} />
             )}
-          </div>
-
-          {/* Info */}
-          <Card.Body className="p-0 d-flex flex-column">
-            <Link
-              to={`/pet/${id}`}
-              state={{ pet: animal }}
-              className="text-decoration-none"
-            >
-              <Card.Title className="fs-4 bg-secondary text-white text-center py-2">
-                {cap1(animal.name, lang === "en" ? "en-US" : "es-ES")}
-              </Card.Title>
-            </Link>
-            <Card.Text className="mb-1 p-2 flex-grow-1">
-              <strong>{t("filters.breed")}:</strong>{" "}
-              {labelByLang(animal.breed_id, lang)}
-              <br />
-              <strong>{t("filters.size")}:</strong>{" "}
-              {labelByLang(animal.size_id, lang)}
-            </Card.Text>
-
-            <Link
-              to={`/pet/${id}`}
-              state={{ pet: animal }}
-              className="btn btn-warning w-100 btn-sm mt-auto rounded-2"
-            >
-              {t("filters.viewMore")} {animal.name}
-            </Link>
-          </Card.Body>
-        </Card>
+          </button>
+        )}
       </div>
-    );
+
+      {/* Info */}
+      <Card.Body className="p-2 d-flex flex-column">
+        <Card.Text className="mb-2 small flex-grow-1">
+          <strong>{t("filters.breed")}:</strong>{" "}
+          {labelByLang(animal.breed_id, lang)}
+          <br />
+          <strong>{t("filters.size")}:</strong>{" "}
+          {labelByLang(animal.size_id, lang)}
+        </Card.Text>
+
+        <Link
+          to={`/pet/${id}`}
+          state={{ pet: animal }}
+          className="btn btn-warning w-100 btn-sm mt-auto rounded-2"
+        >
+          {t("filters.viewMore")} {animal.name}
+        </Link>
+      </Card.Body>
+    </Card>
+  </div>
+);
+
   };
 
   const ListItem = ({ animal }) => {
