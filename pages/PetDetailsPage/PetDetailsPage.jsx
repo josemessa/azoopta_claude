@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Card, Row, Col, Badge, Modal, Carousel } from "react-bootstrap";
-import { useParams, Link } from "react-router-dom";
+import { Card, Row, Col, Badge, Modal, Carousel, Button, Spinner, Alert } from "react-bootstrap";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { useSelector } from "react-redux";
@@ -11,10 +11,7 @@ const API = "http://localhost:3001";
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
 // === Configuración Google Maps ===
-const mapContainerStyle = {
-  width: "100%",
-  height: "100%",
-};
+const mapContainerStyle = { width: "100%", height: "100%" };
 
 // === Helpers ===
 const cap1 = (s, locale = "es-ES") => {
@@ -31,9 +28,7 @@ const absImageUrl = (img) => {
 
 const getLabel = (obj, lang) => {
   if (!obj) return "-";
-  return lang === "en"
-    ? obj.name_en || obj.name_es || "-"
-    : obj.name_es || obj.name_en || "-";
+  return lang === "en" ? obj.name_en || obj.name_es || "-" : obj.name_es || obj.name_en || "-";
 };
 
 const authHeaders = () => ({
@@ -72,7 +67,7 @@ const getLatLngFromEntity = (entity) => {
   return null;
 };
 
-// === Estados
+// === Estados (animal)
 const STATUS = Object.freeze({
   DRAFT: 0,
   AVAILABLE: 1,
@@ -105,11 +100,9 @@ const getStatusUI = (s) => {
   }
 };
 
-// === Componente GoogleMap Wrapper ===
+// === Google Map Wrapper (tiene su hook propio, está OK)
 const GoogleMapWrapper = ({ coords, shelter, t }) => {
-  const { isLoaded } = useLoadScript({
-    googleMapsApiKey: GOOGLE_MAPS_API_KEY,
-  });
+  const { isLoaded } = useLoadScript({ googleMapsApiKey: GOOGLE_MAPS_API_KEY });
 
   if (!isLoaded) {
     return (
@@ -125,11 +118,7 @@ const GoogleMapWrapper = ({ coords, shelter, t }) => {
         mapContainerStyle={mapContainerStyle}
         center={{ lat: coords[0], lng: coords[1] }}
         zoom={13}
-        options={{
-          disableDefaultUI: true,
-          gestureHandling: "none",
-          zoomControl: false,
-        }}
+        options={{ disableDefaultUI: true, gestureHandling: "none", zoomControl: false }}
       >
         <Marker
           position={{ lat: coords[0], lng: coords[1] }}
@@ -144,34 +133,18 @@ const GoogleMapWrapper = ({ coords, shelter, t }) => {
       {/* Tarjeta info con logo */}
       <div
         className="bg-white text-dark border shadow-sm rounded-3 p-2 d-flex align-items-center gap-2"
-        style={{
-          position: "absolute",
-          bottom: "10px",
-          left: "10px",
-          zIndex: 1000,
-          maxWidth: "90%",
-        }}
+        style={{ position: "absolute", bottom: "10px", left: "10px", zIndex: 1000, maxWidth: "90%" }}
       >
-        {/* Logo */}
         {shelter?.logo && (
           <img
             src={`${API}${shelter.logo}`}
             alt={shelter?.name || "Shelter"}
             className="border rounded-circle"
-            style={{
-              width: 40,
-              height: 40,
-              objectFit: "cover",
-              background: "#fff",
-            }}
+            style={{ width: 40, height: 40, objectFit: "cover", background: "#fff" }}
           />
         )}
-
-        {/* Texto */}
         <div>
-          <strong className="d-block">
-            {shelter?.name || t("pet.shelter")}
-          </strong>
+          <strong className="d-block">{shelter?.name || t("pet.shelter")}</strong>
           <small className="text-muted">{shelter?.full_address || ""}</small>
         </div>
       </div>
@@ -181,41 +154,61 @@ const GoogleMapWrapper = ({ coords, shelter, t }) => {
 
 // === Componente Principal ===
 const PetDetails = () => {
+  // --- hooks al tope
   const { userData } = useSelector((state) => state.auth || {});
   const { t, i18n } = useTranslation();
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const [pet, setPet] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const token = localStorage.getItem("token") || "";
   const isAuthenticated = Boolean(token);
+
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showModal, setShowModal] = useState(false);
 
+  // Favoritos
   const [favoritePets, setFavoritePets] = useState(() => {
     const stored = localStorage.getItem("favoritePets");
     return stored ? JSON.parse(stored) : [];
   });
 
+  // Modal adopción: estado + errores
+  const [showAdoptModal, setShowAdoptModal] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [adoptForm, setAdoptForm] = useState({
+    full_name: "",
+    email: "",
+    phone: "",
+    message: "",
+    agree: false,
+  });
+  const [adoptErrors, setAdoptErrors] = useState({});
+  const [adoptGeneralError, setAdoptGeneralError] = useState("");
+  const [adoptSuccess, setAdoptSuccess] = useState("");
+
+  const isFavorite = useMemo(
+    () => (pet?._id ? favoritePets.includes(pet._id) : false),
+    [favoritePets, pet]
+  );
+
   const toggleFavorite = (petId) => {
     setFavoritePets((prev) => {
-      const next = prev.includes(petId)
-        ? prev.filter((x) => x !== petId)
-        : [...prev, petId];
+      const next = prev.includes(petId) ? prev.filter((x) => x !== petId) : [...prev, petId];
       localStorage.setItem("favoritePets", JSON.stringify(next));
       return next;
     });
   };
 
+  // ---- Carga de animal
   useEffect(() => {
     let abort = false;
     (async () => {
       try {
         setLoading(true);
-        const res = await fetch(`${API}/animals/${id}`, {
-          headers: authHeaders(),
-        });
+        const res = await fetch(`${API}/animals/${id}`, { headers: authHeaders() });
         if (!res.ok) throw new Error(String(res.status));
         const data = await res.json();
         if (abort) return;
@@ -232,15 +225,11 @@ const PetDetails = () => {
     };
   }, [id, t]);
 
-  const isFavorite = useMemo(
-    () => (pet?._id ? favoritePets.includes(pet._id) : false),
-    [favoritePets, pet]
-  );
-
+  // ---- early returns
   if (loading) return <p className="text-center my-5">{t("common.loading")}</p>;
-  if (error || !pet)
-    return <p className="text-center my-5">{t("pet.notFound")}</p>;
+  if (error || !pet) return <p className="text-center my-5">{t("pet.notFound")}</p>;
 
+  // ---- Derivados
   const {
     _id,
     name,
@@ -276,10 +265,7 @@ const PetDetails = () => {
     userData?._id;
 
   const petShelterId = shelter_id?._id || shelter_id;
-  const sameShelter =
-    userShelterId &&
-    petShelterId &&
-    String(userShelterId) === String(petShelterId);
+  const sameShelter = userShelterId && petShelterId && String(userShelterId) === String(petShelterId);
   const canEdit = isEntity && sameShelter;
 
   const showContactButtons = !isEntity && isVisiblePublic;
@@ -291,7 +277,6 @@ const PetDetails = () => {
   const mainImage = imageUrls[currentImageIndex] || imageUrls[0];
 
   const lang = i18n.language?.startsWith("en") ? "en" : "es";
-
   const speciesLabel = getLabel(species_id, lang);
   const breedLabel = getLabel(breed_id, lang);
   const sizeLabel = getLabel(size_id, lang);
@@ -310,6 +295,102 @@ const PetDetails = () => {
 
   const coords = getLatLngFromEntity(shelter_id);
 
+  // ====== Adopt modal logic (funciones, NO hooks) ======
+  const openAdoptModal = () => {
+    const prefName =
+      userData?.fullName ||
+      [userData?.firstName, userData?.lastName].filter(Boolean).join(" ") ||
+      userData?.name ||
+      "";
+    const prefEmail = userData?.email || "";
+    const prefPhone = userData?.phone || "";
+
+    setAdoptForm((f) => ({
+      ...f,
+      full_name: prefName || f.full_name,
+      email: prefEmail || f.email,
+      phone: prefPhone || f.phone,
+    }));
+    setAdoptErrors({});
+    setAdoptGeneralError("");
+    setAdoptSuccess("");
+    setShowAdoptModal(true);
+  };
+
+  const closeAdoptModal = () => {
+    setShowAdoptModal(false);
+    setSending(false);
+    setAdoptErrors({});
+    setAdoptGeneralError("");
+    setAdoptSuccess("");
+  };
+
+  const validateAdopt = (f) => {
+    const errs = {};
+    if (!f.full_name?.trim()) errs.full_name = t("adopt.errors.full_name") || "Indica tu nombre completo";
+    if (!f.email?.trim() || !/^\S+@\S+\.\S+$/.test(f.email)) errs.email = t("adopt.errors.email") || "Email no válido";
+    if (!f.phone?.trim()) errs.phone = t("adopt.errors.phone") || "Indica un teléfono de contacto";
+    if (!f.agree) errs.agree = t("adopt.errors.agree") || "Debes aceptar la política de privacidad";
+    return errs;
+  };
+
+  const sendAdoptionRequest = async () => {
+    const errs = validateAdopt(adoptForm);
+    setAdoptErrors(errs);
+    setAdoptGeneralError("");
+    setAdoptSuccess("");
+    if (Object.keys(errs).length) return;
+
+    try {
+      setSending(true);
+      const payload = {
+        pet_id: _id,
+        shelter_id: petShelterId,
+        full_name: adoptForm.full_name,
+        email: adoptForm.email,
+        phone: adoptForm.phone,
+        message: adoptForm.message,
+        lang,
+      };
+
+      const res = await fetch(`${API}/adoptions/request`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(isAuthenticated ? authHeaders() : {}),
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(txt || `HTTP ${res.status}`);
+      }
+
+      setAdoptSuccess(t("adopt.success") || "Solicitud enviada. El refugio se pondrá en contacto contigo.");
+      setSending(false);
+      setTimeout(() => {
+        closeAdoptModal();
+      }, 1400);
+    } catch (e) {
+      console.error(e);
+      setAdoptGeneralError(t("adopt.error") || "No se pudo enviar la solicitud. Inténtalo de nuevo.");
+      setSending(false);
+    }
+  };
+
+  // Helpers para limpiar error al escribir
+  const onFieldChange = (field) => (e) => {
+    const value = field === "agree" ? e.target.checked : e.target.value;
+    setAdoptForm((f) => ({ ...f, [field]: value }));
+    if (adoptErrors[field]) {
+      setAdoptErrors((errs) => {
+        const { [field]: _, ...rest } = errs;
+        return rest;
+      });
+    }
+  };
+
   return (
     <div className="my-4">
       <Row className="mb-4">
@@ -320,66 +401,36 @@ const PetDetails = () => {
             style={{ minHeight: 320 }}
             onClick={() => setShowModal(true)}
           >
-            {/* Banner de estado (si no está disponible públicamente) */}
-            {/* Banner de estado con lógica extra */}
+            {/* Banner de estado */}
             {!isVisiblePublic && (
               <>
                 {canEdit ? (
-                  // Si puede editar → banner normal según estado
                   <div
                     className="position-absolute top-0 start-0 w-100 text-center text-white fw-bold"
-                    style={{
-                      background: ui.bg,
-                      opacity: 0.95,
-                      letterSpacing: 0.5,
-                      padding: "8px 0",
-                      zIndex: 2,
-                    }}
+                    style={{ background: ui.bg, opacity: 0.95, letterSpacing: 0.5, padding: "8px 0", zIndex: 2 }}
                   >
                     <i className={`fa ${ui.icon} me-1`} aria-hidden="true" />
                     {statusText.toUpperCase()}
                   </div>
                 ) : effectiveStatus === STATUS.ADOPTED ? (
-                  // Si está adoptado → todo el mundo ve "Adoptado"
                   <div
                     className="position-absolute top-0 start-0 w-100 text-center text-white fw-bold"
-                    style={{
-                      background: ui.bg,
-                      opacity: 0.95,
-                      letterSpacing: 0.5,
-                      padding: "8px 0",
-                      zIndex: 2,
-                    }}
+                    style={{ background: ui.bg, opacity: 0.95, letterSpacing: 0.5, padding: "8px 0", zIndex: 2 }}
                   >
                     <i className={`fa ${ui.icon} me-1`} aria-hidden="true" />
                     {statusText.toUpperCase()}
                   </div>
-                ) : effectiveStatus === STATUS.RESERVED ||
-                  effectiveStatus === STATUS.MEDICAL ? (
-                  // Si está adoptado → todo el mundo ve "Adoptado"
+                ) : effectiveStatus === STATUS.RESERVED || effectiveStatus === STATUS.MEDICAL ? (
                   <div
                     className="position-absolute top-0 start-0 w-100 text-center text-white fw-bold"
-                    style={{
-                      background: ui.bg,
-                      opacity: 0.95,
-                      letterSpacing: 0.5,
-                      padding: "8px 0",
-                      zIndex: 2,
-                    }}
+                    style={{ background: ui.bg, opacity: 0.95, letterSpacing: 0.5, padding: "8px 0", zIndex: 2 }}
                   >
                     {t("animals.temp_unavailable") || "NO DISPONIBLE"}
                   </div>
                 ) : (
-                  // Cualquier otro caso → banner genérico
                   <div
                     className="position-absolute top-0 start-0 w-100 text-center text-white fw-bold"
-                    style={{
-                      background: "#fd020294", // gris
-                      opacity: 0.95,
-                      letterSpacing: 0.5,
-                      padding: "8px 0",
-                      zIndex: 2,
-                    }}
+                    style={{ background: "#fd020294", opacity: 0.95, letterSpacing: 0.5, padding: "8px 0", zIndex: 2 }}
                   >
                     {t("animals.unavailable_cta") || "NO DISPONIBLE"}
                   </div>
@@ -409,18 +460,8 @@ const PetDetails = () => {
                   src={url}
                   alt={`Thumb ${index + 1}`}
                   onClick={() => setCurrentImageIndex(index)}
-                  className={`rounded border ${
-                    index === currentImageIndex
-                      ? "border-primary"
-                      : "border-light"
-                  }`}
-                  style={{
-                    height: "70px",
-                    width: "100px",
-                    objectFit: "cover",
-                    cursor: "pointer",
-                    opacity: index === currentImageIndex ? 1 : 0.8,
-                  }}
+                  className={`rounded border ${index === currentImageIndex ? "border-primary" : "border-light"}`}
+                  style={{ height: "70px", width: "100px", objectFit: "cover", cursor: "pointer", opacity: index === currentImageIndex ? 1 : 0.8 }}
                 />
               ))}
             </div>
@@ -438,43 +479,25 @@ const PetDetails = () => {
                   className="ms-1 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"
                   style={{ width: 36, height: 36, lineHeight: 1, padding: 0 }}
                   onClick={() => toggleFavorite(_id)}
-                  aria-label={
-                    isFavorite ? t("filters.removefromfav") : t("filters.addto")
-                  }
-                  title={
-                    isFavorite ? t("filters.removefromfav") : t("filters.addto")
-                  }
+                  aria-label={isFavorite ? t("filters.removefromfav") : t("filters.addto")}
+                  title={isFavorite ? t("filters.removefromfav") : t("filters.addto")}
                 >
-                  {isFavorite ? (
-                    <FaHeart size={18} color="red" />
-                  ) : (
-                    <FaRegHeart size={18} />
-                  )}
+                  {isFavorite ? <FaHeart size={18} color="red" /> : <FaRegHeart size={18} />}
                 </button>
               )}
             </Card.Title>
 
             <div className="d-flex flex-wrap justify-content-center gap-2 mb-3">
               {canEdit ? (
-                // Admin del refugio: muestra estado real
                 <Badge bg={ui.bs}>{statusText}</Badge>
               ) : effectiveStatus === STATUS.ADOPTED ? (
-                // Adoptado: visible para todos
                 <Badge bg={ui.bs}>{statusText}</Badge>
-              ) : effectiveStatus === STATUS.RESERVED ||
-                effectiveStatus === STATUS.MEDICAL ? (
-                // Reservado/Médico: visible, pero texto genérico
-                <Badge bg={ui.bs}>
-                  {t("animals.temp_unavailable") || "No disponible"}
-                </Badge>
+              ) : effectiveStatus === STATUS.RESERVED || effectiveStatus === STATUS.MEDICAL ? (
+                <Badge bg={ui.bs}>{t("animals.temp_unavailable") || "No disponible"}</Badge>
               ) : isVisiblePublic ? (
-                // Disponible: siempre visible
                 <Badge bg={ui.bs}>{statusText}</Badge>
               ) : (
-                // Cualquier otro estado (borrador, oculto)
-                <Badge bg="secondary">
-                  {t("animals.unavailable_cta") || "No disponible"}
-                </Badge>
+                <Badge bg="secondary">{t("animals.unavailable_cta") || "No disponible"}</Badge>
               )}
 
               <Badge bg="primary">{speciesLabel}</Badge>
@@ -482,20 +505,15 @@ const PetDetails = () => {
               <Badge bg="dark">
                 {age} {t("pet.years")}
               </Badge>
-              {has_special_needs && (
-                <Badge bg="danger">{t("pet.specialNeedsBadge")}</Badge>
-              )}
+              {has_special_needs && <Badge bg="danger">{t("pet.specialNeedsBadge")}</Badge>}
             </div>
 
-            {/* Descripción con estilo */}
+            {/* Descripción */}
             {description && (
               <div className="mb-4">
                 <div className="p-3 p-md-4 rounded-4 border bg-white shadow-sm">
                   <div className="d-flex align-items-start gap-3">
-                    <p
-                      className="mb-0 fs-6 lh-base text-muted"
-                      style={{ whiteSpace: "pre-line" }}
-                    >
+                    <p className="mb-0 fs-6 lh-base text-muted" style={{ whiteSpace: "pre-line" }}>
                       {description}
                     </p>
                   </div>
@@ -514,76 +532,43 @@ const PetDetails = () => {
                 <div className="p-3 rounded-4 border bg-white shadow-sm h-100">
                   <div className="d-flex align-items-center mb-2">
                     <i className="fa fa-id-card text-primary me-2"></i>
-                    <span className="fw-semibold">
-                      {t("pet.general") || "General"}
-                    </span>
+                    <span className="fw-semibold">{t("pet.general") || "General"}</span>
                   </div>
 
                   <ul className="list-unstyled mb-0">
                     <li className="py-2 d-flex justify-content-between align-items-center border-bottom">
-                      <div>
-                        <i className="fa fa-venus-mars me-2 text-secondary"></i>
-                        {t("pet.gender")}
-                      </div>
-                      <span className="badge bg-secondary">
-                        {genderLabel(t, gender)}
-                      </span>
+                      <div><i className="fa fa-venus-mars me-2 text-secondary"></i>{t("pet.gender")}</div>
+                      <span className="badge bg-secondary">{genderLabel(t, gender)}</span>
                     </li>
 
-                    {/* Tamaño en General */}
                     <li className="py-2 d-flex justify-content-between align-items-center border-bottom">
-                      <div>
-                        <i className="fa fa-arrows-alt me-2 text-secondary"></i>
-                        {t("pet.size")}
-                      </div>
+                      <div><i className="fa fa-arrows-alt me-2 text-secondary"></i>{t("pet.size")}</div>
                       <span className="badge bg-info">{sizeLabel || "-"}</span>
                     </li>
 
                     <li className="py-2 d-flex justify-content-between align-items-center border-bottom">
-                      <div>
-                        <i className="fa fa-syringe me-2 text-secondary"></i>
-                        {t("pet.vaccinated")}
-                      </div>
-                      <span
-                        className={`badge ${
-                          vaccinated ? "bg-success" : "bg-secondary"
-                        }`}
-                      >
+                      <div><i className="fa fa-syringe me-2 text-secondary"></i>{t("pet.vaccinated")}</div>
+                      <span className={`badge ${vaccinated ? "bg-success" : "bg-secondary"}`}>
                         {vaccinated ? t("general.yes") : t("general.no")}
                       </span>
                     </li>
 
                     <li className="py-2 d-flex justify-content-between align-items-center border-bottom">
-                      <div>
-                        <i className="fa fa-cut me-2 text-secondary"></i>
-                        {t("pet.neutered")}
-                      </div>
-                      <span
-                        className={`badge ${
-                          neutered ? "bg-success" : "bg-secondary"
-                        }`}
-                      >
+                      <div><i className="fa fa-cut me-2 text-secondary"></i>{t("pet.neutered")}</div>
+                      <span className={`badge ${neutered ? "bg-success" : "bg-secondary"}`}>
                         {neutered ? t("general.yes") : t("general.no")}
                       </span>
                     </li>
 
                     <li className="py-2 d-flex justify-content-between align-items-center">
-                      <div>
-                        <i className="fa fa-microchip me-2 text-secondary"></i>
-                        {t("pet.microchip")}
-                      </div>
+                      <div><i className="fa fa-microchip me-2 text-secondary"></i>{t("pet.microchip")}</div>
                       <div className="text-end">
-                        <span
-                          className={`badge ${
-                            microchip ? "bg-success" : "bg-secondary"
-                          }`}
-                        >
+                        <span className={`badge ${microchip ? "bg-success" : "bg-secondary"}`}>
                           {microchip ? t("general.yes") : t("general.no")}
                         </span>
                         {microchip && chip_number && canEdit && (
                           <div className="small text-muted mt-1">
-                            {t("pet.chipNumber") || "Chip:"}{" "}
-                            <code>{chip_number}</code>
+                            {t("pet.chipNumber")} <code>{chip_number}</code>
                           </div>
                         )}
                       </div>
@@ -591,13 +576,8 @@ const PetDetails = () => {
 
                     {arrival_date && (
                       <li className="pt-2 d-flex justify-content-between align-items-center border-top mt-2">
-                        <div>
-                          <i className="fa fa-calendar-alt me-2 text-secondary"></i>
-                          {t("pet.arrivalDate")}
-                        </div>
-                        <span className="badge bg-light text-dark">
-                          {new Date(arrival_date).toLocaleDateString()}
-                        </span>
+                        <div><i className="fa fa-calendar-alt me-2 text-secondary"></i>{t("pet.arrivalDate")}</div>
+                        <span className="badge bg-light text-dark">{new Date(arrival_date).toLocaleDateString()}</span>
                       </li>
                     )}
                   </ul>
@@ -609,64 +589,34 @@ const PetDetails = () => {
                 <div className="p-3 rounded-4 border bg-white shadow-sm h-100">
                   <div className="d-flex align-items-center mb-2">
                     <i className="fa fa-paw text-primary me-2"></i>
-                    <span className="fw-semibold">
-                      {t("pet.temperament") || "Convivencia & actividad"}
-                    </span>
+                    <span className="fw-semibold">{t("pet.temperament") || "Convivencia & actividad"}</span>
                   </div>
 
                   <ul className="list-unstyled mb-0">
                     <li className="py-2 d-flex justify-content-between align-items-center border-bottom">
-                      <div>
-                        <i className="fa fa-dog me-2 text-secondary"></i>
-                        {t("pet.dogFriendly")}
-                      </div>
-                      <span
-                        className={`badge ${
-                          dog_friendly ? "bg-success" : "bg-secondary"
-                        }`}
-                      >
-                        {dog_friendly === null
-                          ? "-"
-                          : dog_friendly
-                          ? t("general.yes")
-                          : t("general.no")}
+                      <div><i className="fa fa-dog me-2 text-secondary"></i>{t("pet.dogFriendly")}</div>
+                      <span className={`badge ${dog_friendly ? "bg-success" : "bg-secondary"}`}>
+                        {dog_friendly === null ? "-" : dog_friendly ? t("general.yes") : t("general.no")}
                       </span>
                     </li>
 
                     <li className="py-2 d-flex justify-content-between align-items-center border-bottom">
-                      <div>
-                        <i className="fa fa-cat me-2 text-secondary"></i>
-                        {t("pet.catFriendly")}
-                      </div>
-                      <span
-                        className={`badge ${
-                          cat_friendly ? "bg-success" : "bg-secondary"
-                        }`}
-                      >
-                        {cat_friendly === null
-                          ? "-"
-                          : cat_friendly
-                          ? t("general.yes")
-                          : t("general.no")}
+                      <div><i className="fa fa-cat me-2 text-secondary"></i>{t("pet.catFriendly")}</div>
+                      <span className={`badge ${cat_friendly ? "bg-success" : "bg-secondary"}`}>
+                        {cat_friendly === null ? "-" : cat_friendly ? t("general.yes") : t("general.no")}
                       </span>
                     </li>
 
                     <li className="py-2 d-flex justify-content-between align-items-center">
-                      <div>
-                        <i className="fa fa-bolt me-2 text-secondary"></i>
-                        {t("pet.activityLevel")}
-                      </div>
-                      <span className="badge bg-info">
-                        {activityLabel(t, activity_level)}
-                      </span>
+                      <div><i className="fa fa-bolt me-2 text-secondary"></i>{t("pet.activityLevel")}</div>
+                      <span className="badge bg-info">{activityLabel(t, activity_level)}</span>
                     </li>
                   </ul>
 
                   {has_special_needs && (
                     <div className="alert alert-danger mt-3 mb-0 p-2 rounded-3">
                       <i className="fa fa-exclamation-triangle me-2"></i>
-                      <strong>{t("pet.specialNeeds")}:</strong>{" "}
-                      <span>{special_needs || "-"}</span>
+                      <strong>{t("pet.specialNeeds")}:</strong> <span>{special_needs || "-"}</span>
                     </div>
                   )}
                 </div>
@@ -677,37 +627,26 @@ const PetDetails = () => {
           {/* Acciones */}
           <div className="d-grid gap-2 d-md-flex justify-content-md-center mt-3">
             {canEdit && (
-              <Link
-                to={`/animals/${_id}/edit`}
-                className="btn btn-warning w-md-auto"
-              >
+              <Link to={`/animals/${_id}/edit`} className="btn btn-warning w-md-auto">
                 <i className="fa fa-edit me-2"></i>
                 {t("common.edit") || "Editar animal"}
               </Link>
             )}
 
-            {/** 🔹 Nuevo botón: ver animales del refugio */}
             {shelter_id && !canEdit && (
               <Link
-                to={`/shelter/${shelter_id?.slug || ""}`} // 🔥 Ahora usa el slug
+                to={`/shelter/${shelter_id?.slug || ""}`}
                 state={{ shelter_slug: shelter_id?.slug || "" }}
                 className="btn btn-primary w-md-auto"
               >
-                🐾{" "}
-                {t("pet.viewShelterAnimals") || "Ver más animales del refugio"}
+                🐾 {t("pet.viewShelterAnimals") || "Ver más animales del refugio"}
               </Link>
             )}
 
             {!showNothing && showContactButtons && (
-              <>
-                <button
-                  className="btn btn-info w-50 w-md-auto"
-                  onClick={() => alert(t("pet.adopt"))}
-                  title={t("pet.adopt")}
-                >
-                  📩 {t("pet.adopt")}
-                </button>
-              </>
+              <button className="btn btn-info w-50 w-md-auto" onClick={openAdoptModal} title={t("pet.adopt")}>
+                📩 {t("pet.adopt")}
+              </button>
             )}
           </div>
         </Col>
@@ -715,37 +654,21 @@ const PetDetails = () => {
 
       {/* Google Maps */}
       {coords && (
-        <div
-          style={{ height: "300px", position: "relative" }}
-          className="mb-4 rounded overflow-hidden shadow-sm"
-        >
+        <div style={{ height: "300px", position: "relative" }} className="mb-4 rounded overflow-hidden shadow-sm">
           <GoogleMapWrapper coords={coords} shelter={shelter_id} t={t} />
         </div>
       )}
 
       {/* Modal slider imágenes */}
-      <Modal
-        show={showModal}
-        onHide={() => setShowModal(false)}
-        centered
-        size="lg"
-      >
+      <Modal show={showModal} onHide={() => setShowModal(false)} centered size="lg">
         <Modal.Header closeButton>
           <Modal.Title>{cap1(name)}</Modal.Title>
         </Modal.Header>
         <Modal.Body className="p-0 bg-black">
-          <Carousel
-            interval={3000}
-            indicators
-            defaultActiveIndex={currentImageIndex}
-            variant="dark"
-          >
+          <Carousel interval={3000} indicators defaultActiveIndex={currentImageIndex} variant="dark">
             {imageUrls.map((url, index) => (
               <Carousel.Item key={index}>
-                <div
-                  className="d-flex justify-content-center align-items-center"
-                  style={{ minHeight: "60vh" }}
-                >
+                <div className="d-flex justify-content-center align-items-center" style={{ minHeight: "60vh" }}>
                   <img
                     src={url}
                     alt={`Imagen ${index + 1}`}
@@ -763,6 +686,90 @@ const PetDetails = () => {
             ))}
           </Carousel>
         </Modal.Body>
+      </Modal>
+
+      {/* Modal de adopción (con errores inline) */}
+      <Modal show={showAdoptModal} onHide={closeAdoptModal} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>{t("adopt.title") || "Solicitud de adopción"}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {adoptGeneralError && <Alert variant="danger" className="mb-3">{adoptGeneralError}</Alert>}
+          {adoptSuccess && <Alert variant="success" className="mb-3">{adoptSuccess}</Alert>}
+
+          <div className="mb-3">
+            <label className="form-label">{t("adopt.full_name") || "Nombre completo"}</label>
+            <input
+              type="text"
+              className={`form-control ${adoptErrors.full_name ? "is-invalid" : ""}`}
+              value={adoptForm.full_name}
+              onChange={onFieldChange("full_name")}
+              placeholder={t("adopt.full_name_ph") || "Tu nombre y apellidos"}
+            />
+            {adoptErrors.full_name && <div className="text-danger small mt-1">{adoptErrors.full_name}</div>}
+          </div>
+
+          <div className="mb-3">
+            <label className="form-label">Email</label>
+            <input
+              type="email"
+              className={`form-control ${adoptErrors.email ? "is-invalid" : ""}`}
+              value={adoptForm.email}
+              onChange={onFieldChange("email")}
+              placeholder="tucorreo@ejemplo.com"
+            />
+            {adoptErrors.email && <div className="text-danger small mt-1">{adoptErrors.email}</div>}
+          </div>
+
+          <div className="mb-3">
+            <label className="form-label">{t("adopt.phone") || "Teléfono"}</label>
+            <input
+              type="tel"
+              className={`form-control ${adoptErrors.phone ? "is-invalid" : ""}`}
+              value={adoptForm.phone}
+              onChange={onFieldChange("phone")}
+              placeholder={t("adopt.phone_ph") || "+34 600 000 000"}
+            />
+            {adoptErrors.phone && <div className="text-danger small mt-1">{adoptErrors.phone}</div>}
+          </div>
+
+          <div className="mb-3">
+            <label className="form-label">{t("adopt.message") || "Mensaje"}</label>
+            <textarea
+              className="form-control"
+              rows={4}
+              value={adoptForm.message}
+              onChange={onFieldChange("message")}
+              placeholder={t("adopt.message_ph") || "Cuéntanos sobre tu hogar, experiencia con animales, etc."}
+            />
+            <small className="text-muted">
+              {t("adopt.about_pet_prefix") || "Solicitud para"}: <strong>{name}</strong>
+            </small>
+          </div>
+
+          <div className="form-check mb-2">
+            <input
+              className={`form-check-input ${adoptErrors.agree ? "is-invalid" : ""}`}
+              type="checkbox"
+              id="adoptAgree"
+              checked={adoptForm.agree}
+              onChange={onFieldChange("agree")}
+            />
+            <label className="form-check-label" htmlFor="adoptAgree">
+              {t("adopt.agree_policy") || "Acepto la política de privacidad"}
+            </label>
+            {adoptErrors.agree && <div className="text-danger small mt-1">{adoptErrors.agree}</div>}
+          </div>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={closeAdoptModal} disabled={sending}>
+            {t("common.cancel") || "Cancelar"}
+          </Button>
+          <Button variant="primary" onClick={sendAdoptionRequest} disabled={sending}>
+            {sending && <Spinner animation="border" size="sm" className="me-2" />}
+            {t("adopt.send") || "Enviar solicitud"}
+          </Button>
+        </Modal.Footer>
       </Modal>
     </div>
   );

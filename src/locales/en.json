@@ -399,6 +399,25 @@
   "capture": "Capture",
   "takePhotoNative": "Take Photo",
   "openCameraInApp": "Open Camera"
-}
-
+},
+ "adopt": {
+    "title": "Adoption request",
+    "full_name": "Full name",
+    "full_name_ph": "Your first and last name",
+    "phone": "Phone",
+    "phone_ph": "+1 555 123 4567",
+    "message": "Message",
+    "message_ph": "Tell us about your home, experience with animals, etc.",
+    "about_pet_prefix": "Request for",
+    "agree_policy": "I accept the privacy policy",
+    "send": "Send request",
+    "success": "Request sent. The shelter will contact you soon.",
+    "error": "Could not send the request. Please try again.",
+    "errors": {
+      "full_name": "Please enter your full name",
+      "email": "Invalid email",
+      "phone": "Please enter a contact phone number",
+      "agree": "You must accept the privacy policy"
+    }
+  }
 }

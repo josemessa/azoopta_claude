@@ -401,5 +401,25 @@
     "capture": "Capturar",
     "takePhotoNative": "Hacer foto",
     "openCameraInApp": "Abrir cámara"
+  },
+   "adopt": {
+    "title": "Solicitud de adopción",
+    "full_name": "Nombre completo",
+    "full_name_ph": "Tu nombre y apellidos",
+    "phone": "Teléfono",
+    "phone_ph": "+34 600 000 000",
+    "message": "Mensaje",
+    "message_ph": "Cuéntanos sobre tu hogar, experiencia con animales, etc.",
+    "about_pet_prefix": "Solicitud para",
+    "agree_policy": "Acepto la política de privacidad",
+    "send": "Enviar solicitud",
+    "success": "Solicitud enviada. El refugio se pondrá en contacto contigo.",
+    "error": "No se pudo enviar la solicitud. Inténtalo de nuevo.",
+    "errors": {
+      "full_name": "Indica tu nombre completo",
+      "email": "Email no válido",
+      "phone": "Indica un teléfono de contacto",
+      "agree": "Debes aceptar la política de privacidad"
+    }
   }
 }
