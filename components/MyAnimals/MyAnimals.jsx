@@ -319,11 +319,7 @@ const MyAnimals = () => {
         select[name="breed"]:disabled {
           background-color: #e2e3e5 !important;
         }
-        .filters-sticky {
-          position: sticky;
-          top: 0;
-          z-index: 1020;
-        }
+       
         @media (max-width: 767.98px) {
           .filters-sticky {
             position: static !important;
