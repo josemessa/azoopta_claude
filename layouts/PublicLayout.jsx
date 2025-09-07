@@ -45,6 +45,8 @@ const PublicLayout = () => {
   });
 
   const onSubmit = async (values, { setSubmitting, setErrors }) => {
+    // o Boolean(bannerRight)
+
     try {
       const response = await fetch("http://localhost:3001/auth/login", {
         method: "POST",
@@ -95,7 +97,8 @@ const PublicLayout = () => {
       setSubmitting(false);
     }
   };
-
+  const showLeftAd = true; // o Boolean(bannerLeft)
+  const showRightAd = false;
   return (
     <div className="d-flex flex-column min-vh-100">
       {/* Navbar sticky */}
@@ -107,46 +110,44 @@ const PublicLayout = () => {
       </div>
 
       {/* Banner superior (opcional) */}
-      <img
+      {/* <img
         src={bannerTop}
         alt="Ofertas y promociones"
         title="Ofertas y promociones"
         className="w-100  py-3"
         style={{ display: "block" }}
-      />
+      /> */}
 
       {/* Cuerpo con 3 columnas: publi izq / centro (Outlet) / publi der */}
+
       <div className="flex-grow-1">
         <div className="container-fluid">
-          <div className="row">
+          <div className="row justify-content-center g-0">
             {/* Publicidad izquierda */}
-            <div className="d-none d-lg-block col-lg-2 p-0">
-              <div className="position-sticky" style={{ top: 80 }}>
-                <img
-                  src={bannerRight}
-                  alt="Publicidad izquierda"
-                  style={{ width: "100%", height: "auto", display: "block" }}
-                />
+            {showLeftAd && (
+              <div className="d-none d-lg-block col-lg-2 p-0">
+                <div className="position-sticky" style={{ top: 80 }}>
+                  <img src={bannerLeft} alt="" className="img-fluid d-block" />
+                </div>
               </div>
-            </div>
+            )}
 
-            {/* Centro: aquí se inyectan las páginas */}
-            <div className="col-12 col-lg-10">
-              <div className="">
+            {/* Centro */}
+            <div className="col-12 col-lg mx-auto">
+              {/* ancho máximo para lectura cómoda y centrado */}
+              <div className="mx-3">
                 <Outlet />
               </div>
             </div>
 
             {/* Publicidad derecha */}
-            {/* <div className="d-none d-lg-block col-lg-2 p-0">
-              <div className="position-sticky" style={{ top: 80 }}>
-                <img
-                   src={bannerRight}
-                  alt="Publicidad derecha"
-                  style={{ width: "100%", height: "auto", display: "block" }}
-                />
+            {showRightAd && (
+              <div className="d-none d-lg-block col-lg-2 p-0">
+                <div className="position-sticky" style={{ top: 80 }}>
+                  <img src={bannerRight} alt="" className="img-fluid d-block" />
+                </div>
               </div>
-            </div> */}
+            )}
           </div>
         </div>
       </div>
