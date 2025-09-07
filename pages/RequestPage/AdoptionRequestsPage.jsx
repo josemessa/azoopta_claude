@@ -239,30 +239,40 @@ const AdoptionRequestsPage = () => {
     }
   };
 
-  const addNote = async () => {
-    if (!current?._id) return;
-    if (!noteBody.trim()) {
-      setNoteError("La nota no puede estar vacía");
-      return;
+const addNote = async () => {
+  if (!current?._id) return;
+  if (!noteBody.trim()) {
+    setNoteError("La nota no puede estar vacía");
+    return;
+  }
+  try {
+    setNoteSending(true);
+    setNoteError("");
+
+    const data = await fetchJSONRef.current(
+      `${API}/adoptions/requests/${current._id}/notes`,
+      {
+        method: "POST",
+        body: { body: noteBody },
+      }
+    );
+
+    // data?.data debería venir con _id, author poblado, createdAt, etc.
+    if (!data?.data) {
+      // fallback defensivo si el servidor devolvió algo raro
+      throw new Error("Respuesta inesperada del servidor");
     }
-    try {
-      setNoteSending(true);
-      setNoteError("");
-      const data = await fetchJSONRef.current(
-        `${API}/adoptions/requests/${current._id}/notes`,
-        {
-          method: "POST",
-          body: { body: noteBody },
-        }
-      );
-      setNotes((prev) => [data?.data, ...prev]);
-      setNoteBody("");
-    } catch (e) {
-      setNoteError("No se pudo guardar la nota.");
-    } finally {
-      setNoteSending(false);
-    }
-  };
+
+    setNotes((prev) => [data.data, ...prev]);
+    setNoteBody("");
+  } catch (e) {
+    // 👇 muestra el mensaje concreto si existe
+    setNoteError(e?.message || "No se pudo guardar la nota.");
+  } finally {
+    setNoteSending(false);
+  }
+};
+
 
   // -------------- RENDER
   const totalLabel = useMemo(() => {
@@ -272,7 +282,7 @@ const AdoptionRequestsPage = () => {
   }, [page, limit, total]);
 
   return (
-    <div className="container my-4">
+    <div className=" my-4">
       <Row className="mb-3">
         <Col>
           <h3 className="fw-bold">Solicitudes de adopción</h3>
@@ -473,7 +483,7 @@ const AdoptionRequestsPage = () => {
       </Card>
 
       {/* MODAL DETALLE */}
-      <Modal show={showDetail} onHide={closeDetail} size="lg" centered scrollable>
+      <Modal show={showDetail} onHide={closeDetail} size="xl" centered scrollable>
         <Modal.Header closeButton>
           <Modal.Title>Detalle de solicitud</Modal.Title>
         </Modal.Header>
