@@ -49,7 +49,7 @@ const PublicLayout = () => {
     // o Boolean(bannerRight)
 
     try {
-      const response = await fetch(${API}/auth/login", {
+      const response = await fetch(`${API}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
