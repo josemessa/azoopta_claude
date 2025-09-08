@@ -261,6 +261,7 @@
   },
   "locationSearch": {
     "title": "Buscar por ubicación",
+    "button": "Por ubicación",
     "goTo": "Ir a búsqueda por ubicación",
     "province": "Provincia",
     "selectProvince": "Selecciona una provincia",

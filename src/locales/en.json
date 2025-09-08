@@ -277,6 +277,7 @@
   },
   "locationSearch": {
     "title": "Search by location",
+    "button": "By location",
     "goTo": "Go to location search",
     "province": "Province",
     "selectProvince": "Select a province",

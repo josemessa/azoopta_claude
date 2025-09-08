@@ -111,18 +111,17 @@ const PublicLayout = () => {
       </div>
 
       {/* Banner superior (opcional) */}
-      {/* <img
+      <img
         src={bannerTop}
         alt="Ofertas y promociones"
         title="Ofertas y promociones"
-        className="w-100  py-3"
-        style={{ display: "block" }}
-      /> */}
+        className="d-block d-md-none w-100  py-3"
+      />
 
       {/* Cuerpo con 3 columnas: publi izq / centro (Outlet) / publi der */}
 
       <div className="flex-grow-1">
-        <div className="container-fluid">
+        <div className="container-fluid py-2 px-0 px-lg-3 py-lg-4">
           <div className="row justify-content-center g-0">
             {/* Publicidad izquierda */}
             {showLeftAd && (

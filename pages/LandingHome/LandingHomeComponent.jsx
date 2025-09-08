@@ -23,7 +23,6 @@ import notfound from "../../src/assets/notfound.png";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 import { useToast } from "../../src/customHooks/useToast";
 
-
 const API = import.meta.env.VITE_API_URL;
 
 // Estados del modelo
@@ -605,14 +604,15 @@ const LandingHome = () => {
               </Col>
 
               {/* Botones: en móvil a ancho completo y en desktop auto */}
-              <Col xs={12} md="auto" className="d-grid gap-2 mt-2 mt-md-0">
+              {/* Botones: reset solo icono, ubicación ancho adaptable */}
+              <Col xs={12} md="auto" className="d-flex gap-2 mt-2  mt-lg-2">
                 <Button
                   variant="secondary"
                   onClick={resetFilters}
                   title={t("filters.reset") || "Reset filtros"}
+                  className="p-2 w-auto"
                 >
-                  <i className="fa fa-undo me-2"></i>
-                  {t("filters.reset") || "Reset filtros"}
+                  <i className="fa fa-undo"></i>
                 </Button>
 
                 <Button
@@ -620,9 +620,10 @@ const LandingHome = () => {
                   to="/search-location"
                   variant="warning"
                   title={t("locationSearch.title") || "Buscar por ubicación"}
+                  className="flex-fill"
                 >
                   <i className="fas fa-map-marker-alt me-2"></i>
-                  {t("locationSearch.short") ??
+                  {t("locationSearch.button") ??
                     t("locationSearch.title") ??
                     "Ubicación"}
                 </Button>
