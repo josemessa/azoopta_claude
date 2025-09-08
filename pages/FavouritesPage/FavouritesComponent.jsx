@@ -22,7 +22,7 @@ import notfound from "../../src/assets/notfound.png";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 import { useToast } from "../../src/customHooks/useToast";
 
-const API = "http://localhost:3001";
+const API = import.meta.env.VITE_API_URL;
 /* ------------------------------- helpers http ------------------------------- */
 const unwrap = (r) => (r && typeof r === "object" && "data" in r ? r.data : r);
 /* ------------------------------ domain helpers ------------------------------ */

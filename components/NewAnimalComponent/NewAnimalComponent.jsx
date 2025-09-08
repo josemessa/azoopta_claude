@@ -8,7 +8,7 @@ import { Modal, Button, Spinner } from "react-bootstrap";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 import { useToast } from "../../src/customHooks/useToast";
 
-const API = "http://localhost:3001";
+const API = import.meta.env.VITE_API_URL;
 
 const fileToBase64 = (file) =>
   new Promise((resolve, reject) => {

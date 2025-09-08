@@ -24,7 +24,7 @@ import { useToast } from "../../src/customHooks/useToast";
 import { useSelector } from "react-redux";
 // ...
 
-const API = "http://localhost:3001";
+const API = import.meta.env.VITE_API_URL;
 /* ------------------------------- helpers http ------------------------------- */
 const unwrap = (r) => (r && typeof r === "object" && "data" in r ? r.data : r);
 /* --------------------------------- domain ---------------------------------- */

@@ -16,7 +16,7 @@ import { useTranslation } from "react-i18next";
 import { useToast } from "../../src/customHooks/useToast";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 
-const API = "http://localhost:3001";
+const API = import.meta.env.VITE_API_URL;
 
 const STATUS_OPTIONS = [
   { value: "new", label: "Nueva" },

@@ -11,7 +11,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import customMarkerIcon from "../../src/assets/marker.png";
 
-const API = "http://localhost:3001";
+const API = import.meta.env.VITE_API_URL;
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
 const mapContainerStyle = { width: "100%", height: "100%" };

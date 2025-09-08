@@ -17,7 +17,7 @@ import { useSelector } from "react-redux";
 import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
 import customMarkerIcon from "../../src/assets/marker.png";
 
-const API = "http://localhost:3001";
+const API = import.meta.env.VITE_API_URL;
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
 // === Configuración Google Maps ===

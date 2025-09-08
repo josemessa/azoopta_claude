@@ -24,7 +24,7 @@ import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 import { useToast } from "../../src/customHooks/useToast";
 
 
-const API = "http://localhost:3001";
+const API = import.meta.env.VITE_API_URL;
 
 // Estados del modelo
 const STATUS = Object.freeze({

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { logout, setTokens } from "../redux/slices/authSlice";
 
-const API = "http://localhost:3001";
+const API = import.meta.env.VITE_API_URL;
 let refreshingPromise = null;
 
 export const useAuthFetchJSON = (showToast) => {

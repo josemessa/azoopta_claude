@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Spinner } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 
-const API = "http://localhost:3001";
+const API = import.meta.env.VITE_API_URL;
 
 const fetchJSON = async (url) => {
   const res = await fetch(url, {
