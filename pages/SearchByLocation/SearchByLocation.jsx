@@ -18,7 +18,6 @@ const mapContainerStyle = { width: "100%", height: "100%" };
 const defaultCenter = { lat: 40.4168, lng: -3.7038 };
 const defaultZoom = 6;
 
-// Extraer coordenadas
 const getLatLng = (e) => {
   const loc = e?.location;
   if (loc?.type === "Point" && Array.isArray(loc.coordinates)) {
@@ -39,7 +38,6 @@ const SearchByLocation = () => {
   const [zoom, setZoom] = useState(defaultZoom);
   const [selectedMarkerId, setSelectedMarkerId] = useState(null);
 
-  // Cargar TODAS las entidades al inicio
   useEffect(() => {
     (async () => {
       try {
@@ -61,7 +59,6 @@ const SearchByLocation = () => {
     })();
   }, []);
 
-  // Provincias y municipios
   const { provincias, municipiosPorProvincia } = useMemo(() => {
     const provSet = new Set();
     const muniMap = new Map();
@@ -81,7 +78,6 @@ const SearchByLocation = () => {
     return { provincias: provs, municipiosPorProvincia: muniObj };
   }, [entities]);
 
-  // Filtrar entidades
   const entidadesFiltradas = useMemo(() => {
     if (!provincia) return entities;
     const enProvincia = entities.filter(
@@ -91,7 +87,6 @@ const SearchByLocation = () => {
     return enProvincia.filter((e) => (e.city || "").trim() === municipio);
   }, [entities, provincia, municipio]);
 
-  // Ajustar centro del mapa
   useEffect(() => {
     if (!provincia) {
       setCenter(defaultCenter);
@@ -118,24 +113,21 @@ const SearchByLocation = () => {
     setMunicipio(e.target.value);
   };
 
-  // Cargar Google Maps
   const { isLoaded } = useLoadScript({
     googleMapsApiKey: GOOGLE_MAPS_API_KEY,
   });
   if (!isLoaded) return <div>Cargando mapa...</div>;
 
   return (
-    <div className="container-fluid">
-      <div className="row mb-5" style={{ minHeight: "80vh" }}>
-        {/* Filtros */}
-        <div className="col-md-4 bg-primary text-white p-4 border-end d-flex flex-column">
-          <Link to="/" className="btn btn-warning col-md-4 mb-3">
+    <div className="container-fluid p-0">
+      {/* Barra de filtros horizontal */}
+      <div className="bg-primary text-white p-3">
+        <div className="d-flex flex-wrap align-items-end gap-3">
+          <Link to="/" className="btn btn-warning">
             ⬅️ {t("back.home")}
           </Link>
 
-          <h5>{t("locationSearch.title")}</h5>
-
-          <Form.Group className="mb-3">
+          <Form.Group className="flex-grow-1">
             <Form.Label>{t("locationSearch.province")}</Form.Label>
             <Form.Select
               value={provincia}
@@ -151,7 +143,7 @@ const SearchByLocation = () => {
             </Form.Select>
           </Form.Group>
 
-          <Form.Group className="mb-3">
+          <Form.Group className="flex-grow-1">
             <Form.Label>{t("locationSearch.city")}</Form.Label>
             <Form.Select
               value={municipio}
@@ -159,9 +151,7 @@ const SearchByLocation = () => {
               disabled={!provincia || loading || !!err}
             >
               <option value="">{t("locationSearch.selectCity")}</option>
-              <option value="__toda__">
-                {t("locationSearch.allProvince")}
-              </option>
+              <option value="__toda__">{t("locationSearch.allProvince")}</option>
               {(municipiosPorProvincia[provincia] || []).map((mun) => (
                 <option key={mun} value={mun}>
                   {mun}
@@ -170,89 +160,79 @@ const SearchByLocation = () => {
             </Form.Select>
           </Form.Group>
         </div>
+      </div>
 
-        {/* Mapa con Clustering */}
-        <div className="col-md-8 p-0 d-none d-md-block">
-          <GoogleMap
-            mapContainerStyle={mapContainerStyle}
-            center={center}
-            zoom={zoom}
+      {/* Mapa ocupa todo */}
+      <div style={{ height: "80vh", width: "100%" }}>
+        <GoogleMap mapContainerStyle={mapContainerStyle} center={center} zoom={zoom}>
+          <MarkerClusterer
+            options={{
+              gridSize: 20,
+              minimumClusterSize: 2,
+              styles: [
+                {
+                  url: "https://raw.githubusercontent.com/googlemaps/v3-utility-library/master/markerclustererplus/images/m2.png",
+                  width: 56,
+                  height: 55,
+                  textColor: "#000000",
+                  textSize: 14,
+                },
+              ],
+            }}
           >
-        <MarkerClusterer
-  options={{
-    gridSize: 20,
-    minimumClusterSize: 2,
-    styles: [
-      
-      {
-        url: "https://raw.githubusercontent.com/googlemaps/v3-utility-library/master/markerclustererplus/images/m2.png",
-        width: 56,
-        height: 55,
-        textColor: "#000000",
-        textSize: 14,
-      },
-    
-    ],
-  }}
->
-
-
-              {(clusterer) =>
-                entidadesFiltradas.map((e) => {
-                  const coords = getLatLng(e);
-                  if (!coords) return null;
-                  return (
-                    <Marker
-                      key={e._id}
-                      position={coords}
-                      clusterer={clusterer}
-                      icon={{
-                        url: customMarkerIcon,
-                        scaledSize: new window.google.maps.Size(35, 40),
-                        anchor: new window.google.maps.Point(15, 40),
-                      }}
-                      onClick={() => setSelectedMarkerId(e._id)}
-                    >
-                      {selectedMarkerId === e._id && (
-                        <InfoWindow
-                          onCloseClick={() => setSelectedMarkerId(null)}
-                        >
-                          <div className="text-center">
-                            {e.logo && (
-                              <img
-                                src={`${API}${e.logo}`}
-                                alt={e.name}
-                                className="mb-2 border"
-                                style={{
-                                  width: 50,
-                                  height: 50,
-                                  objectFit: "cover",
-                                  borderRadius: "50%",
-                                }}
-                              />
-                            )}
-                            <strong>{e.name}</strong>
-                            {e.full_address && (
-                              <div className="small mt-1">{e.full_address}</div>
-                            )}
-                            <br />
-                            <Link
-                              to={`/shelter/${e.slug}`}
-                              state={{ associationId: e._id }}
-                              className="btn btn-sm btn-primary mt-2"
-                            >
-                              {t("locationSearch.seeShelter")}
-                            </Link>
-                          </div>
-                        </InfoWindow>
-                      )}
-                    </Marker>
-                  );
-                })
-              }
-            </MarkerClusterer>
-          </GoogleMap>
-        </div>
+            {(clusterer) =>
+              entidadesFiltradas.map((e) => {
+                const coords = getLatLng(e);
+                if (!coords) return null;
+                return (
+                  <Marker
+                    key={e._id}
+                    position={coords}
+                    clusterer={clusterer}
+                    icon={{
+                      url: customMarkerIcon,
+                      scaledSize: new window.google.maps.Size(35, 40),
+                      anchor: new window.google.maps.Point(15, 40),
+                    }}
+                    onClick={() => setSelectedMarkerId(e._id)}
+                  >
+                    {selectedMarkerId === e._id && (
+                      <InfoWindow onCloseClick={() => setSelectedMarkerId(null)}>
+                        <div className="text-center">
+                          {e.logo && (
+                            <img
+                              src={`${API}${e.logo}`}
+                              alt={e.name}
+                              className="mb-2 border"
+                              style={{
+                                width: 50,
+                                height: 50,
+                                objectFit: "cover",
+                                borderRadius: "50%",
+                              }}
+                            />
+                          )}
+                          <strong>{e.name}</strong>
+                          {e.full_address && (
+                            <div className="small mt-1">{e.full_address}</div>
+                          )}
+                          <br />
+                          <Link
+                            to={`/shelter/${e.slug}`}
+                            state={{ associationId: e._id }}
+                            className="btn btn-sm btn-primary mt-2"
+                          >
+                            {t("locationSearch.seeShelter")}
+                          </Link>
+                        </div>
+                      </InfoWindow>
+                    )}
+                  </Marker>
+                );
+              })
+            }
+          </MarkerClusterer>
+        </GoogleMap>
       </div>
     </div>
   );
