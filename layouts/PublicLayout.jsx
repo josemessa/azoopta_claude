@@ -13,6 +13,7 @@ import Navbar from "../common/NavbarPublic";
 import bannerLeft from "../src/assets/banner_left.png";
 import bannerRight from "../src/assets/banner_right.png";
 import bannerTop from "../src/assets/banner.gif";
+const API = import.meta.env.VITE_API_URL;
 
 const PublicLayout = () => {
   const [showLogin, setShowLogin] = useState(false);
@@ -48,7 +49,7 @@ const PublicLayout = () => {
     // o Boolean(bannerRight)
 
     try {
-      const response = await fetch("http://localhost:3001/auth/login", {
+      const response = await fetch(${API}/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),

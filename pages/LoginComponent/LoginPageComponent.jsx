@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
 import { loginSuccess } from "../../src/redux/slices/authSlice"; 
 import ErrorComponent from "../../components/ErrorComponent/ErrorComponent";
+const API = import.meta.env.VITE_API_URL;
 
 const LoginPageComponent = () => {
   const navigate = useNavigate();
@@ -29,7 +30,7 @@ const LoginPageComponent = () => {
 
   const onSubmit = async (values, { setSubmitting, setErrors }) => {
     try {
-      const response = await fetch("http://localhost:3001/auth/login", {
+      const response = await fetch(`${API}/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",        

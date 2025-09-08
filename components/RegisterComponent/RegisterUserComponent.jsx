@@ -9,6 +9,7 @@ import PasswordFields from "../../common/PasswordFields";
 import ErrorComponent from "../ErrorComponent/ErrorComponent";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import ProvinceMunicipalitySelect from "../../common/ProvinceMunicipalitySelect";
+const API = import.meta.env.VITE_API_URL;
 
 const RegisterUserComponent = () => {
   const { t } = useTranslation();
@@ -78,7 +79,7 @@ const RegisterUserComponent = () => {
 
   const onSubmit = async (values, { setSubmitting, setErrors }) => {
     try {
-      const response = await fetch("http://localhost:3001/user/register", {
+      const response = await fetch(`${API}/user/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),

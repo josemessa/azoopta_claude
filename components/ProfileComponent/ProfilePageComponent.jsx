@@ -10,6 +10,7 @@ import { GoogleMap, Marker } from "@react-google-maps/api";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 import { useToast } from "../../src/customHooks/useToast";
 
+const API = import.meta.env.VITE_API_URL;
 
 /* ---------- Helpers para Google address_components ---------- */
 const getComp = (acs, type) =>
@@ -108,7 +109,7 @@ const ProfilePage = () => {
 
   useEffect(() => {
     if (userData?.logo && !userData.logo.startsWith("blob:")) {
-      setPreview(`http://localhost:3001${userData.logo}`);
+      setPreview(`${API}${userData.logo}`);
     } else {
       setPreview(null);
     }
@@ -216,7 +217,7 @@ const ProfilePage = () => {
                 if (logo) formData.append("logo", logo);
 
                 const response = await fetchJSON(
-                  `http://localhost:3001/entity/update/${userData._id}`,
+                  `${API}/entity/update/${userData._id}`,
                   {
                     method: "PUT",
                     headers: {
