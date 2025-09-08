@@ -201,7 +201,7 @@ const RegisterUserComponent = () => {
                           handleCountryChange(e, form.setFieldValue);
                         }}
                       >
-                        <option value="">{t("select")}</option>
+                        <option value="">{t("register.select")}</option>
                         {countries.map((c) => (
                           <option key={c.isoCode} value={c.isoCode}>
                             {c.name}
@@ -232,7 +232,7 @@ const RegisterUserComponent = () => {
                                   handleStateChange(e, form.setFieldValue, form.values.country)
                                 }
                               >
-                                <option value="">{t("select")}</option>
+                                <option value="">{t("register.select")}</option>
                                 {states.map((s) => (
                                   <option key={s.isoCode} value={s.isoCode}>
                                     {s.name}
@@ -249,7 +249,7 @@ const RegisterUserComponent = () => {
                             <div className="col-md-4">
                               <label className="form-label">{t("register.city")}</label>
                               <select {...field} className="form-select">
-                                <option value="">{t("select")}</option>
+                                <option value="">{t("register.select")}</option>
                                 {cities.map((c) => (
                                   <option key={c.name} value={c.name}>
                                     {c.name}

@@ -65,6 +65,8 @@
     "staff_size": "Number of agents",
     "has_vet": "Do you have a veterinarian?",
     "success_message": "Registration completed successfully! You will be redirected in a few seconds...",
+     "address_autocomplete": "Start typing your address and select",
+     "address_section": "Address",
     "yes": "Yes",
     "no": "No",
     "address": "Address",
