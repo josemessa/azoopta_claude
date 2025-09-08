@@ -9,32 +9,36 @@ import LogoNoname from "../src/assets/logo-white.png";
 import huellas from "../src/assets/huellas3.webp";
 import LanguageSelector from "../common/LanguageSelector";
 
-
 const Navbar = ({ onLoginClick, onRegisterClick }) => {
   const { t } = useTranslation();
   const { userData } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
   const handleLogout = () => {
     dispatch(logout());
     navigate("/");
   };
-  
-  const handleRedirect = (destination) => {
-    navigate(destination);
-  };
+  const handleRedirect = (destination) => navigate(destination);
 
   return (
-    <nav className="navbar navbar-expand-lg bg-primary px-2 py-0 shadow-sm"
+    <nav
+      className="navbar navbar-expand-lg bg-primary px-2 py-0 shadow-sm position-relative"
       style={{
         backgroundImage: `url(${huellas})`,
         backgroundRepeat: "no-repeat",
         backgroundPosition: "center",
-        backgroundSize: "cover"
-      }}>
-      <div className="container-fluid d-flex align-items-center justify-content-center">
+        backgroundSize: "cover",
+      }}
+    >
+      {/* Selector de idioma en MÓVIL: arriba-derecha */}
+      <div className="d-lg-none position-absolute top-0 end-0 p-2" style={{ zIndex: 1040 }}>
+        <LanguageSelector />
+      </div>
+
+<div className="container-fluid d-flex align-items-center justify-content-center pt-5 pb-3 pt-lg-0 pb-lg-0">
         {/* Logo */}
-        <Link className=" d-flex align-items-center gap-3 text-white" to="/">
+        <Link className="d-flex align-items-center gap-3 text-white" to="/">
           <img src={Logo} alt="Azoopta Name" height="40" />
           <img src={LogoNoname} alt="Azoopta Logo" height="70" />
         </Link>
@@ -46,25 +50,23 @@ const Navbar = ({ onLoginClick, onRegisterClick }) => {
           </span>
         </div>
 
-        {/* Login y Registro o Dropdown si hay sesión */}
+        {/* Zona derecha (login/registro o dropdown) + selector idioma en DESKTOP */}
         <div className="d-flex align-items-center gap-3">
           {userData ? (
             <Dropdown align="end">
               <Dropdown.Toggle variant="light" className="fw-bold rounded-pill shadow">
-                👋 {userData.firstName || userData.name }
+                👋 {userData.firstName || userData.name}
               </Dropdown.Toggle>
-
               <Dropdown.Menu>
                 {userData.role === "entity" && (
                   <Dropdown.Item onClick={() => handleRedirect("/main")}>
                     {t("dropdown.adminpanel")}
                   </Dropdown.Item>
-                )}                
+                )}
                 {userData.role === "user" && (
-              
                   <Dropdown.Item onClick={() => handleRedirect("/favourites")}>
-                  ❤️{t("dropdown.favourites")}
-                 </Dropdown.Item>
+                    ❤️{t("dropdown.favourites")}
+                  </Dropdown.Item>
                 )}
                 <Dropdown.Divider />
                 <Dropdown.Item onClick={handleLogout}>
@@ -95,9 +97,13 @@ const Navbar = ({ onLoginClick, onRegisterClick }) => {
               </div>
             </>
           )}
+
+          {/* Selector de idioma en DESKTOP */}
+          <div className="d-none d-lg-flex ms-3">
+            <LanguageSelector />
+          </div>
         </div>
       </div>
-      <LanguageSelector/>
     </nav>
   );
 };
