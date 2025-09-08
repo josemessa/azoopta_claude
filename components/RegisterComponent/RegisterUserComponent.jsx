@@ -121,7 +121,7 @@ const RegisterUserComponent = () => {
     <section className="d-flex justify-content-center align-items-center position-relative" style={{ minHeight: "100vh" }}>
       <div
         style={{
-          backgroundImage: "url('../../src/assets/back.jpg')",
+          backgroundImage: "url('/back.jpg')",
           backgroundSize: "cover",
           backgroundPosition: "center",
           filter: "blur(5px)",

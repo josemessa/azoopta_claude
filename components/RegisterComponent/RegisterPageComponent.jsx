@@ -121,7 +121,7 @@ const RegisterPageComponent = () => {
       {/* Fondo */}
       <div
         style={{
-          backgroundImage: "url('../../src/assets/back.jpg')",
+          backgroundImage: "url('/back.jpg')",
           backgroundSize: "cover",
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",
