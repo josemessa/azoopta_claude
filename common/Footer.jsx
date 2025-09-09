@@ -28,7 +28,7 @@ const Footer = () => {
           </div>
 
           {/* Enlaces útiles */}
-          <div className="col-md-4 mb-3 mb-md-0">
+          {/* <div className="col-md-4 mb-3 mb-md-0">
             <h5>{t("footer.links") || "Enlaces"}</h5>
             <ul className="list-unstyled">
               <li>
@@ -47,7 +47,7 @@ const Footer = () => {
                 </Link>
               </li>
             </ul>
-          </div>
+          </div> */}
 
           {/* Redes sociales */}
           <div className="col-md-4 text-center text-md-end">
