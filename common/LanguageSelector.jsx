@@ -15,10 +15,14 @@ const LanguageSelector = () => {
   };
 
   return (
-    <Dropdown className="text-end">
+    <Dropdown className="text-end language-selector">
       <Dropdown.Toggle variant="light" size="sm" id="dropdown-basic">
-        <span className={`flag-icon flag-icon-${lang === 'en' ? 'gb' : 'es'} me-2`} />
-        {lang === "es" ? "Español" : "English"}
+        {/* Bandera siempre visible */}
+        <span className={`flag-icon flag-icon-${lang === "en" ? "gb" : "es"} me-2`} />
+        {/* Texto que ocultaremos en móvil */}
+        <span className="lang-text">
+          {lang === "es" ? "Español" : "English"}
+        </span>
       </Dropdown.Toggle>
 
       <Dropdown.Menu>
