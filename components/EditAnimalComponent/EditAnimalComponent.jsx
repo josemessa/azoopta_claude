@@ -424,14 +424,11 @@ const EditAnimalComponent = () => {
       const keepImages = previews
         .filter((p) => p.origin === "existing")
         .map((p) => p.rawValue);
-      formData.append("keep_images_present", "1");
-      if (keepImages.length === 0) {
-        formData.append("keep_images[]", "");
-      } else {
-        keepImages.forEach((img) => formData.append("keep_images[]", img));
-      }
 
-      // Imágenes NUEVAS (desde previews)
+      formData.append("keep_images_present", "1");
+      formData.append("keep_images", JSON.stringify(keepImages)); // ✅ JSON
+
+      // Nuevas
       previews
         .filter((p) => p.origin === "new" && p.file instanceof File)
         .forEach((p) => formData.append("images", p.file));
@@ -448,19 +445,12 @@ const EditAnimalComponent = () => {
         return;
       }
 
-      const res = await fetch(`${API}/animals/${id}`, {
+      await fetchJSON(`${API}/animals/${id}`, {
         method: "PUT",
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
-        },
+
         body: formData,
       });
-      if (!res.ok) throw new Error(await res.text());
-if (!res.ok) {
-  const txt = await res.text();
-  console.error("Update error:", txt);
-  throw new Error(txt);
-}
+
       setSuccessMessage(
         t("animals.updated_ok", {
           defaultValue: "Animal actualizado correctamente",
