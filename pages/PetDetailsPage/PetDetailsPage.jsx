@@ -1,28 +1,29 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Card, Row, Col, Badge, Modal, Carousel } from "react-bootstrap";
-import { useParams, Link } from "react-router-dom";
+import {
+  Card,
+  Row,
+  Col,
+  Badge,
+  Modal,
+  Carousel,
+  Button,
+  Spinner,
+  Alert,
+} from "react-bootstrap";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { useSelector } from "react-redux";
+import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
+import customMarkerIcon from "../../src/assets/marker.png";
 
-// Leaflet
-import { MapContainer, TileLayer, Marker } from "react-leaflet";
-import "leaflet/dist/leaflet.css";
-import L from "leaflet";
-import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
-import markerIcon from "leaflet/dist/images/marker-icon.png";
-import markerShadow from "leaflet/dist/images/marker-shadow.png";
+const API = import.meta.env.VITE_API_URL;
+const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: markerIcon2x,
-  iconUrl: markerIcon,
-  shadowUrl: markerShadow,
-});
+// === Configuración Google Maps ===
+const mapContainerStyle = { width: "100%", height: "100%" };
 
-const API = "http://localhost:3001";
-
-/* ----------------- Helpers ----------------- */
+// === Helpers ===
 const cap1 = (s, locale = "es-ES") => {
   if (!s) return "";
   const str = String(s).trim();
@@ -46,7 +47,6 @@ const authHeaders = () => ({
   Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
 });
 
-// actividad traducida con fallback
 const activityLabel = (t, level) => {
   if (!level) return "-";
   const key = String(level).toLowerCase();
@@ -58,7 +58,6 @@ const activityLabel = (t, level) => {
   return map[key] ?? key;
 };
 
-// género traducido con fallback
 const genderLabel = (t, gender) => {
   if (!gender) return "-";
   const key = String(gender).toLowerCase();
@@ -80,7 +79,7 @@ const getLatLngFromEntity = (entity) => {
   return null;
 };
 
-// === Estados
+// === Estados (animal)
 const STATUS = Object.freeze({
   DRAFT: 0,
   AVAILABLE: 1,
@@ -97,42 +96,133 @@ const STATUS_TKEY = {
   [STATUS.MEDICAL]: "animals.status.medical",
 };
 
-// UI (color/icono FA) para banner/badges según estado
 const getStatusUI = (s) => {
   switch (Number(s)) {
     case STATUS.AVAILABLE:
-      return { bg: "#198754", bs: "success", icon: "fa-check-circle" }; // verde
+      return { bg: "#198754", bs: "success", icon: "fa-check-circle" };
     case STATUS.RESERVED:
-      return { bg: "#ffc107", bs: "warning", icon: "fa-clock" }; // amarillo
+      return { bg: "#ffc107", bs: "warning", icon: "fa-clock" };
     case STATUS.ADOPTED:
-      return { bg: "#0d6efd", bs: "primary", icon: "fa-heart" }; // azul
+      return { bg: "#0d6efd", bs: "primary", icon: "fa-heart" };
     case STATUS.MEDICAL:
-      return { bg: "#dc3545", bs: "danger", icon: "fa-medkit" }; // rojo
+      return { bg: "#dc3545", bs: "danger", icon: "fa-medkit" };
     case STATUS.DRAFT:
     default:
-      return { bg: "#6c757d", bs: "secondary", icon: "fa-file-alt" }; // gris
+      return { bg: "#6c757d", bs: "secondary", icon: "fa-file-alt" };
   }
 };
 
-/* ----------------- Componente ----------------- */
+// === Google Map Wrapper (tiene su hook propio, está OK)
+const GoogleMapWrapper = ({ coords, shelter, t }) => {
+  const { isLoaded } = useLoadScript({ googleMapsApiKey: GOOGLE_MAPS_API_KEY });
+
+  if (!isLoaded) {
+    return (
+      <div className="d-flex justify-content-center align-items-center h-100">
+        <span>{t("common.loading") || "Cargando mapa..."}</span>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <GoogleMap
+        mapContainerStyle={mapContainerStyle}
+        center={{ lat: coords[0], lng: coords[1] }}
+        zoom={13}
+        options={{
+          disableDefaultUI: true,
+          gestureHandling: "none",
+          zoomControl: false,
+        }}
+      >
+        <Marker
+          position={{ lat: coords[0], lng: coords[1] }}
+          icon={{
+            url: customMarkerIcon,
+            scaledSize: new window.google.maps.Size(35, 40),
+            anchor: new window.google.maps.Point(15, 40),
+          }}
+        />
+      </GoogleMap>
+
+      {/* Tarjeta info con logo */}
+      <div
+        className="bg-white text-dark border shadow-sm rounded-3 p-2 d-flex align-items-center gap-2"
+        style={{
+          position: "absolute",
+          bottom: "10px",
+          left: "10px",
+          zIndex: 1000,
+          maxWidth: "90%",
+        }}
+      >
+        {shelter?.logo && (
+          <img
+            src={`${API}${shelter.logo}`}
+            alt={shelter?.name || "Shelter"}
+            className="border rounded-circle"
+            style={{
+              width: 40,
+              height: 40,
+              objectFit: "cover",
+              background: "#fff",
+            }}
+          />
+        )}
+        <div>
+          <strong className="d-block">
+            {shelter?.name || t("pet.shelter")}
+          </strong>
+          <small className="text-muted">{shelter?.full_address || ""}</small>
+        </div>
+      </div>
+    </>
+  );
+};
+
+// === Componente Principal ===
 const PetDetails = () => {
+  // --- hooks al tope
   const { userData } = useSelector((state) => state.auth || {});
   const { t, i18n } = useTranslation();
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const [pet, setPet] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const token = localStorage.getItem("token") || "";
   const isAuthenticated = Boolean(token);
+
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showModal, setShowModal] = useState(false);
 
-  // Favoritos (localStorage) — no se muestra para admin
+  // Favoritos
   const [favoritePets, setFavoritePets] = useState(() => {
     const stored = localStorage.getItem("favoritePets");
     return stored ? JSON.parse(stored) : [];
   });
+
+  // Modal adopción: estado + errores
+  const [showAdoptModal, setShowAdoptModal] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [adoptForm, setAdoptForm] = useState({
+    full_name: "",
+    email: "",
+    phone: "",
+    message: "",
+    agree: false,
+  });
+  const [adoptErrors, setAdoptErrors] = useState({});
+  const [adoptGeneralError, setAdoptGeneralError] = useState("");
+  const [adoptSuccess, setAdoptSuccess] = useState("");
+
+  const isFavorite = useMemo(
+    () => (pet?._id ? favoritePets.includes(pet._id) : false),
+    [favoritePets, pet]
+  );
+
   const toggleFavorite = (petId) => {
     setFavoritePets((prev) => {
       const next = prev.includes(petId)
@@ -143,7 +233,7 @@ const PetDetails = () => {
     });
   };
 
-  // Fetch pet por id
+  // ---- Carga de animal
   useEffect(() => {
     let abort = false;
     (async () => {
@@ -168,16 +258,12 @@ const PetDetails = () => {
     };
   }, [id, t]);
 
-  const isFavorite = useMemo(
-    () => (pet?._id ? favoritePets.includes(pet._id) : false),
-    [favoritePets, pet]
-  );
-
+  // ---- early returns
   if (loading) return <p className="text-center my-5">{t("common.loading")}</p>;
   if (error || !pet)
     return <p className="text-center my-5">{t("pet.notFound")}</p>;
 
-  // Datos del animal
+  // ---- Derivados
   const {
     _id,
     name,
@@ -202,12 +288,10 @@ const PetDetails = () => {
     status,
   } = pet;
 
-  // Estado efectivo (ya no dependemos de available legacy)
   const effectiveStatus = Number.isFinite(+status) ? +status : STATUS.DRAFT;
   const isVisiblePublic = effectiveStatus === STATUS.AVAILABLE;
 
-  // Permisos edición
-  const isAdmin = userData?.role === "admin";
+  const isEntity = userData?.role === "entity";
   const userShelterId =
     userData?.entity_id ||
     userData?.shelter_id ||
@@ -219,28 +303,21 @@ const PetDetails = () => {
     userShelterId &&
     petShelterId &&
     String(userShelterId) === String(petShelterId);
-  const canEdit = isAdmin && sameShelter;
+  const canEdit = isEntity && sameShelter;
 
-  // Contacto visible solo para NO admin y si está AVAILABLE
-  const showContactButtons = !isAdmin && isVisiblePublic;
-  // Si admin pero NO del refugio -> no mostramos nada
-  const showNothing = isAdmin && !sameShelter;
+  const showContactButtons = !isEntity && isVisiblePublic;
+  const showNothing = isEntity && !sameShelter;
 
-  // Imágenes
   const imageUrls = images.length
     ? images.map(absImageUrl).filter(Boolean)
     : ["https://via.placeholder.com/1200x800?text=A+Z+O+O+P+T+A"];
   const mainImage = imageUrls[currentImageIndex] || imageUrls[0];
 
-  // Idioma actual
   const lang = i18n.language?.startsWith("en") ? "en" : "es";
-
-  // Labels traducidos
   const speciesLabel = getLabel(species_id, lang);
   const breedLabel = getLabel(breed_id, lang);
   const sizeLabel = getLabel(size_id, lang);
 
-  // UI status
   const ui = getStatusUI(effectiveStatus);
   const statusText = t(STATUS_TKEY[effectiveStatus], {
     defaultValue:
@@ -253,11 +330,135 @@ const PetDetails = () => {
       }[effectiveStatus] || "-",
   });
 
-  // Mapa
   const coords = getLatLngFromEntity(shelter_id);
 
+  // ====== Adopt modal logic (funciones, NO hooks) ======
+  const openAdoptModal = () => {
+    const prefName =
+      userData?.fullName ||
+      [userData?.firstName, userData?.lastName].filter(Boolean).join(" ") ||
+      userData?.name ||
+      "";
+    const prefEmail = userData?.email || "";
+    const prefPhone = userData?.phone || "";
+
+    setAdoptForm((f) => ({
+      ...f,
+      full_name: prefName || f.full_name,
+      email: prefEmail || f.email,
+      phone: prefPhone || f.phone,
+    }));
+    setAdoptErrors({});
+    setAdoptGeneralError("");
+    setAdoptSuccess("");
+    setShowAdoptModal(true);
+  };
+
+  const closeAdoptModal = () => {
+    setShowAdoptModal(false);
+    setSending(false);
+    setAdoptErrors({});
+    setAdoptGeneralError("");
+    setAdoptSuccess("");
+  };
+
+  const validateAdopt = (f) => {
+    const errs = {};
+    if (!f.full_name?.trim())
+      errs.full_name =
+        t("adopt.errors.full_name") || "Indica tu nombre completo";
+    if (!f.email?.trim() || !/^\S+@\S+\.\S+$/.test(f.email))
+      errs.email = t("adopt.errors.email") || "Email no válido";
+    if (!f.phone?.trim())
+      errs.phone = t("adopt.errors.phone") || "Indica un teléfono de contacto";
+    if (!f.agree)
+      errs.agree =
+        t("adopt.errors.agree") || "Debes aceptar la política de privacidad";
+    return errs;
+  };
+
+  const sendAdoptionRequest = async () => {
+    const errs = validateAdopt(adoptForm);
+    setAdoptErrors(errs);
+    setAdoptGeneralError("");
+    setAdoptSuccess("");
+    if (Object.keys(errs).length) return;
+
+    try {
+      setSending(true);
+      const payload = {
+        pet_id: _id,
+        shelter_id: petShelterId,
+        full_name: adoptForm.full_name,
+        email: adoptForm.email,
+        phone: adoptForm.phone,
+        message: adoptForm.message,
+        lang,
+        agree: adoptForm.agree, // 👈 OBLIGATORIO para tu backend
+      };
+
+      const res = await fetch(`${API}/adoptions/requests`, {
+        // 👈 mejor usa la plural
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(isAuthenticated ? authHeaders() : {}),
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        // Si el backend devuelve { error, message } lo pintamos en el campo o arriba
+        if (data?.error && data?.message) {
+          const fieldKeys = ["full_name", "email", "phone", "agree"];
+          if (fieldKeys.includes(data.error)) {
+            setAdoptErrors((prev) => ({ ...prev, [data.error]: data.message }));
+          } else {
+            setAdoptGeneralError(data.message);
+          }
+        } else {
+          setAdoptGeneralError(
+            t("adopt.error") ||
+              "No se pudo enviar la solicitud. Inténtalo de nuevo."
+          );
+        }
+        setSending(false);
+        return;
+      }
+
+      setAdoptSuccess(
+        t("adopt.success") ||
+          "Solicitud enviada. El refugio se pondrá en contacto contigo."
+      );
+      setSending(false);
+      setTimeout(() => {
+        closeAdoptModal();
+      }, 1400);
+    } catch (e) {
+      console.error(e);
+      setAdoptGeneralError(
+        t("adopt.error") ||
+          "No se pudo enviar la solicitud. Inténtalo de nuevo."
+      );
+      setSending(false);
+    }
+  };
+
+  // Helpers para limpiar error al escribir
+  const onFieldChange = (field) => (e) => {
+    const value = field === "agree" ? e.target.checked : e.target.value;
+    setAdoptForm((f) => ({ ...f, [field]: value }));
+    if (adoptErrors[field]) {
+      setAdoptErrors((errs) => {
+        const { [field]: _, ...rest } = errs;
+        return rest;
+      });
+    }
+  };
+
   return (
-    <div className="container my-4">
+    <div className="my-4">
       <Row className="mb-4">
         {/* Imagen principal + thumbs */}
         <Col md={6}>
@@ -266,12 +467,10 @@ const PetDetails = () => {
             style={{ minHeight: 320 }}
             onClick={() => setShowModal(true)}
           >
-            {/* Banner de estado (si no está disponible públicamente) */}
-            {/* Banner de estado con lógica extra */}
+            {/* Banner de estado */}
             {!isVisiblePublic && (
               <>
                 {canEdit ? (
-                  // Si puede editar → banner normal según estado
                   <div
                     className="position-absolute top-0 start-0 w-100 text-center text-white fw-bold"
                     style={{
@@ -286,7 +485,6 @@ const PetDetails = () => {
                     {statusText.toUpperCase()}
                   </div>
                 ) : effectiveStatus === STATUS.ADOPTED ? (
-                  // Si está adoptado → todo el mundo ve "Adoptado"
                   <div
                     className="position-absolute top-0 start-0 w-100 text-center text-white fw-bold"
                     style={{
@@ -302,7 +500,6 @@ const PetDetails = () => {
                   </div>
                 ) : effectiveStatus === STATUS.RESERVED ||
                   effectiveStatus === STATUS.MEDICAL ? (
-                  // Si está adoptado → todo el mundo ve "Adoptado"
                   <div
                     className="position-absolute top-0 start-0 w-100 text-center text-white fw-bold"
                     style={{
@@ -316,11 +513,10 @@ const PetDetails = () => {
                     {t("animals.temp_unavailable") || "NO DISPONIBLE"}
                   </div>
                 ) : (
-                  // Cualquier otro caso → banner genérico
                   <div
                     className="position-absolute top-0 start-0 w-100 text-center text-white fw-bold"
                     style={{
-                      background: "#fd020294", // gris
+                      background: "#fd020294",
                       opacity: 0.95,
                       letterSpacing: 0.5,
                       padding: "8px 0",
@@ -348,7 +544,7 @@ const PetDetails = () => {
           </div>
 
           {imageUrls.length > 1 && (
-            <div className="d-flex gap-2 justify-content-center flex-wrap">
+            <div className="d-none d-md-flex gap-2 justify-content-center flex-wrap">
               {imageUrls.map((url, index) => (
                 <img
                   key={index}
@@ -378,7 +574,7 @@ const PetDetails = () => {
           <Card.Body>
             <Card.Title className="mb-3 text-center fs-3 fw-bold d-flex justify-content-center align-items-center gap-3">
               {cap1(name, lang === "en" ? "en-US" : "es-ES")}
-              {!isAdmin && isAuthenticated && (
+              {!isEntity && isAuthenticated && (
                 <button
                   type="button"
                   className="ms-1 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"
@@ -402,22 +598,17 @@ const PetDetails = () => {
 
             <div className="d-flex flex-wrap justify-content-center gap-2 mb-3">
               {canEdit ? (
-                // Admin del refugio: muestra estado real
                 <Badge bg={ui.bs}>{statusText}</Badge>
               ) : effectiveStatus === STATUS.ADOPTED ? (
-                // Adoptado: visible para todos
                 <Badge bg={ui.bs}>{statusText}</Badge>
               ) : effectiveStatus === STATUS.RESERVED ||
                 effectiveStatus === STATUS.MEDICAL ? (
-                // Reservado/Médico: visible, pero texto genérico
                 <Badge bg={ui.bs}>
                   {t("animals.temp_unavailable") || "No disponible"}
                 </Badge>
               ) : isVisiblePublic ? (
-                // Disponible: siempre visible
                 <Badge bg={ui.bs}>{statusText}</Badge>
               ) : (
-                // Cualquier otro estado (borrador, oculto)
                 <Badge bg="secondary">
                   {t("animals.unavailable_cta") || "No disponible"}
                 </Badge>
@@ -433,7 +624,7 @@ const PetDetails = () => {
               )}
             </div>
 
-            {/* Descripción con estilo */}
+            {/* Descripción */}
             {description && (
               <div className="mb-4">
                 <div className="p-3 p-md-4 rounded-4 border bg-white shadow-sm">
@@ -476,7 +667,6 @@ const PetDetails = () => {
                       </span>
                     </li>
 
-                    {/* Tamaño en General */}
                     <li className="py-2 d-flex justify-content-between align-items-center border-bottom">
                       <div>
                         <i className="fa fa-arrows-alt me-2 text-secondary"></i>
@@ -528,8 +718,7 @@ const PetDetails = () => {
                         </span>
                         {microchip && chip_number && canEdit && (
                           <div className="small text-muted mt-1">
-                            {t("pet.chipNumber") || "Chip:"}{" "}
-                            <code>{chip_number}</code>
+                            {t("pet.chipNumber")} <code>{chip_number}</code>
                           </div>
                         )}
                       </div>
@@ -632,12 +821,11 @@ const PetDetails = () => {
               </Link>
             )}
 
-            {/* 🔹 Nuevo botón: ver animales del refugio */}
-            {shelter_id && (
+            {shelter_id && !canEdit && (
               <Link
-                to={`/shelter/${shelter_id?._id || shelter_id}/animals`}
-                state={{ shelter_id: shelter_id?._id || shelter_id }}
-                className="btn btn-outline-primary w-md-auto"
+                to={`/shelter/${shelter_id?.slug || ""}`}
+                state={{ shelter_slug: shelter_id?.slug || "" }}
+                className="btn btn-primary w-md-auto"
               >
                 🐾{" "}
                 {t("pet.viewShelterAnimals") || "Ver más animales del refugio"}
@@ -645,66 +833,25 @@ const PetDetails = () => {
             )}
 
             {!showNothing && showContactButtons && (
-              <>
-                <button
-                  className="btn btn-info w-100 w-md-auto"
-                  onClick={() => alert(t("pet.requestInfo"))}
-                  title={t("pet.requestInfo")}
-                >
-                  📩 {t("pet.requestInfo")}
-                </button>
-                <button
-                  className="btn btn-warning w-100 w-md-auto"
-                  onClick={() => alert(`${t("pet.adopt")} ${cap1(name)}`)}
-                  title={t("pet.adopt")}
-                >
-                  ❤️ {t("pet.adopt")} {cap1(name)}
-                </button>
-              </>
+              <button
+                className="btn btn-info w-50 w-md-auto"
+                onClick={openAdoptModal}
+                title={t("pet.adopt")}
+              >
+                📩 {t("pet.adopt")}
+              </button>
             )}
           </div>
         </Col>
       </Row>
 
-      {/* Mapa (solo si hay coords) */}
+      {/* Google Maps */}
       {coords && (
         <div
           style={{ height: "300px", position: "relative" }}
           className="mb-4 rounded overflow-hidden shadow-sm"
         >
-          <MapContainer
-            center={coords}
-            zoom={13}
-            scrollWheelZoom={false}
-            dragging={false}
-            doubleClickZoom={false}
-            touchZoom={false}
-            keyboard={false}
-            boxZoom={false}
-            style={{ height: "100%", width: "100%", pointerEvents: "none" }}
-          >
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a>'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-            <Marker position={coords} />
-          </MapContainer>
-
-          <div
-            className="bg-white text-dark border shadow-sm rounded-3 p-2"
-            style={{
-              position: "absolute",
-              bottom: "10px",
-              left: "10px",
-              zIndex: 1000,
-            }}
-          >
-            <strong>{shelter_id?.name || t("pet.shelter")}</strong>
-            <br />
-            <small className="text-muted">
-              {shelter_id?.full_address || ""}
-            </small>
-          </div>
+          <GoogleMapWrapper coords={coords} shelter={shelter_id} t={t} />
         </div>
       )}
 
@@ -718,7 +865,6 @@ const PetDetails = () => {
         <Modal.Header closeButton>
           <Modal.Title>{cap1(name)}</Modal.Title>
         </Modal.Header>
-
         <Modal.Body className="p-0 bg-black">
           <Carousel
             interval={3000}
@@ -749,6 +895,138 @@ const PetDetails = () => {
             ))}
           </Carousel>
         </Modal.Body>
+      </Modal>
+
+      {/* Modal de adopción (con errores inline) */}
+      <Modal show={showAdoptModal} onHide={closeAdoptModal} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>
+            {t("adopt.title") || "Solicitud de adopción"}
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {adoptGeneralError && (
+            <Alert variant="danger" className="mb-3">
+              {adoptGeneralError}
+            </Alert>
+          )}
+          {adoptSuccess && (
+            <Alert variant="success" className="mb-3">
+              {adoptSuccess}
+            </Alert>
+          )}
+
+          <div className="mb-3">
+            <label className="form-label">
+              {t("adopt.full_name") || "Nombre completo"}
+            </label>
+            <input
+              type="text"
+              className={`form-control ${
+                adoptErrors.full_name ? "is-invalid" : ""
+              }`}
+              value={adoptForm.full_name}
+              onChange={onFieldChange("full_name")}
+              placeholder={t("adopt.full_name_ph") || "Tu nombre y apellidos"}
+            />
+            {adoptErrors.full_name && (
+              <div className="text-danger small mt-1">
+                {adoptErrors.full_name}
+              </div>
+            )}
+          </div>
+
+          <div className="mb-3">
+            <label className="form-label">Email</label>
+            <input
+              type="email"
+              className={`form-control ${
+                adoptErrors.email ? "is-invalid" : ""
+              }`}
+              value={adoptForm.email}
+              onChange={onFieldChange("email")}
+              placeholder="tucorreo@ejemplo.com"
+            />
+            {adoptErrors.email && (
+              <div className="text-danger small mt-1">{adoptErrors.email}</div>
+            )}
+          </div>
+
+          <div className="mb-3">
+            <label className="form-label">
+              {t("adopt.phone") || "Teléfono"}
+            </label>
+            <input
+              type="tel"
+              className={`form-control ${
+                adoptErrors.phone ? "is-invalid" : ""
+              }`}
+              value={adoptForm.phone}
+              onChange={onFieldChange("phone")}
+              placeholder={t("adopt.phone_ph") || "+34 600 000 000"}
+            />
+            {adoptErrors.phone && (
+              <div className="text-danger small mt-1">{adoptErrors.phone}</div>
+            )}
+          </div>
+
+          <div className="mb-3">
+            <label className="form-label">
+              {t("adopt.message") || "Mensaje"}
+            </label>
+            <textarea
+              className="form-control"
+              rows={4}
+              value={adoptForm.message}
+              onChange={onFieldChange("message")}
+              placeholder={
+                t("adopt.message_ph") ||
+                "Cuéntanos sobre tu hogar, experiencia con animales, etc."
+              }
+            />
+            <small className="text-muted">
+              {t("adopt.about_pet_prefix") || "Solicitud para"}:{" "}
+              <strong>{name}</strong>
+            </small>
+          </div>
+
+          <div className="form-check mb-2">
+            <input
+              className={`form-check-input ${
+                adoptErrors.agree ? "is-invalid" : ""
+              }`}
+              type="checkbox"
+              id="adoptAgree"
+              checked={adoptForm.agree}
+              onChange={onFieldChange("agree")}
+            />
+            <label className="form-check-label" htmlFor="adoptAgree">
+              {t("adopt.agree_policy") || "Acepto la política de privacidad"}
+            </label>
+            {adoptErrors.agree && (
+              <div className="text-danger small mt-1">{adoptErrors.agree}</div>
+            )}
+          </div>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button
+            variant="secondary"
+            onClick={closeAdoptModal}
+            disabled={sending}
+          >
+            {t("common.cancel") || "Cancelar"}
+          </Button>
+          <Button
+            variant="primary"
+            onClick={sendAdoptionRequest}
+            disabled={sending}
+          >
+            {sending && (
+              <Spinner animation="border" size="sm" className="me-2" />
+            )}
+            {t("adopt.send") || "Enviar solicitud"}
+          </Button>
+        </Modal.Footer>
       </Modal>
     </div>
   );

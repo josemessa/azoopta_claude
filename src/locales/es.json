@@ -3,6 +3,8 @@
     "cancel": "Cancelar",
     "redirecting": "Redirigiendo",
     "existing": "Existente",
+    "search": "Buscar",
+    "hideFilters": "Ocultar filtros",
     "confirm": "Si, continuar",
     "edit": "Editar animal",
     "allmyfav": "Todos mis favoritos",
@@ -43,7 +45,9 @@
     "caprovince": "Comunidad autónoma",
     "dataadress": "Ahora introduce tu direccion fiscal",
     "success_message": "¡Registro completado con éxito! Serás redirigido en unos segundos...",
+    "address_autocomplete": "Empieza a escribir tu dirección y selecciona",
     "manager_data": "Datos del responsable",
+    "address_section": "Dirección",
     "entity_data": "Datos de la entidad",
     "manager_name": "Nombre",
     "manager_surname": "Apellido",
@@ -259,6 +263,7 @@
   },
   "locationSearch": {
     "title": "Buscar por ubicación",
+    "button": "Por ubicación",
     "goTo": "Ir a búsqueda por ubicación",
     "province": "Provincia",
     "selectProvince": "Selecciona una provincia",
@@ -302,9 +307,9 @@
     "shelterTitle": "Datos del refugio",
     "images": "Imágenes",
     "imageUrl": "URL de imagen",
-    "addImage": "Arrastra o haz clic para subir imágenes JPG/PNG (máx. 6MB)",
+    "addImage": "Arrastra o haz clic para subir imágenes JPG/PNG",
     "requestInfo": "Solicitar información",
-    "adopt": "Quiero adoptar a ",
+    "adopt": "Quiero adoptar a",
     "scheduleVisit": "Concertar una visita",
     "infoPrompt": "Por favor, déjanos tus datos y la protectora se pondrá en contacto contigo para darte más información sobre {{name}}.",
     "adoptPrompt": "¿Estás listo para adoptar a {{name}}? Rellena el formulario y la protectora contactará contigo pronto.",
@@ -317,6 +322,9 @@
     "general": "Datos generales",
     "temperament": "Comportamiento",
     "breedGroups": "Grupo de trabajo",
+    "viewShelterAnimals": "Ver animales de la protectora",
+    "addImageIndications": "Máx. 8 imágenes • Tamaño recomendado 1920×1080 • Hasta ~2–3MB/imagen",
+    "addImageIndications2": "La fotografia debe estar centrada para una correcta visualizacion en la plataforma",    
     "activity": {
       "low": "Bajo",
       "medium": "Medio",
@@ -389,6 +397,34 @@
       "title": "Adopciones",
       "requests": "Solicitudes",
       "tracking": "Seguimiento"
+    }
+  },
+  "camera": {
+    "title": "Tomar foto",
+    "hint": "Consejo: mantén el animal centrado. La imagen se guardará en 1:1 para cuadrar con las tarjetas.",
+    "open_error": "No se pudo abrir la cámara. Prueba el botón Hacer foto (nativo) o revisa permisos.",
+    "capture": "Capturar",
+    "takePhotoNative": "Hacer foto",
+    "openCameraInApp": "Abrir cámara"
+  },
+   "adopt": {
+    "title": "Solicitud de adopción",
+    "full_name": "Nombre completo",
+    "full_name_ph": "Tu nombre y apellidos",
+    "phone": "Teléfono",
+    "phone_ph": "+34 600 000 000",
+    "message": "Mensaje",
+    "message_ph": "Cuéntanos sobre tu hogar, experiencia con animales, etc.",
+    "about_pet_prefix": "Solicitud para",
+    "agree_policy": "Acepto la política de privacidad",
+    "send": "Enviar solicitud",
+    "success": "Solicitud enviada. El refugio se pondrá en contacto contigo.",
+    "error": "No se pudo enviar la solicitud. Inténtalo de nuevo.",
+    "errors": {
+      "full_name": "Indica tu nombre completo",
+      "email": "Email no válido",
+      "phone": "Indica un teléfono de contacto",
+      "agree": "Debes aceptar la política de privacidad"
     }
   }
 }

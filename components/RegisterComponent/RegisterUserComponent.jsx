@@ -9,6 +9,7 @@ import PasswordFields from "../../common/PasswordFields";
 import ErrorComponent from "../ErrorComponent/ErrorComponent";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import ProvinceMunicipalitySelect from "../../common/ProvinceMunicipalitySelect";
+const API = import.meta.env.VITE_API_URL;
 
 const RegisterUserComponent = () => {
   const { t } = useTranslation();
@@ -78,7 +79,7 @@ const RegisterUserComponent = () => {
 
   const onSubmit = async (values, { setSubmitting, setErrors }) => {
     try {
-      const response = await fetch("http://localhost:3001/user/register", {
+      const response = await fetch(`${API}/user/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
@@ -120,7 +121,7 @@ const RegisterUserComponent = () => {
     <section className="d-flex justify-content-center align-items-center position-relative" style={{ minHeight: "100vh" }}>
       <div
         style={{
-          backgroundImage: "url('../../src/assets/back.jpg')",
+          backgroundImage: "url('/back.jpg')",
           backgroundSize: "cover",
           backgroundPosition: "center",
           filter: "blur(5px)",
@@ -200,7 +201,7 @@ const RegisterUserComponent = () => {
                           handleCountryChange(e, form.setFieldValue);
                         }}
                       >
-                        <option value="">{t("select")}</option>
+                        <option value="">{t("register.select")}</option>
                         {countries.map((c) => (
                           <option key={c.isoCode} value={c.isoCode}>
                             {c.name}
@@ -231,7 +232,7 @@ const RegisterUserComponent = () => {
                                   handleStateChange(e, form.setFieldValue, form.values.country)
                                 }
                               >
-                                <option value="">{t("select")}</option>
+                                <option value="">{t("register.select")}</option>
                                 {states.map((s) => (
                                   <option key={s.isoCode} value={s.isoCode}>
                                     {s.name}
@@ -248,7 +249,7 @@ const RegisterUserComponent = () => {
                             <div className="col-md-4">
                               <label className="form-label">{t("register.city")}</label>
                               <select {...field} className="form-select">
-                                <option value="">{t("select")}</option>
+                                <option value="">{t("register.select")}</option>
                                 {cities.map((c) => (
                                   <option key={c.name} value={c.name}>
                                     {c.name}

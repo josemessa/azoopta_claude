@@ -7,6 +7,10 @@ import defaultLogo from "../../src/assets/logo-noname.png";
 import { loginSuccess } from "../../src/redux/slices/authSlice";
 import { useNavigate } from "react-router-dom";
 import { GoogleMap, Marker } from "@react-google-maps/api";
+import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
+import { useToast } from "../../src/customHooks/useToast";
+
+const API = import.meta.env.VITE_API_URL;
 
 /* ---------- Helpers para Google address_components ---------- */
 const getComp = (acs, type) =>
@@ -89,6 +93,8 @@ const InlineAddressAutocomplete = ({
 };
 
 const ProfilePage = () => {
+  const showToast = useToast(); 
+   const fetchJSON = useAuthFetchJSON(showToast);
   const { t } = useTranslation();
   const { userData } = useSelector((state) => state.auth);
   const [isEditing, setIsEditing] = useState(false);
@@ -103,7 +109,7 @@ const ProfilePage = () => {
 
   useEffect(() => {
     if (userData?.logo && !userData.logo.startsWith("blob:")) {
-      setPreview(`http://localhost:3001${userData.logo}`);
+      setPreview(`${API}${userData.logo}`);
     } else {
       setPreview(null);
     }
@@ -116,10 +122,11 @@ const ProfilePage = () => {
   const initialLng = userData?.location?.coordinates?.[0] ?? -3.7038;
 
   const mapContainerStyle = useMemo(
-    () => ({ width: "100%", height: "260px", borderRadius: "12px" }),
+    () => ({ width: "100%", height: 240, borderRadius: "12px" }),
     []
   );
 
+  // 🔹 Campos + description
   const fields = [
     { name: "agency_type", label: t("profile.agency_type") },
     { name: "name", label: t("profile.name") },
@@ -132,6 +139,7 @@ const ProfilePage = () => {
     { name: "postal_code", label: t("profile.postal_code"), readOnly: true },
     { name: "city", label: t("profile.city"), readOnly: true },
     { name: "province", label: t("profile.province"), readOnly: true },
+    { name: "description", label: t("profile.description") }, // 👈 NUEVO
   ];
 
   const initialValues = fields.reduce(
@@ -148,9 +156,9 @@ const ProfilePage = () => {
 
   return (
     <div className="container py-4 py-md-5">
-      {/* Header */}
+      {/* Header responsive */}
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <div>
+        <div className="flex-grow-1">
           <h2 className="page-title m-0">{t("profile.title")}</h2>
           <p className="text-muted small mb-0">
             {t("profile.subtitle", "Gestiona los datos de tu organización")}
@@ -158,7 +166,7 @@ const ProfilePage = () => {
         </div>
         {!isEditing && (
           <button
-            className="btn btn-primary btn-modern"
+            className="btn btn-primary btn-modern w-100 w-md-auto mt-2 mt-md-0"
             onClick={() => setIsEditing(true)}
           >
             <i className="fas fa-edit me-2"></i> {t("profile.edit")}
@@ -168,9 +176,10 @@ const ProfilePage = () => {
 
       {/* Card principal */}
       <div className="card border-0 shadow-modern rounded-4 overflow-hidden">
+        {/* Cabecera con avatar y texto truncable */}
         <div className="card-header bg-gradient-soft py-3">
-          <div className="d-flex align-items-center gap-3">
-            <div className="avatar-wrap">
+          <div className="d-flex align-items-center gap-3 flex-wrap">
+            <div className="avatar-wrap mx-auto mx-md-0">
               <img
                 src={preview || defaultLogo}
                 alt="Logo"
@@ -178,11 +187,11 @@ const ProfilePage = () => {
                 style={{ width: 56, height: 56, background: "#fff" }}
               />
             </div>
-            <div className="flex-grow-1">
-              <div className="fw-semibold">
+            <div className="flex-grow-1 text-center text-md-start min-w-0">
+              <div className="fw-semibold text-truncate">
                 {userData?.name || t("profile.title")}
               </div>
-              <div className="text-muted small">
+              <div className="text-muted small text-truncate">
                 {userData?.email || "-"} · {userData?.phone || "-"}
               </div>
             </div>
@@ -207,8 +216,8 @@ const ProfilePage = () => {
                 );
                 if (logo) formData.append("logo", logo);
 
-                const response = await fetch(
-                  `http://localhost:3001/entity/update/${userData._id}`,
+                const response = await fetchJSON(
+                  `${API}/entity/update/${userData._id}`,
                   {
                     method: "PUT",
                     headers: {
@@ -236,7 +245,7 @@ const ProfilePage = () => {
                 setTimeout(() => {
                   setSuccessMessage("");
                   navigate("/profile");
-                }, 2000);
+                }, 1500);
               } catch (err) {
                 console.error("Error en la actualización:", err);
                 alert("Hubo un error al guardar los datos.");
@@ -256,8 +265,8 @@ const ProfilePage = () => {
                     <div className="col-12 col-lg-8">
                       <div className="card section-card">
                         <div className="card-body">
-                          <h5 className="section-title">
-                            <i className="fa fa-building me-2 text-primary"></i>
+                          <h5 className="section-title d-flex align-items-center gap-2">
+                            <i className="fa fa-building text-primary"></i>
                             {t("profile.org_data", "Datos de la entidad")}
                           </h5>
 
@@ -266,25 +275,59 @@ const ProfilePage = () => {
                             {fields.map((field) => (
                               <div
                                 key={field.name}
-                                className="col-12 col-md-6 col-xxl-4"
+                                className={`col-12 ${
+                                  field.name === "description"
+                                    ? ""
+                                    : "col-md-6 col-xxl-4"
+                                }`}
                               >
                                 <label className="form-label small text-muted mb-1">
                                   {field.label}
                                 </label>
 
                                 {isEditing ? (
-                                  <Field
-                                    name={field.name}
-                                    className="form-control form-control-sm modern-input"
-                                    readOnly={field.readOnly}
-                                    disabled={field.readOnly}
-                                    title={
-                                      field.readOnly
-                                        ? t("profile.readonly_hint") ||
-                                          "Este campo no puede editarse"
-                                        : undefined
-                                    }
-                                  />
+                                  field.name === "description" ? (
+                                    <Field
+                                      as="textarea"
+                                      name="description"
+                                      className="form-control form-control-sm modern-input"
+                                      rows={4}
+                                      placeholder={
+                                        t("profile.description_placeholder") ||
+                                        "Escribe una descripción de tu organización"
+                                      }
+                                      style={{
+                                        resize: "vertical",
+                                        minHeight: 100,
+                                        maxHeight: 300,
+                                      }}
+                                    />
+                                  ) : (
+                                    <Field
+                                      name={field.name}
+                                      className="form-control form-control-sm modern-input"
+                                      readOnly={field.readOnly}
+                                      disabled={field.readOnly}
+                                      title={
+                                        field.readOnly
+                                          ? t("profile.readonly_hint") ||
+                                            "Este campo no puede editarse"
+                                          : undefined
+                                      }
+                                    />
+                                  )
+                                ) : field.name === "description" ? (
+                                  <div
+                                    className="read-cell"
+                                    style={{
+                                      whiteSpace: "pre-wrap",
+                                      wordBreak: "break-word",
+                                      overflowWrap: "break-word",
+                                      lineHeight: 1.5,
+                                    }}
+                                  >
+                                    {values.description || "-"}
+                                  </div>
                                 ) : (
                                   <div className="read-cell">
                                     {values[field.name] || "-"}
@@ -311,8 +354,8 @@ const ProfilePage = () => {
                       {/* Ubicación */}
                       <div className="card section-card mt-3">
                         <div className="card-body">
-                          <h5 className="section-title">
-                            <i className="fa fa-location-dot me-2 text-primary"></i>
+                          <h5 className="section-title d-flex align-items-center gap-2">
+                            <i className="fa fa-location-dot text-primary"></i>
                             {t("profile.location") || "Ubicación"}
                           </h5>
 
@@ -362,14 +405,14 @@ const ProfilePage = () => {
 
                       {/* Botonera */}
                       {isEditing && (
-                        <div className="d-flex flex-wrap gap-2 mt-3">
-                          <button type="submit" className="btn btn-primary">
+                        <div className="d-flex flex-column flex-md-row gap-2 mt-3">
+                          <button type="submit" className="btn btn-primary w-100 w-md-auto">
                             <i className="fa fa-save me-2"></i>
                             {t("profile.save_changes")}
                           </button>
                           <button
                             type="button"
-                            className="btn btn-outline-secondary"
+                            className="btn btn-outline-secondary w-100 w-md-auto"
                             onClick={() => {
                               setIsEditing(false);
                               setFieldValue("latitude", initialLat);
@@ -392,6 +435,10 @@ const ProfilePage = () => {
                                 "province",
                                 userData.province || ""
                               );
+                              setFieldValue(
+                                "description",
+                                userData.description || ""
+                              );
                             }}
                           >
                             {t("profile.cancel")}
@@ -404,8 +451,8 @@ const ProfilePage = () => {
                     <div className="col-12 col-lg-4">
                       <div className="card section-card h-100">
                         <div className="card-body d-flex flex-column">
-                          <h5 className="section-title">
-                            <i className="fa fa-image me-2 text-primary"></i>
+                          <h5 className="section-title d-flex align-items-center gap-2">
+                            <i className="fa fa-image text-primary"></i>
                             {t("profile.logo_label") || "Organization Logo"}
                           </h5>
 
@@ -433,12 +480,11 @@ const ProfilePage = () => {
                                 onChange={(e) => {
                                   const file = e.target.files?.[0];
                                   if (!file) return;
-                                  const objectUrl =
-                                    URL.createObjectURL(file);
+                                  const objectUrl = URL.createObjectURL(file);
                                   const img = new Image();
                                   img.src = objectUrl;
                                   img.onload = () => {
-                                    if (img.width > 5000 || img.height > 500) {
+                                    if (img.width > 5000 || img.height > 5000) {
                                       alert(
                                         "La imagen debe tener 5000x5000 píxeles o menos."
                                       );
@@ -456,11 +502,10 @@ const ProfilePage = () => {
                                 <img
                                   src={preview}
                                   alt="Preview"
-                                  className="img-thumbnail mt-3 shadow-sm"
+                                  className="img-thumbnail mt-3 shadow-sm mx-auto"
                                   style={{
-                                    maxWidth: "220px",
-                                    maxHeight: "220px",
-                                    alignSelf: "center",
+                                    maxWidth: 220,
+                                    maxHeight: 220,
                                   }}
                                 />
                               )}
@@ -471,7 +516,7 @@ const ProfilePage = () => {
                                 src={preview || defaultLogo}
                                 alt="Logo"
                                 className="img-thumbnail mt-2 shadow-sm"
-                                style={{ maxWidth: "220px", maxHeight: "220px" }}
+                                style={{ maxWidth: 220, maxHeight: 220 }}
                               />
                             </div>
                           )}

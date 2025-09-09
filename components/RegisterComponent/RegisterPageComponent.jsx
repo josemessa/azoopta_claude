@@ -9,6 +9,7 @@ import PhoneInputField from "../../common/PhoneInput";
 import { isValidPhoneNumber } from "react-phone-number-input";
 // ⬇️ Autocompletado Google (rellena dirección y coords)
 import AddressAutocomplete from "../../common/AddressAutocomplete";
+const API = import.meta.env.VITE_API_URL;
 
 const RegisterPageComponent = () => {
   const { t } = useTranslation();
@@ -47,7 +48,7 @@ const RegisterPageComponent = () => {
 
   const onSubmit = async (values, { setSubmitting, setErrors }) => {
     try {
-      const response = await fetch("http://localhost:3001/entity/register", {
+      const response = await fetch(`${API}/entity/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
@@ -120,7 +121,7 @@ const RegisterPageComponent = () => {
       {/* Fondo */}
       <div
         style={{
-          backgroundImage: "url('../../src/assets/back.jpg')",
+          backgroundImage: "url('/back.jpg')",
           backgroundSize: "cover",
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",

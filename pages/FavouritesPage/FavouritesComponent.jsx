@@ -19,26 +19,12 @@ import { Link } from "react-router-dom";
 import { FaHeart } from "react-icons/fa";
 import { BsGrid3X3GapFill, BsListUl } from "react-icons/bs";
 import notfound from "../../src/assets/notfound.png";
+import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
+import { useToast } from "../../src/customHooks/useToast";
 
-const API = "http://localhost:3001";
-
+const API = import.meta.env.VITE_API_URL;
 /* ------------------------------- helpers http ------------------------------- */
-const fetchJSON = async (url, opts = {}) => {
-  const res = await fetch(url, {
-    ...opts,
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
-      ...(opts.headers || {}),
-      ...(opts.method && opts.method !== "GET" && opts.body
-        ? { "Content-Type": "application/json" }
-        : {}),
-    },
-  });
-  if (!res.ok) throw new Error((await res.text()) || `HTTP ${res.status}`);
-  return res.json();
-};
 const unwrap = (r) => (r && typeof r === "object" && "data" in r ? r.data : r);
-
 /* ------------------------------ domain helpers ------------------------------ */
 const getId = (a) => String(a?._id ?? a?.id ?? "");
 const absImageUrl = (img) =>
@@ -57,7 +43,6 @@ const labelFrom = (obj, lang = "es") => {
   if (lang?.startsWith("en")) return obj.name_en || obj.name_es || "-";
   return obj.name_es || obj.name_en || "-";
 };
-
 /* ---------------------------------- status --------------------------------- */
 const STATUS = Object.freeze({
   DRAFT: 0,
@@ -87,7 +72,6 @@ const statusBadge = (s) => {
       return { bs: "secondary", icon: "fa-file-alt" };
   }
 };
-
 /* ---------------------------------- sorters -------------------------------- */
 const SORTS = {
   NAME_ASC: "NAME_ASC",
@@ -97,29 +81,26 @@ const SORTS = {
   NEWEST: "NEWEST",
   OLDEST: "OLDEST",
 };
-
 /* --------------------------------- component -------------------------------- */
 const FavoritePets = () => {
+  const showToast = useToast();
+  const fetchJSON = useAuthFetchJSON(showToast);
   const { t, i18n } = useTranslation();
   const lang = i18n.language || "es";
-
   const [favoriteIds, setFavoriteIds] = useState([]);
   const [animals, setAnimals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
-
   // UI state
   const [view, setView] = useState("grid"); // 'grid' | 'list'
   const [showModal, setShowModal] = useState(false);
   const [selectedPet, setSelectedPet] = useState(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-
   // confirm remove
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmBusy, setConfirmBusy] = useState(false);
   const [confirmErr, setConfirmErr] = useState("");
   const [target, setTarget] = useState(null);
-
   // filters
   const [text, setText] = useState("");
   const [status, setStatus] = useState(""); // '' = all
@@ -129,11 +110,9 @@ const FavoritePets = () => {
   const [ageMin, setAgeMin] = useState("");
   const [ageMax, setAgeMax] = useState("");
   const [sortBy, setSortBy] = useState(SORTS.NEWEST);
-
   // pagination
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(18);
-
   /* ------------------------------- data loading ------------------------------ */
   useEffect(() => {
     let cancel = false;
@@ -141,7 +120,6 @@ const FavoritePets = () => {
       try {
         setLoading(true);
         setErr("");
-
         // 1) Traer IDs favoritos del usuario
         const favRes = await fetchJSON(`${API}/favorites`);
         const ids = Array.from(
@@ -149,12 +127,10 @@ const FavoritePets = () => {
         );
         if (cancel) return;
         setFavoriteIds(ids);
-
         if (!ids.length) {
           setAnimals([]);
           return;
         }
-
         // 2) Forma antigua (segura): traer animales uno-a-uno
         const pets = await Promise.all(
           ids.map(async (id) => {
@@ -184,14 +160,12 @@ const FavoritePets = () => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t]);
-
   /* -------------------------- remove favorite (confirm) -------------------------- */
   const askRemoveFavorite = (animal) => {
     setTarget(animal);
     setConfirmErr("");
     setConfirmOpen(true);
   };
-
   const confirmRemove = async () => {
     if (!target) return;
     const idStr = getId(target);
@@ -212,7 +186,6 @@ const FavoritePets = () => {
       setConfirmBusy(false);
     }
   };
-
   /* ----------------------------- options for UI ----------------------------- */
   const speciesOptions = useMemo(() => {
     const map = new Map();
@@ -228,7 +201,6 @@ const FavoritePets = () => {
       x.label.localeCompare(y.label)
     );
   }, [animals, lang]);
-
   const breedOptions = useMemo(() => {
     const map = new Map();
     animals.forEach((a) => {
@@ -243,7 +215,6 @@ const FavoritePets = () => {
       x.label.localeCompare(y.label)
     );
   }, [animals, lang]);
-
   const sizeOptions = useMemo(() => {
     const map = new Map();
     animals.forEach((a) => {
@@ -258,28 +229,25 @@ const FavoritePets = () => {
       x.label.localeCompare(y.label)
     );
   }, [animals, lang]);
-
   /* ------------------------------- status counts ---------------------------- */
   const statusCounts = useMemo(() => {
-    const counts = {
-      all: 0,
-      [STATUS.AVAILABLE]: 0,
-      [STATUS.RESERVED]: 0,
-      [STATUS.ADOPTED]: 0,
-      [STATUS.MEDICAL]: 0,
-      [STATUS.DRAFT]: 0,
-    };
+    let available = 0;
+    let tempUnavailable = 0;
+    let notAvailable = 0;
     animals.forEach((a) => {
-      counts.all++;
-      const s = typeof a.status === "number" ? a.status : STATUS.DRAFT;
-      counts[s] = (counts[s] || 0) + 1;
+      const s = Number(a?.status);
+      if (s === STATUS.AVAILABLE) {
+        available++;
+      } else if (s === STATUS.RESERVED || s === STATUS.MEDICAL) {
+        tempUnavailable++;
+      } else {
+        notAvailable++;
+      }
     });
-    return counts;
+    return { available, tempUnavailable, notAvailable, all: animals.length };
   }, [animals]);
-
   const filtered = useMemo(() => {
     let list = animals.slice();
-
     if (text.trim()) {
       const rx = new RegExp(text.trim(), "i");
       list = list.filter(
@@ -290,9 +258,24 @@ const FavoritePets = () => {
           rx.test(labelFrom(a?.species_id, lang))
       );
     }
-
-    if (status !== "")
-      list = list.filter((a) => Number(a?.status) === Number(status));
+    if (status !== "") {
+      if (status === "available") {
+        list = list.filter((a) => Number(a?.status) === STATUS.AVAILABLE);
+      } else if (status === "temp_unavailable") {
+        list = list.filter(
+          (a) =>
+            Number(a?.status) === STATUS.RESERVED ||
+            Number(a?.status) === STATUS.MEDICAL
+        );
+      } else if (status === "not_available") {
+        list = list.filter(
+          (a) =>
+            ![STATUS.AVAILABLE, STATUS.RESERVED, STATUS.MEDICAL].includes(
+              Number(a?.status)
+            )
+        );
+      }
+    }
     if (speciesId)
       list = list.filter(
         (a) => String(a?.species_id?._id || a?.species_id) === speciesId
@@ -305,7 +288,6 @@ const FavoritePets = () => {
       list = list.filter(
         (a) => String(a?.size_id?._id || a?.size_id) === sizeId
       );
-
     const min = ageMin === "" ? null : Number(ageMin);
     const max = ageMax === "" ? null : Number(ageMax);
     if (min !== null || max !== null) {
@@ -317,7 +299,6 @@ const FavoritePets = () => {
         return true;
       });
     }
-
     list.sort((a, b) => {
       switch (sortBy) {
         case SORTS.NAME_ASC:
@@ -341,7 +322,6 @@ const FavoritePets = () => {
         }
       }
     });
-
     return list;
   }, [
     animals,
@@ -355,13 +335,11 @@ const FavoritePets = () => {
     sortBy,
     lang,
   ]);
-
   /* -------------------------------- pagination ------------------------------ */
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, totalPages);
   const start = (currentPage - 1) * pageSize;
   const pageItems = filtered.slice(start, start + pageSize);
-
   useEffect(() => {
     setPage(1);
   }, [
@@ -375,38 +353,35 @@ const FavoritePets = () => {
     pageSize,
     sortBy,
   ]);
-
   /* --------------------------------- render --------------------------------- */
   const statusPills = [
     {
       key: "",
       label: t("common.allmyfav") || "Todos",
       count: statusCounts.all,
+      bs: "secondary",
     },
     {
-      key: STATUS.AVAILABLE,
-      label: t(STATUS_TKEY[STATUS.AVAILABLE], "Disponible"),
-      count: statusCounts[STATUS.AVAILABLE] || 0,
+      key: "available",
+      label: t("animals.status.available", "Disponible"),
+      count: statusCounts.available,
+      bs: "success",
     },
     {
-      key: STATUS.RESERVED,
-      label: t(STATUS_TKEY[STATUS.RESERVED], "En proceso"),
-      count: statusCounts[STATUS.RESERVED] || 0,
+      key: "temp_unavailable",
+      label: t("animals.temp_unavailable", "Temporalmente no disponible"),
+      count: statusCounts.tempUnavailable,
+      bs: "warning",
     },
     {
-      key: STATUS.ADOPTED,
-      label: t(STATUS_TKEY[STATUS.ADOPTED], "Adoptado"),
-      count: statusCounts[STATUS.ADOPTED] || 0,
-    },
-    {
-      key: STATUS.MEDICAL,
-      label: t(STATUS_TKEY[STATUS.MEDICAL], "Médico"),
-      count: statusCounts[STATUS.MEDICAL] || 0,
+      key: "not_available",
+      label: t("animals.unavailable_cta", "No disponible"),
+      count: statusCounts.notAvailable,
+      bs: "danger",
     },
   ];
-
   return (
-    <div className="container mt-4">
+    <div className=" mt-4">
       <div className="d-flex align-items-center justify-content-between mb-3">
         <h3 className="mb-0">{t("favorites.title")}</h3>
         <ButtonGroup aria-label="view">
@@ -432,7 +407,6 @@ const FavoritePets = () => {
           </ToggleButton>
         </ButtonGroup>
       </div>
-
       {/* Filtros rápidos por estado */}
       <div className="mb-3 d-flex flex-wrap gap-2">
         {statusPills.map((p) => {
@@ -441,16 +415,11 @@ const FavoritePets = () => {
           return (
             <Badge
               key={String(p.key)}
-              bg={active ? ui.bs : "light"}
+              bg={active ? p.bs : "light"}
               text={active ? "light" : "dark"}
               style={{ cursor: "pointer" }}
-              onClick={() => setStatus(String(p.key))}
+              onClick={() => setStatus(p.key)}
               className="py-2 px-3"
-              title={
-                t("general.filterBy", { defaultValue: "Filtrar por" }) +
-                " " +
-                p.label
-              }
             >
               {p.label} <span className="ms-2">{p.count}</span>
             </Badge>
@@ -483,7 +452,6 @@ const FavoritePets = () => {
           </Button>
         )}
       </div>
-
       {/* Barra de filtros detallados */}
       <div className="p-3 border rounded-3 bg-primary mb-3">
         <Row className="g-2">
@@ -606,7 +574,6 @@ const FavoritePets = () => {
           </Col>
         </Row>
       </div>
-
       {/* contenido */}
       {loading ? (
         <div className="d-flex justify-content-center py-5">
@@ -637,7 +604,6 @@ const FavoritePets = () => {
             const id = getId(animal);
             const firstImg = firstImageOrPlaceholder(animal.images);
             const ui = statusBadge(animal.status);
-
             return (
               <div key={id} className="list-group-item py-3">
                 <Row className="g-3 align-items-center">
@@ -722,70 +688,72 @@ const FavoritePets = () => {
           {pageItems.map((animal) => {
             const id = getId(animal);
             const firstImg = firstImageOrPlaceholder(animal.images);
-            const ui = statusBadge(animal.status);
+
             return (
               <div key={id} className="col-6 col-md-4 col-lg-3 mb-4">
-                <div className="h-100 shadow-sm border rounded-3 overflow-hidden">
-                  <Card.Img
-                    variant="top"
-                    src={firstImg}
+                <Card className="h-100 shadow-sm p-0 border-0">
+                  {/* Imagen clicable con degradado y nombre */}
+                  <div
+                    className="position-relative"
                     style={{
-                      height: 200,
-                      objectFit: "cover",
                       cursor: "pointer",
+                      height: 200,
+                      overflow: "hidden",
                     }}
                     onClick={() => {
                       setSelectedPet(animal);
                       setCurrentImageIndex(0);
                       setShowModal(true);
                     }}
-                  />
-                  <Card.Body>
-                    <div className="d-flex align-items-center justify-content-between">
-                      <Card.Title className="fs-6 mb-1">
-                        {animal.name}
-                      </Card.Title>
-                      <Badge
-                        bg={
-                          animal.status === STATUS.AVAILABLE
-                            ? "success"
-                            : animal.status === STATUS.ADOPTED
-                            ? "primary"
-                            : animal.status === STATUS.RESERVED
-                            ? "warning"
-                            : animal.status === STATUS.MEDICAL
-                            ? "danger"
-                            : "secondary"
-                        }
-                      >
-                        {animal.status === STATUS.AVAILABLE
-                          ? t("animals.status.available", "Disponible")
-                          : animal.status === STATUS.ADOPTED
-                          ? t("animals.status.adopted", "Adoptado")
-                          : animal.status === STATUS.RESERVED ||
-                            animal.status === STATUS.MEDICAL
-                          ? t(
-                              "animals.temp_unavailable",
-                              "Temporalmente no disponible"
-                            )
-                          : t("animals.unavailable_cta", "No disponible")}
-                      </Badge>
+                  >
+                    <Card.Img
+                      variant="top"
+                      src={firstImg}
+                      style={{ height: "100%", objectFit: "cover" }}
+                    />
+
+                    {/* Degradado */}
+                    <div
+                      className="position-absolute bottom-0 start-0 w-100"
+                      style={{
+                        background:
+                          "linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 50%, transparent 100%)",
+                        height: 50,
+                      }}
+                    />
+
+                    {/* Nombre abajo a la izquierda */}
+                    <div
+                      className="position-absolute bottom-0 start-0 px-2 pb-1"
+                      style={{
+                        color: "#fff",
+                        fontWeight: 600,
+                        fontSize: "1.5rem",
+                        textShadow: "0 2px 4px rgba(0,0,0,0.6)",
+                      }}
+                    >
+                      {animal.name}
                     </div>
-                    <Card.Text className="mb-2 small text-muted">
-                      {labelFrom(animal.species_id, lang)} ·{" "}
-                      {labelFrom(animal.breed_id, lang)} ·{" "}
-                      {labelFrom(animal.size_id, lang)}
+                  </div>
+
+                  {/* Info simple */}
+                  <Card.Body className="p-2 d-flex flex-column">
+                    <Card.Text className="mb-2 small flex-grow-1">
+                      <strong>{t("filters.breed")}:</strong>{" "}
+                      {labelFrom(animal.breed_id, lang)}
                       <br />
-                      {t("filters.age") || "Edad"}: {animal?.age ?? "-"}
+                      <strong>{t("filters.size")}:</strong>{" "}
+                      {labelFrom(animal.size_id, lang)}
                     </Card.Text>
-                    <div className="d-flex gap-2 mt-2">
+
+                    {/* Botón eliminar de favoritos */}
+                    <div className="d-flex gap-2 mt-auto">
                       <Button
-                        variant="white"
+                        variant="danger"
+                        className="w-100 btn-sm"
                         onClick={() => askRemoveFavorite(animal)}
-                        title={t("favorites.remove")}
-                        className="border"
                       >
-                        <FaHeart size={18} color="red" />
+                        {t("favorites.remove") || "Eliminar de favoritos"}
                       </Button>
                       <Link
                         to={`/pet/${id}`}
@@ -796,13 +764,12 @@ const FavoritePets = () => {
                       </Link>
                     </div>
                   </Card.Body>
-                </div>
+                </Card>
               </div>
             );
           })}
         </div>
       )}
-
       {/* paginación */}
       {filtered.length > 0 && totalPages > 1 && (
         <Pagination className="justify-content-center mt-4">
@@ -820,7 +787,6 @@ const FavoritePets = () => {
           })}
         </Pagination>
       )}
-
       {/* Modal imágenes */}
       <Modal
         show={showModal}
@@ -859,7 +825,6 @@ const FavoritePets = () => {
           </Carousel>
         </Modal.Body>
       </Modal>
-
       {/* Modal confirmación quitar favorito */}
       <Modal
         show={confirmOpen}
@@ -871,38 +836,28 @@ const FavoritePets = () => {
         }}
         centered
       >
-        <Modal.Header closeButton>
-          <Modal.Title>
-            {t("favorites.confirmRemoveTitle") || "Quitar de favoritos"}
-          </Modal.Title>
-        </Modal.Header>
+        
         <Modal.Body>
           <div className="d-flex align-items-center gap-3">
             <img
               src={firstImageOrPlaceholder(target?.images)}
               alt={target?.name || "pet"}
               style={{
-                width: 96,
-                height: 64,
+                height: 150,
                 objectFit: "cover",
                 borderRadius: 8,
               }}
             />
             <div>
-              <p className="mb-1">
+              <p className="mb-1 h5">
                 {t("favorites.confirmRemoveText", {
                   defaultValue:
                     "¿Seguro que quieres quitar «{{name}}» de tus favoritos?",
                   name: target?.name || "",
                 })}
               </p>
-              <small className="text-muted">
-                {labelFrom(target?.species_id, lang)} ·{" "}
-                {labelFrom(target?.breed_id, lang)}
-              </small>
-            </div>
+             </div>
           </div>
-
           {confirmErr && (
             <div className="alert alert-danger mt-3 mb-0">{confirmErr}</div>
           )}
@@ -939,5 +894,4 @@ const FavoritePets = () => {
     </div>
   );
 };
-
 export default FavoritePets;

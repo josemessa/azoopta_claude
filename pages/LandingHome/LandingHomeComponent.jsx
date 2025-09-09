@@ -20,16 +20,10 @@ import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { BsGrid3X3GapFill, BsListUl } from "react-icons/bs";
 import { useSelector } from "react-redux";
 import notfound from "../../src/assets/notfound.png";
+import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
+import { useToast } from "../../src/customHooks/useToast";
 
-const API = "http://localhost:3001";
-
-const fetchJSON = async (url) => {
-  const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${localStorage.getItem("token") || ""}` },
-  });
-  if (!res.ok) throw new Error(`Error fetch: ${url}`);
-  return res.json();
-};
+const API = import.meta.env.VITE_API_URL;
 
 // Estados del modelo
 const STATUS = Object.freeze({
@@ -65,13 +59,17 @@ const cap1 = (s, locale = "es-ES") => {
 };
 
 const LandingHome = () => {
+  const showToast = useToast();
+  const fetchJSON = useAuthFetchJSON(showToast);
+  const [showFilters, setShowFilters] = useState(false);
+
   const { t } = useTranslation();
   const location = useLocation();
   const lang = useSelector((state) => state.language.lang);
   const { userData } = useSelector((state) => state.auth || {});
   const token = localStorage.getItem("token") || "";
   const isAuthenticated = Boolean(token);
-  const isAdmin = userData?.role !== "admin";
+  const isEntity = userData?.role !== "entity";
 
   // UI
   const [showModal, setShowModal] = useState(false);
@@ -159,12 +157,8 @@ const LandingHome = () => {
     if (!isAuthenticated) return;
     (async () => {
       try {
-        const res = await fetch(`${API}/favorites`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!res.ok) throw new Error("Favs fetch failed");
-        const data = await res.json();
-        const ids = (data?.data || []).map((id) => String(id));
+        const data = await fetchJSON(`${API}/favorites`);
+        const ids = (data?.data || data || []).map((id) => String(id));
         setFavoritePets(ids);
       } catch (e) {
         console.error("Error cargando favoritos:", e);
@@ -275,13 +269,7 @@ const LandingHome = () => {
 
   const toggleFavorite = async (id) => {
     try {
-      const token = localStorage.getItem("token");
-      if (!token) return;
-      const resp = await fetch(`${API}/favorites/${id}/toggle`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!resp.ok) throw new Error(await resp.text());
+      await fetchJSON(`${API}/favorites/${id}/toggle`, { method: "POST" });
       setFavoritePets((prev) =>
         prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
       );
@@ -308,7 +296,7 @@ const LandingHome = () => {
 
     return (
       <div className="col-6 col-md-4 col-lg-2 px-1 mb-2">
-        <Card className="h-100 shadow-sm p-0">
+        <Card className="h-100 shadow-sm p-0 border-0">
           {/* Imagen clicable */}
           <div
             className="position-relative"
@@ -319,17 +307,41 @@ const LandingHome = () => {
               setShowModal(true);
             }}
           >
+            {/* Imagen */}
             <Card.Img
               variant="top"
               src={firstImageUrl(animal)}
               style={{ height: "200px", objectFit: "cover" }}
             />
 
-            {/* Botón favorito SEPARADO */}
-            {isAuthenticated && isAdmin && (
+            {/* Degradado */}
+            <div
+              className="position-absolute bottom-0 start-0 w-100"
+              style={{
+                background:
+                  "linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 50%, transparent 100%)",
+                height: "50px",
+              }}
+            ></div>
+
+            {/* Nombre abajo a la izquierda */}
+            <div
+              className="position-absolute bottom-0 start-0 px-2 pb-1"
+              style={{
+                color: "#fff",
+                fontWeight: "600",
+                fontSize: "1.5rem",
+                textShadow: "0px 2px 4px rgba(0,0,0,0.6)",
+              }}
+            >
+              {cap1(animal.name, lang === "en" ? "en-US" : "es-ES")}
+            </div>
+
+            {/* Botón favorito en esquina superior derecha */}
+            {isAuthenticated && isEntity && (
               <button
                 type="button"
-                className="position-absolute bottom-0 end-0 m-2 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"
+                className="position-absolute top-0 end-0 m-2 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"
                 style={{ width: 36, height: 36, padding: 0, lineHeight: 1 }}
                 onMouseDown={(e) => {
                   e.preventDefault();
@@ -355,17 +367,8 @@ const LandingHome = () => {
           </div>
 
           {/* Info */}
-          <Card.Body className="p-0 d-flex flex-column">
-            <Link
-              to={`/pet/${id}`}
-              state={{ pet: animal }}
-              className="text-decoration-none"
-            >
-              <Card.Title className="fs-4 bg-secondary text-white text-center py-2">
-                {cap1(animal.name, lang === "en" ? "en-US" : "es-ES")}
-              </Card.Title>
-            </Link>
-            <Card.Text className="mb-1 p-2 flex-grow-1">
+          <Card.Body className="p-2 d-flex flex-column">
+            <Card.Text className="mb-2 small flex-grow-1">
               <strong>{t("filters.breed")}:</strong>{" "}
               {labelByLang(animal.breed_id, lang)}
               <br />
@@ -460,7 +463,7 @@ const LandingHome = () => {
 
             {/* Botones */}
             <Col md="auto" className="d-flex gap-2">
-              {isAuthenticated && isAdmin && (
+              {isAuthenticated && isEntity && (
                 <Button
                   type="button"
                   variant="white"
@@ -505,110 +508,128 @@ const LandingHome = () => {
     <>
       <SummaryStats />
 
-      <div className="container-fluid">
+      <div className="container-fluid px-0 p-xl-2">
         {/* Barra superior: filtros HORIZONTALES + resultados + vista */}
         <div className="bg-primary text-white border rounded-3 p-3 ">
-          <Row className="g-2 align-items-end">
-            <Col xs={6} md={2}>
-              <Form.Label className="mb-1">{t("filters.type")}</Form.Label>
-              <Form.Select
-                name="species"
-                value={filtros.species}
-                onChange={handleChange}
-              >
-                <option value="">{t("filters.all")}</option>
-                {speciesOpts.map((s) => (
-                  <option key={s._id} value={s._id}>
-                    {labelByLang(s, lang)}
-                  </option>
-                ))}
-              </Form.Select>
-            </Col>
+          {/* Toggle filtros en móvil */}
+          <div className="d-md-none mb-2">
+            <button
+              type="button"
+              className="btn btn-light w-100 fw-bold"
+              onClick={() => setShowFilters((v) => !v)}
+            >
+              🔎 {showFilters ? t("common.hideFilters") : t("common.search")}
+            </button>
+          </div>
 
-            <Col xs={6} md={2}>
-              <Form.Label className="mb-1">{t("filters.breed")}</Form.Label>
-              <Form.Select
-                name="breed"
-                value={filtros.breed}
-                onChange={handleChange}
-                disabled={!filtros.species || breedOpts.length === 0} // 🔹 DESACTIVADO SI NO HAY RAZAS
-              >
-                <option value="">{t("filters.all")}</option>
-                {breedOpts.map((b) => (
-                  <option key={b._id} value={b._id}>
-                    {labelByLang(b, lang)}
-                  </option>
-                ))}
-              </Form.Select>
-            </Col>
+          <div className={`collapse ${showFilters ? "show" : ""} d-md-block`}>
+            <Row className="g-2 align-items-end">
+              <Col xs={6} md={2}>
+                <Form.Label className="mb-1">{t("filters.type")}</Form.Label>
+                <Form.Select
+                  name="species"
+                  value={filtros.species}
+                  onChange={handleChange}
+                >
+                  <option value="">{t("filters.all")}</option>
+                  {speciesOpts.map((s) => (
+                    <option key={s._id} value={s._id}>
+                      {labelByLang(s, lang)}
+                    </option>
+                  ))}
+                </Form.Select>
+              </Col>
 
-            <Col xs={6} md={2}>
-              <Form.Label className="mb-1">{t("filters.size")}</Form.Label>
-              <Form.Select
-                name="size"
-                value={filtros.size}
-                onChange={handleChange}
-              >
-                <option value="">{t("filters.all")}</option>
-                {sizeOpts.map((s) => (
-                  <option key={s._id} value={s._id}>
-                    {labelByLang(s, lang)}
-                  </option>
-                ))}
-              </Form.Select>
-            </Col>
+              <Col xs={6} md={2}>
+                <Form.Label className="mb-1">{t("filters.breed")}</Form.Label>
+                <Form.Select
+                  name="breed"
+                  value={filtros.breed}
+                  onChange={handleChange}
+                  disabled={!filtros.species || breedOpts.length === 0}
+                >
+                  <option value="">{t("filters.all")}</option>
+                  {breedOpts.map((b) => (
+                    <option key={b._id} value={b._id}>
+                      {labelByLang(b, lang)}
+                    </option>
+                  ))}
+                </Form.Select>
+              </Col>
 
-            <Col xs={6} md={2}>
-              <Form.Label className="mb-1">{t("filters.age")}</Form.Label>
-              <Form.Select
-                name="ageCategory"
-                value={filtros.ageCategory}
-                onChange={handleChange}
-              >
-                <option value="">{t("filters.all")}</option>
-                {ageCatOpts.map((a) => (
-                  <option key={a._id} value={a._id}>
-                    {ageLabelWithRange(a, lang)}
-                  </option>
-                ))}
-              </Form.Select>
-            </Col>
+              <Col xs={6} md={2}>
+                <Form.Label className="mb-1">{t("filters.size")}</Form.Label>
+                <Form.Select
+                  name="size"
+                  value={filtros.size}
+                  onChange={handleChange}
+                >
+                  <option value="">{t("filters.all")}</option>
+                  {sizeOpts.map((s) => (
+                    <option key={s._id} value={s._id}>
+                      {labelByLang(s, lang)}
+                    </option>
+                  ))}
+                </Form.Select>
+              </Col>
 
-            <Col xs={6} md={2}>
-              <Form.Label className="mb-1">{t("pet.gender")}</Form.Label>
-              <Form.Select
-                name="gender"
-                value={filtros.gender}
-                onChange={handleChange}
-              >
-                <option value="">{t("filters.all")}</option>
-                <option value="male">{t("pet.male")}</option>
-                <option value="female">{t("pet.female")}</option>
-                <option value="unknown">{t("pet.unknown")}</option>
-              </Form.Select>
-            </Col>
+              <Col xs={6} md={2}>
+                <Form.Label className="mb-1">{t("filters.age")}</Form.Label>
+                <Form.Select
+                  name="ageCategory"
+                  value={filtros.ageCategory}
+                  onChange={handleChange}
+                >
+                  <option value="">{t("filters.all")}</option>
+                  {ageCatOpts.map((a) => (
+                    <option key={a._id} value={a._id}>
+                      {ageLabelWithRange(a, lang)}
+                    </option>
+                  ))}
+                </Form.Select>
+              </Col>
 
-            <Col xs={6} md="auto" className="d-flex gap-2">
-              <Button
-                variant="secondary"
-                className="w-100"
-                onClick={resetFilters}
-                title={t("filters.reset") || "Reset filtros"}
-              >
-                <i className="fa fa-undo me-2"></i>
-                {t("filters.reset") || "Reset filtros"}
-              </Button>
+              <Col xs={6} md={2}>
+                <Form.Label className="mb-1">{t("pet.gender")}</Form.Label>
+                <Form.Select
+                  name="gender"
+                  value={filtros.gender}
+                  onChange={handleChange}
+                >
+                  <option value="">{t("filters.all")}</option>
+                  <option value="male">{t("pet.male")}</option>
+                  <option value="female">{t("pet.female")}</option>
+                  <option value="unknown">{t("pet.unknown")}</option>
+                </Form.Select>
+              </Col>
 
-              <Button
-                as={Link}
-                to="/search-location"
-                variant="warning"
-                title={t("locationSearch.title") || "Buscar por ubicación"}
-              >
-                <i className="fas fa-map-marker-alt"></i>
-              </Button>
-            </Col>
-          </Row>
+              {/* Botones: en móvil a ancho completo y en desktop auto */}
+              {/* Botones: reset solo icono, ubicación ancho adaptable */}
+              <Col xs={12} md="auto" className="d-flex gap-2 mt-2  mt-lg-2">
+                <Button
+                  variant="secondary"
+                  onClick={resetFilters}
+                  title={t("filters.reset") || "Reset filtros"}
+                  className="p-2 w-auto"
+                >
+                  <i className="fa fa-undo"></i>
+                </Button>
+
+                <Button
+                  as={Link}
+                  to="/search-location"
+                  variant="warning"
+                  title={t("locationSearch.title") || "Buscar por ubicación"}
+                  className="flex-fill"
+                >
+                  <i className="fas fa-map-marker-alt me-2"></i>
+                  {t("locationSearch.button") ??
+                    t("locationSearch.title") ??
+                    "Ubicación"}
+                </Button>
+              </Col>
+            </Row>
+          </div>
 
           {/* Línea inferior: resultados + toggle vista */}
           <div className="d-flex align-items-center justify-content-between mt-3">
@@ -625,7 +646,7 @@ const LandingHome = () => {
                 value="grid"
                 checked={effectiveView === "grid"}
                 onChange={(e) => setView(e.currentTarget.value)}
-                className="d-inline-flex align-items-center justify-content-center p-0"
+                className="d-none d-md-inline-flex align-items-center justify-content-center p-0"
                 style={{
                   width: 40,
                   height: 40,

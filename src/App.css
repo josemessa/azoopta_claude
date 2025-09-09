@@ -4,7 +4,6 @@
   width: 100%;
 }
 
-
 .logo {
   height: 6em;
   padding: 1.5em;
@@ -46,10 +45,10 @@
   border-radius: 0.75rem;
   background-color: var(--bs-light);
   padding: 1.5rem;
-  transition: background-color .2s ease, border-color .2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 .dropzone.is-drag {
-  background-color: rgba(var(--bs-primary-rgb), .05);
+  background-color: rgba(var(--bs-primary-rgb), 0.05);
   border-color: var(--bs-primary);
 }
 .dropzone:hover {
@@ -57,10 +56,15 @@
 }
 
 /* Thumbnails */
-.preview-tile { aspect-ratio: 1 / 1; }
-.preview-tile img { object-fit: cover; display: block; }
+.preview-tile {
+  aspect-ratio: 1 / 1;
+}
+.preview-tile img {
+  object-fit: cover;
+  display: block;
+}
 
-.form-select:disabled{
+.form-select:disabled {
   background-color: grey !important;
 }
 
@@ -90,7 +94,7 @@
 /* Títulos y cabeceras */
 .page-title {
   font-weight: 800;
-  letter-spacing: .2px;
+  letter-spacing: 0.2px;
 }
 
 .bg-gradient-soft {
@@ -98,7 +102,9 @@
 }
 
 /* Sombras y tarjetas modernas */
-.shadow-modern { box-shadow: 0 10px 30px rgba(16,24,40,.08) !important; }
+.shadow-modern {
+  box-shadow: 0 10px 30px rgba(16, 24, 40, 0.08) !important;
+}
 .section-card {
   border: 1px solid #eef2f7;
   border-radius: 14px;
@@ -107,18 +113,21 @@
 .section-title {
   font-weight: 700;
   margin-bottom: 14px;
-  display: flex; align-items: center;
+  display: flex;
+  align-items: center;
 }
-
+main {
+  padding: 1.5rem;
+}
 /* Inputs modernos */
 .modern-input {
   border-radius: 10px;
   border: 1px solid #e7eaf0;
-  transition: border-color .2s, box-shadow .2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 .modern-input:focus {
   border-color: #b9d3ff;
-  box-shadow: 0 0 0 0.25rem rgba(13,110,253,.15);
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
 }
 
 /* Botón principal */
@@ -134,7 +143,8 @@
   border-radius: 10px;
   padding: 8px 10px;
   min-height: 36px;
-  display: flex; align-items: center;
+  display: flex;
+  align-items: center;
 }
 
 /* Dropzone logo */
@@ -158,6 +168,185 @@
 }
 
 /* Utilidades pequeñas */
-.object-fit-contain { object-fit: contain; }
+.object-fit-contain {
+  object-fit: contain;
+}
 
+/* Ajustar el texto de lectura */
+.read-cell {
+  white-space: pre-wrap; /* Respeta saltos de línea */
+  word-break: break-word; /* Rompe palabras largas */
+  overflow-wrap: break-word; /* Ajuste extra para compatibilidad */
+}
 
+/* Ajustar el textarea */
+textarea.form-control {
+  resize: vertical; /* Solo permite redimensionar verticalmente */
+  min-height: 100px;
+  max-height: 300px;
+  overflow-y: auto; /* Scroll si es muy largo */
+  word-break: break-word;
+}
+
+@media (max-width: 576px) {
+  main {
+    padding: 0;
+  }
+  .card {
+    padding: 0;
+  }
+}
+/* ===== Base (desktop / >= 768px) ===== */
+.shelter-card {
+  display: grid;
+  grid-template-columns: 140px 1fr; /* logo | info */
+  gap: 16px;
+  align-items: stretch;
+  min-height: 140px;
+  overflow: hidden;
+}
+
+.shelter-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f9f9f9;
+  border-radius: 8px;
+}
+
+.shelter-img {
+  width: 100%;
+  height: 100%;
+  max-height: 140px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #fff;
+  border: 2px solid #eee;
+}
+
+.shelter-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.shelter-name {
+  margin: 0 0 0.25rem 0;
+  font-weight: 700;
+  color: #0d6efd;
+  font-size: 1.4rem;
+}
+
+.shelter-description {
+  margin: 0.5rem 0 0 0;
+  padding-left: 10px;
+  border-left: 3px solid #ddd;
+  color: #555;
+  font-style: italic;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 3; /* 3 líneas en desktop */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* ===== Tablets (>= 576px y < 768px) ===== */
+@media (max-width: 767.98px) and (min-width: 576px) {
+  .shelter-card {
+    grid-template-columns: 110px 1fr; /* logo un poco más pequeño */
+    gap: 14px;
+    min-height: 120px;
+  }
+  .shelter-img {
+    max-height: 120px;
+  }
+  .shelter-name {
+    font-size: 1.25rem;
+  }
+  .shelter-description {
+    -webkit-line-clamp: 4;
+  } /* muestra algo más */
+}
+
+/* ===== Móviles (< 576px) ===== */
+@media (max-width: 575.98px) {
+  .shelter-card {
+    grid-template-columns: 1fr; /* apila logo arriba e info abajo */
+    grid-auto-rows: auto;
+    gap: 12px;
+    min-height: unset;
+  }
+
+  .shelter-logo {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto; /* centra el logo */
+    border-radius: 50%; /* opcional: avatar circular */
+    background: #fff;
+    border: 2px solid #eee;
+    overflow: hidden;
+  }
+
+  .shelter-img {
+    width: 100%;
+    height: 100%;
+    max-height: unset;
+    object-fit: cover; /* rellena el círculo */
+    border: 0;
+    border-radius: 50%;
+  }
+
+  .shelter-info {
+    align-items: center; /* centra texto en móvil */
+    text-align: center;
+  }
+
+  .shelter-name {
+    font-size: 1.2rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .shelter-info p {
+    margin-bottom: 0.25rem;
+  }
+
+  .shelter-description {
+    padding-left: 0;
+    border-left: 0;
+    -webkit-line-clamp: 5; /* más texto en móvil */
+  }
+}
+
+select[name="breed"]:disabled {
+  background-color: #e2e3e5 !important;
+}
+
+@media (max-width: 767.98px) {
+  .filters-sticky {
+    position: static !important;
+    top: auto !important;
+  }
+  .filters-actions {
+    justify-content: center !important;
+  }
+}
+/* Banner de estado (sin color fijo; lo pone la clase bg-*) */
+.status-banner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  font-weight: 700;
+  text-align: center;
+  padding: 6px 8px;
+  letter-spacing: 0.5px;
+  opacity: 0.95;
+  z-index: 2;
+}
+.image-upload-texts {
+  cursor: pointer;         /* Cursor normal, no de texto */
+  user-select: none;       /* Opcional: evita que se seleccione el texto */
+}

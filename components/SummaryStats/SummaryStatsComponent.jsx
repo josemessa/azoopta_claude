@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Spinner } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 
-const API = "http://localhost:3001";
+const API = import.meta.env.VITE_API_URL;
 
 const fetchJSON = async (url) => {
   const res = await fetch(url, {
@@ -87,7 +87,7 @@ const SummaryStats = () => {
   }, []);
 
   return (
-    <div className="w-100 py-2 px-3">
+    <div className="w-100 pb-2 py-lg-2 px-lg-3 ">
       <div className="row g-2">
         {/* Adopted */}
         <div className="col-md-3 col-6">

@@ -15,6 +15,7 @@ import {
 } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import defaultLogo from "../src/assets/azoopta-white.png";
+const API = import.meta.env.VITE_API_URL;
 
 const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => {
   const sidebarRef = React.useRef(null);
@@ -82,7 +83,7 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
     },
   };
 
-  const logoUrl = userData?.logo ? `http://localhost:3001${userData.logo}` : defaultLogo;
+  const logoUrl = userData?.logo ? `${API}${userData.logo}` : defaultLogo;
 
   return (
     <>
@@ -265,7 +266,7 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
             transform: rotate(-90deg);
             transform-origin: center;
             height: 60px;
-            margin-bottom: 3rem;
+            margin-bottom: 12rem;
           }
 
           @media (max-width: 768px) {

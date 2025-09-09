@@ -9,7 +9,7 @@ import ProfilePage from "../components/ProfileComponent/ProfilePageComponent";
 import PrivateRoute from "./routes/PrivateRoute";
 import PublicLayout from "../layouts/PublicLayout";
 import LandingHome from "../pages/LandingHome/LandingHomeComponent";
-import SearchByLocation from "../components/SearchByLocation/SearchByLocation";
+import SearchByLocation from "../pages/SearchByLocation/SearchByLocation";
 import PetDetails from "../pages/PetDetailsPage/PetDetailsPage";
 import { useEffect } from "react";
 import RegisterUserComponent from "../components/RegisterComponent/RegisterUserComponent";
@@ -23,6 +23,7 @@ import { LoadScript } from "@react-google-maps/api";
 import MyAnimals from "../components/MyAnimals/MyAnimals";
 import EditAnimalComponent from "../components/EditAnimalComponent/EditAnimalComponent";
 import ShelterPage from "../pages/ShelterPage/ShelterPageComponent";
+import AdoptionRequestsPage from "../pages/RequestPage/AdoptionRequestsPage";
 
 function App() {
   useEffect(() => {
@@ -46,7 +47,7 @@ function App() {
             <Route path="/search-location" element={<SearchByLocation />} />
             <Route path="/favourites" element={<FavoritePets />} />
             <Route
-              path="/shelter/:shelter_id/animals"
+              path="/shelter/:shelter_slug"
               element={<ShelterPage />}
             />
           </Route>
@@ -95,6 +96,14 @@ function App() {
               element={
                 <PrivateRoute>
                   <EditAnimalComponent />
+                </PrivateRoute>
+              }
+            />
+             <Route
+              path="/adopciones/solicitudes"
+              element={
+                <PrivateRoute>
+                  <AdoptionRequestsPage />
                 </PrivateRoute>
               }
             />
