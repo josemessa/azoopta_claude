@@ -300,7 +300,6 @@ const EditAnimalComponent = () => {
       );
 
       setPreviews((prev) => [...prev, ...newPreviews]);
-      console.log("Archivos aceptados:", validFiles);
     },
     [previews]
   );
