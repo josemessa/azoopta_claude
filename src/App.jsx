@@ -24,6 +24,7 @@ import MyAnimals from "../components/MyAnimals/MyAnimals";
 import EditAnimalComponent from "../components/EditAnimalComponent/EditAnimalComponent";
 import ShelterPage from "../pages/ShelterPage/ShelterPageComponent";
 import AdoptionRequestsPage from "../pages/RequestPage/AdoptionRequestsPage";
+import AnimalsByAreaPage from "../pages/AnimalsbyLocation/AnimalsbyLocationComponent";
 
 function App() {
   useEffect(() => {
@@ -45,11 +46,10 @@ function App() {
             <Route index element={<LandingHome />} />
             <Route path="/pet/:id" element={<PetDetails />} />
             <Route path="/search-location" element={<SearchByLocation />} />
+            <Route path="/bylocation" element={<AnimalsByAreaPage />} />
+
             <Route path="/favourites" element={<FavoritePets />} />
-            <Route
-              path="/shelter/:shelter_slug"
-              element={<ShelterPage />}
-            />
+            <Route path="/shelter/:shelter_slug" element={<ShelterPage />} />
           </Route>
 
           <Route path="/register" element={<RegisterPageComponent />} />
@@ -99,7 +99,7 @@ function App() {
                 </PrivateRoute>
               }
             />
-             <Route
+            <Route
               path="/adopciones/solicitudes"
               element={
                 <PrivateRoute>

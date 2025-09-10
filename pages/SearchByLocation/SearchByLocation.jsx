@@ -6,7 +6,7 @@ import {
   useLoadScript,
   MarkerClusterer,
 } from "@react-google-maps/api";
-import { Form, Spinner } from "react-bootstrap";
+import { Form } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import customMarkerIcon from "../../src/assets/marker.png";
@@ -25,6 +25,14 @@ const getLatLng = (e) => {
     if (Number.isFinite(lat) && Number.isFinite(lng)) return { lat, lng };
   }
   return null;
+};
+
+// helper para querystring
+const buildQuery = (provincia, municipio) => {
+  const p = new URLSearchParams();
+  if (provincia) p.set("province", provincia);
+  if (municipio && municipio !== "__toda__") p.set("city", municipio);
+  return p.toString();
 };
 
 const SearchByLocation = () => {
@@ -159,6 +167,25 @@ const SearchByLocation = () => {
               ))}
             </Form.Select>
           </Form.Group>
+
+          {/* Botón Ver animales */}
+          <div className="ms-auto d-flex align-items-end">
+            <Link
+              to={`/bylocation?${buildQuery(provincia, municipio)}`}
+              className="btn btn-success"
+              aria-label="Ver animales de las áreas seleccionadas"
+              onClick={(e) => {
+                if (!provincia) e.preventDefault();
+              }}
+              style={{
+                pointerEvents: provincia ? "auto" : "none",
+                opacity: provincia ? 1 : 0.6,
+              }}
+              title={provincia ? "" : "Selecciona una provincia primero"}
+            >
+               {t("locationSearch.seeAnimals") ?? "Ver animales"}
+            </Link>
+          </div>
         </div>
       </div>
 
