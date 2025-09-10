@@ -87,11 +87,11 @@ const RegisterPageComponent = () => {
       }),
 
     // ✅ Dejamos requeridos para forzar selección en el autocompletado
-    street: Yup.string().required(t("register.errors.required")),
-    streetNumber: Yup.string().required(t("register.errors.required")),
-    postalCode: Yup.string().required(t("register.errors.required")).matches(/^\d{5}$/, t("register.errors.invalid_postal")),
-    city: Yup.string().required(t("register.errors.required")),
-    province: Yup.string().required(t("register.errors.required")),
+    street: Yup.string(),
+    streetNumber: Yup.string(),
+    postalCode: Yup.string().matches(/^\d{5}$/, t("register.errors.invalid_postal")),
+    city: Yup.string(),
+    province: Yup.string(),
 
     // Lat/Lng opcionales, pero puedes exigirlos si quieres:
     // latitude: Yup.number().required(t("register.errors.required")),

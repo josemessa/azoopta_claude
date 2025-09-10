@@ -69,9 +69,12 @@ const RegisterUserComponent = () => {
     country: Yup.string().required(t("register.errors.required")),
     province: Yup.string().required(t("register.errors.required")),
     city: Yup.string().required(t("register.errors.required")),
-    password: Yup.string()
-      .required(t("register.errors.required"))
-      .matches(/^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])([a-zA-Z0-9]{8,})$/, t("register.errors.password_weak")),
+   password: Yup.string()
+  .required(t("register.errors.required"))
+  .matches(
+    /^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z]).{8,}$/,
+    t("register.errors.password_weak")
+  ),
     confirmPassword: Yup.string()
       .oneOf([Yup.ref("password"), null], t("register.errors.password_mismatch"))
       .required(t("register.errors.required")),
