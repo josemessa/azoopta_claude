@@ -705,8 +705,8 @@ const LandingHome = () => {
               <img
                 src={notfound}
                 alt="No animals found"
-                className="mb-3 rounded"
-                style={{ maxWidth: "500px", height: "auto" }}
+                className="mb-3 rounded notfound-img"
+                 
               />
               <h5 className="text-center text-muted">
                 {t("filters.noResults") ||
