@@ -350,3 +350,38 @@ select[name="breed"]:disabled {
   cursor: pointer;         /* Cursor normal, no de texto */
   user-select: none;       /* Opcional: evita que se seleccione el texto */
 }
+/* Tamaño por defecto (desktop/tablet) */
+.brand-logo-name { height: 40px; }
+.brand-logo-icon { height: 70px; }
+
+/* Móvil (≤ lg en Bootstrap) */
+@media (max-width: 991.98px) {
+  /* Reducimos los logos */
+  .brand-logo-name { height: 28px; }   /* antes 40 */
+  .brand-logo-icon { height: 42px; }   /* antes 70 */
+
+  /* Compactamos el padding del contenedor (anula pt-5/pb-3) */
+  .navbar .container-fluid {
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+  }
+
+  /* Si quieres aún más compacto, oculta el lema en móvil */
+  /* .navbar .navbar-slogan { display: none !important; } */
+}
+
+/* (Opcional) Ajusta el espacio entre logos cuando son pequeños */
+@media (max-width: 575.98px) {
+  .navbar a.d-flex.gap-3 { gap: .5rem !important; }
+}
+/* Ocultar texto del selector en móvil */
+@media (max-width: 991.98px) {
+  .language-selector .lang-text {
+    display: none;
+  }
+
+  /* Ajustar margen entre bandera y borde */
+  .language-selector .flag-icon {
+    margin-right: 0 !important;
+  }
+}

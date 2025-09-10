@@ -36,15 +36,16 @@ const Navbar = ({ onLoginClick, onRegisterClick }) => {
         <LanguageSelector />
       </div>
 
-<div className="container-fluid d-flex align-items-center justify-content-center pt-5 pb-3 pt-lg-0 pb-lg-0">
+      <div className="container-fluid d-flex align-items-center justify-content-center pt-5 pb-3 pt-lg-0 pb-lg-0">
         {/* Logo */}
         <Link className="d-flex align-items-center gap-3 text-white" to="/">
-          <img src={Logo} alt="Azoopta Name" height="40" />
-          <img src={LogoNoname} alt="Azoopta Logo" height="70" />
+          {/* ➜ clases nuevas para controlar tamaño por CSS */}
+          <img src={Logo} alt="Azoopta Name" className="brand-logo-name" />
+          <img src={LogoNoname} alt="Azoopta Logo" className="brand-logo-icon" />
         </Link>
 
         {/* Slogan */}
-        <div className="d-none d-md-block text-center flex-grow-1">
+        <div className="d-none d-md-block text-center flex-grow-1 navbar-slogan">
           <span className="text-white fw-semibold fs-5 fst-italic">
             {t("footer.description")}
           </span>
