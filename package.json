@@ -25,6 +25,7 @@
     "libphonenumber-js": "^1.12.6",
     "react": "^19.1.0",
     "react-bootstrap": "^2.10.9",
+    "react-bootstrap-icons": "^1.11.6",
     "react-dom": "^19.0.0",
     "react-dropzone": "^14.3.8",
     "react-google-recaptcha": "^3.1.0",

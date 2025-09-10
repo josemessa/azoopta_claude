@@ -16,11 +16,11 @@ import {
 } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { FaHeart } from "react-icons/fa";
 import { BsGrid3X3GapFill, BsListUl } from "react-icons/bs";
 import notfound from "../../src/assets/notfound.png";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 import { useToast } from "../../src/customHooks/useToast";
+import FavIcon from "../../common/FavIcon";
 
 const API = import.meta.env.VITE_API_URL;
 /* ------------------------------- helpers http ------------------------------- */
@@ -668,7 +668,7 @@ const FavoritePets = () => {
                       onClick={() => askRemoveFavorite(animal)}
                       title={t("favorites.remove")}
                     >
-                      <FaHeart size={18} color="red" />
+                      <FavIcon filled size={18} />
                     </Button>
                     <Link
                       to={`/pet/${id}`}

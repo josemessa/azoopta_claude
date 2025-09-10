@@ -12,10 +12,10 @@ import {
 } from "react-bootstrap";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
 import customMarkerIcon from "../../src/assets/marker.png";
+import FavIcon from "../../common/FavIcon";
 
 const API = import.meta.env.VITE_API_URL;
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
@@ -574,6 +574,7 @@ const PetDetails = () => {
           <Card.Body>
             <Card.Title className="mb-3 text-center fs-3 fw-bold d-flex justify-content-center align-items-center gap-3">
               {cap1(name, lang === "en" ? "en-US" : "es-ES")}
+
               {!isEntity && isAuthenticated && (
                 <button
                   type="button"
@@ -587,11 +588,7 @@ const PetDetails = () => {
                     isFavorite ? t("filters.removefromfav") : t("filters.addto")
                   }
                 >
-                  {isFavorite ? (
-                    <FaHeart size={18} color="red" />
-                  ) : (
-                    <FaRegHeart size={18} />
-                  )}
+                  <FavIcon filled={isFavorite} size={18} />
                 </button>
               )}
             </Card.Title>

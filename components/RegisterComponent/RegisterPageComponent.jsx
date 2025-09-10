@@ -43,7 +43,7 @@ const RegisterPageComponent = () => {
     managerName: "",
     managerSurname: "",
     managerEmail: "",
-    managerPhone: ""
+    managerPhone: "",
   };
 
   const onSubmit = async (values, { setSubmitting, setErrors }) => {
@@ -58,7 +58,9 @@ const RegisterPageComponent = () => {
 
       if (!response.ok) {
         const field = data.field || "entityEmail";
-        setErrors({ [field]: data.message || t("register.errors.invalid_credentials") });
+        setErrors({
+          [field]: data.message || t("register.errors.invalid_credentials"),
+        });
       } else {
         setSuccessMessage(t("register.success_message"));
         setTimeout(() => {
@@ -76,44 +78,68 @@ const RegisterPageComponent = () => {
     destination: Yup.string().required(t("register.errors.required")),
     companyName: Yup.string().required(t("register.errors.required")),
     cif: Yup.string()
-      .required(t("register.errors.required"))
-      .matches(/^[A-Z]\d{8}$/, t("register.errors.invalid_cif")),
+  .required(t("register.errors.required"))
+  .matches(
+    /^([A-Z]\d{7}[A-Z0-9]|[0-9]{8}[A-Z]|[XYZ]\d{7}[A-Z])$/,
+    t("register.errors.invalid_cif")
+  ),
     socialReason: Yup.string().required(t("register.errors.required")),
-    entityEmail: Yup.string().required(t("register.errors.required")).email(t("register.errors.email")),
+    entityEmail: Yup.string()
+      .required(t("register.errors.required"))
+      .email(t("register.errors.email")),
     entityPhone: Yup.string()
       .required(t("register.errors.required"))
-      .test("is-es-phone", t("register.errors.phone_format"), value => {
-        return value?.startsWith("+34") && isValidPhoneNumber(value || "");
-      }),
+      .test(
+        "is-es-phone",
+        t("register.errors.phone_format"),
+        (v) => v?.startsWith("+34") && isValidPhoneNumber(v || "")
+      ),
 
-    // ✅ Dejamos requeridos para forzar selección en el autocompletado
-    street: Yup.string(),
-    streetNumber: Yup.string(),
-    postalCode: Yup.string().matches(/^\d{5}$/, t("register.errors.invalid_postal")),
-    city: Yup.string(),
-    province: Yup.string(),
 
-    // Lat/Lng opcionales, pero puedes exigirlos si quieres:
-    // latitude: Yup.number().required(t("register.errors.required")),
-    // longitude: Yup.number().required(t("register.errors.required")),
+// ✅ Campos requeridos
+street: Yup.string().required(t("register.errors.required_street")),
+city: Yup.string().required(t("register.errors.required_city")),
+province: Yup.string().required(t("register.errors.required_province")),
+
+// 👇 el resto opcionales
+streetNumber: Yup.string().nullable(),
+postalCode: Yup.string()
+  .nullable()
+  .test(
+    "cp",
+    t("register.errors.invalid_postal"),
+    (v) => !v || /^\d{5}$/.test(v)
+  ),
+provinceCode: Yup.string().nullable(),
+latitude: Yup.number().required(t("register.errors.required_coords_lat")),
+longitude: Yup.number().required(t("register.errors.required_coords_lng")),
+
 
     password: Yup.string()
       .required(t("register.errors.required"))
       .matches(
-    /^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z]).{8,}$/,
-    t("register.errors.password_weak")
-  ),
+        /^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}$/,
+        t("register.errors.password_weak")
+      ),
+
     confirmPassword: Yup.string()
-      .oneOf([Yup.ref("password"), null], t("register.errors.password_mismatch"))
+      .oneOf(
+        [Yup.ref("password"), null],
+        t("register.errors.password_mismatch")
+      )
       .required(t("register.errors.required")),
     managerName: Yup.string().required(t("register.errors.required")),
     managerSurname: Yup.string().required(t("register.errors.required")),
-    managerEmail: Yup.string().required(t("register.errors.required")).email(t("register.errors.email")),
+    managerEmail: Yup.string()
+      .required(t("register.errors.required"))
+      .email(t("register.errors.email")),
     managerPhone: Yup.string()
       .required(t("register.errors.required"))
-      .test("is-es-phone", t("register.errors.phone_format"), value => {
-        return value?.startsWith("+34") && isValidPhoneNumber(value || "");
-      }),
+      .test(
+        "is-es-phone",
+        t("register.errors.phone_format"),
+        (v) => v?.startsWith("+34") && isValidPhoneNumber(v || "")
+      ),
   });
 
   return (
@@ -135,25 +161,37 @@ const RegisterPageComponent = () => {
           left: 0,
           width: "100%",
           height: "100%",
-          zIndex: 1
+          zIndex: 1,
         }}
       />
       <div style={{ zIndex: 2, width: "100%", maxWidth: "960px" }}>
-        <div className="card shadow-sm rounded-4 px-4 py-3" style={{ width: "100%", maxWidth: "960px" }}>
+        <div
+          className="card shadow-sm rounded-4 px-4 py-3"
+          style={{ width: "100%", maxWidth: "960px" }}
+        >
           {successMessage ? (
-            <div className="alert alert-success text-center">{successMessage}</div>
+            <div className="alert alert-success text-center">
+              {successMessage}
+            </div>
           ) : (
-            <Formik initialValues={initialValuesForm} validationSchema={registerSchema} onSubmit={onSubmit}>
+            <Formik
+              initialValues={initialValuesForm}
+              validationSchema={registerSchema}
+              onSubmit={onSubmit}
+            >
               {() => (
                 <Form>
                   {/* Cabecera */}
                   <div className="text-center mb-3">
                     <div className="d-flex justify-content-center align-items-center gap-2">
                       <h2 className="fw-bold mb-0">
-                        {t("register.welcome")} <span className="text-primary">Azoopta</span>
+                        {t("register.welcome")}{" "}
+                        <span className="text-primary">Azoopta</span>
                       </h2>
                     </div>
-                    <small className="text-muted">{t("register.description")}</small>
+                    <small className="text-muted">
+                      {t("register.description")}
+                    </small>
                   </div>
 
                   {/* Tipo de entidad */}
@@ -164,28 +202,61 @@ const RegisterPageComponent = () => {
                           {t("register.entity_data")}
                         </label>
                       </div>
-                      <Field name="destination" as="select" className="form-select">
+                      <Field
+                        name="destination"
+                        as="select"
+                        className="form-select"
+                      >
                         <option value="">{t("register.select")}</option>
-                        <option value="association">{t("register.options.association")}</option>
-                        <option value="foundation">{t("register.options.foundation")}</option>
-                        <option value="municipal">{t("register.options.municipal")}</option>
-                        <option value="other">{t("register.options.other")}</option>
+                        <option value="association">
+                          {t("register.options.association")}
+                        </option>
+                        <option value="foundation">
+                          {t("register.options.foundation")}
+                        </option>
+                        <option value="municipal">
+                          {t("register.options.municipal")}
+                        </option>
+                        <option value="other">
+                          {t("register.options.other")}
+                        </option>
                       </Field>
-                      <ErrorMessage name="destination" component={ErrorComponent} />
+                      <ErrorMessage
+                        name="destination"
+                        component={ErrorComponent}
+                      />
                     </div>
                   </div>
 
                   {/* Datos de la entidad */}
                   <div className="row g-2 mb-2">
                     <div className="col-md-8">
-                      <label className="form-label">{t("register.entity_name")}</label>
-                      <Field name="companyName" type="text" className="form-control" />
-                      <ErrorMessage name="companyName" component={ErrorComponent} />
+                      <label className="form-label">
+                        {t("register.entity_name")}
+                      </label>
+                      <Field
+                        name="companyName"
+                        type="text"
+                        className="form-control"
+                      />
+                      <ErrorMessage
+                        name="companyName"
+                        component={ErrorComponent}
+                      />
                     </div>
                     <div className="col-md-4">
-                      <label className="form-label">{t("register.social_reason")}</label>
-                      <Field name="socialReason" type="text" className="form-control" />
-                      <ErrorMessage name="socialReason" component={ErrorComponent} />
+                      <label className="form-label">
+                        {t("register.social_reason")}
+                      </label>
+                      <Field
+                        name="socialReason"
+                        type="text"
+                        className="form-control"
+                      />
+                      <ErrorMessage
+                        name="socialReason"
+                        component={ErrorComponent}
+                      />
                     </div>
                   </div>
 
@@ -196,12 +267,24 @@ const RegisterPageComponent = () => {
                       <ErrorMessage name="cif" component={ErrorComponent} />
                     </div>
                     <div className="col-md-4">
-                      <PhoneInputField name="entityPhone" label={t("register.entity_phone")} />
+                      <PhoneInputField
+                        name="entityPhone"
+                        label={t("register.entity_phone")}
+                      />
                     </div>
                     <div className="col-md-4">
-                      <label className="form-label">{t("register.entity_email")}</label>
-                      <Field name="entityEmail" type="email" className="form-control" />
-                      <ErrorMessage name="entityEmail" component={ErrorComponent} />
+                      <label className="form-label">
+                        {t("register.entity_email")}
+                      </label>
+                      <Field
+                        name="entityEmail"
+                        type="email"
+                        className="form-control"
+                      />
+                      <ErrorMessage
+                        name="entityEmail"
+                        component={ErrorComponent}
+                      />
                     </div>
                   </div>
 
@@ -211,7 +294,13 @@ const RegisterPageComponent = () => {
                       {t("register.address_section") || "Dirección"}
                     </label>
                   </div>
-                  <AddressAutocomplete label={t("register.address_autocomplete") || "Dirección (autocompletar)"} />
+                  <AddressAutocomplete
+                    label={
+                      t("register.address_autocomplete") ||
+                      "Dirección (autocompletar)"
+                    }
+                  />
+                  <ErrorMessage name="fullAddress" component={ErrorComponent} />
 
                   {/* 🔒 Campos ocultos (los rellena el autocompletado) */}
                   <Field type="hidden" name="fullAddress" />
@@ -233,22 +322,52 @@ const RegisterPageComponent = () => {
                   {/* Responsable */}
                   <div className="row g-2 mb-2">
                     <div className="col-md-3">
-                      <label className="form-label">{t("register.manager_name")}</label>
-                      <Field name="managerName" type="text" className="form-control" />
-                      <ErrorMessage name="managerName" component={ErrorComponent} />
+                      <label className="form-label">
+                        {t("register.manager_name")}
+                      </label>
+                      <Field
+                        name="managerName"
+                        type="text"
+                        className="form-control"
+                      />
+                      <ErrorMessage
+                        name="managerName"
+                        component={ErrorComponent}
+                      />
                     </div>
                     <div className="col-md-3">
-                      <label className="form-label">{t("register.manager_surname")}</label>
-                      <Field name="managerSurname" type="text" className="form-control" />
-                      <ErrorMessage name="managerSurname" component={ErrorComponent} />
+                      <label className="form-label">
+                        {t("register.manager_surname")}
+                      </label>
+                      <Field
+                        name="managerSurname"
+                        type="text"
+                        className="form-control"
+                      />
+                      <ErrorMessage
+                        name="managerSurname"
+                        component={ErrorComponent}
+                      />
                     </div>
                     <div className="col-md-3">
-                      <label className="form-label">{t("register.manager_email")}</label>
-                      <Field name="managerEmail" type="email" className="form-control" />
-                      <ErrorMessage name="managerEmail" component={ErrorComponent} />
+                      <label className="form-label">
+                        {t("register.manager_email")}
+                      </label>
+                      <Field
+                        name="managerEmail"
+                        type="email"
+                        className="form-control"
+                      />
+                      <ErrorMessage
+                        name="managerEmail"
+                        component={ErrorComponent}
+                      />
                     </div>
                     <div className="col-md-3">
-                      <PhoneInputField name="managerPhone" label={t("register.manager_phone")} />
+                      <PhoneInputField
+                        name="managerPhone"
+                        label={t("register.manager_phone")}
+                      />
                     </div>
                   </div>
 
@@ -259,7 +378,10 @@ const RegisterPageComponent = () => {
 
                   {/* Submit */}
                   <div className="d-flex justify-content-center align-items-center gap-5">
-                    <button type="submit" className="btn btn-secondary text-white px-4">
+                    <button
+                      type="submit"
+                      className="btn btn-secondary text-white px-4"
+                    >
                       {t("register.submit")}
                     </button>
                     <a href="/">{t("back.home")}</a>

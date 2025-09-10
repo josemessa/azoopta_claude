@@ -22,6 +22,7 @@ import notfound from "../../src/assets/notfound.png";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 import { useToast } from "../../src/customHooks/useToast";
 import { useSelector } from "react-redux";
+import FavIcon from "../../common/FavIcon";
 // ...
 
 const API = import.meta.env.VITE_API_URL;
@@ -681,20 +682,14 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
                             }`}
                             onClick={() => toggleFavorite(id)}
                           >
-                            {isFavorite(id) ? (
-                              <>
-                                <FaHeart
-                                  size={16}
-                                  className="me-2 text-danger"
-                                />
-                                {t("favorites.remove", "Eliminar de favoritos")}
-                              </>
-                            ) : (
-                              <>
-                                <FaRegHeart size={16} className="me-2" />
-                                {t("favorites.add", "Añadir a favoritos")}
-                              </>
-                            )}
+                            <FavIcon
+                              filled={isFavorite(id)}
+                              size={16}
+                              className="me-2"
+                            />
+                            {isFavorite(id)
+                              ? t("favorites.remove", "Eliminar de favoritos")
+                              : t("favorites.add", "Añadir a favoritos")}
                           </button>
                         )}
 
@@ -781,25 +776,14 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
                                 : t("filters.addto")
                             }
                           >
-                            {isFavorite(id) ? (
-                              <FaHeart
-                                size={18}
-                                style={{
-                                  color: "#dc3545",
-                                  fill: "#dc3545",
-                                  flexShrink: 0,
-                                }}
-                              />
-                            ) : (
-                              <FaRegHeart
-                                size={18}
-                                style={{
-                                  color: "#212529",
-                                  fill: "#212529",
-                                  flexShrink: 0,
-                                }}
-                              />
-                            )}
+                            <FavIcon
+                              filled={isFavorite(id)}
+                              size={16}
+                              className="me-2"
+                            />
+                            {isFavorite(id)
+                              ? t("favorites.remove", "Eliminar de favoritos")
+                              : t("favorites.add", "Añadir a favoritos")}
                           </button>
                         )}
                       </div>

@@ -16,12 +16,12 @@ import {
 import { useTranslation } from "react-i18next";
 import SummaryStats from "../../components/SummaryStats/SummaryStatsComponent";
 import { Link, useLocation } from "react-router-dom";
-import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { BsGrid3X3GapFill, BsListUl } from "react-icons/bs";
 import { useSelector } from "react-redux";
 import notfound from "../../src/assets/notfound.png";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 import { useToast } from "../../src/customHooks/useToast";
+import FavIcon from "../../common/FavIcon";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -357,11 +357,8 @@ const LandingHome = () => {
                   isFavorite ? "Quitar de favoritos" : "Añadir a favoritos"
                 }
               >
-                {isFavorite ? (
-                  <FaHeart size={18} color="red" />
-                ) : (
-                  <FaRegHeart size={18} />
-                )}
+               <FavIcon filled={isFavorite} size={18} />
+
               </button>
             )}
           </div>
@@ -482,11 +479,8 @@ const LandingHome = () => {
                     isFavorite ? "Quitar de favoritos" : "Añadir a favoritos"
                   }
                 >
-                  {isFavorite ? (
-                    <FaHeart size={18} color="red" />
-                  ) : (
-                    <FaRegHeart size={18} />
-                  )}
+                  <FavIcon filled={isFavorite} size={18} />
+
                 </Button>
               )}
 
