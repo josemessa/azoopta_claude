@@ -5,7 +5,7 @@ import municipios from "../src/data/municipios.json";
 import ErrorComponent from "../components/ErrorComponent/ErrorComponent";
 import { useTranslation } from "react-i18next";
 
-const ProvinceMunicipalitySelect = ({ colSize = "col-md-2" }) => {
+const ProvinceMunicipalitySelect = ({ colSize = "col-md-3" }) => {
   const { t } = useTranslation();
   const { values, setFieldValue } = useFormikContext();
   const [municipiosFiltrados, setMunicipiosFiltrados] = useState([]);

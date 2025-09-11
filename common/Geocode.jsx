@@ -116,7 +116,7 @@ export default function AddressManual() {
         </div>
 
         <ProvinceMunicipalitySelect/>
-        <div className="col-md-2 d-flex align-items-end">
+        <div className="col-md-2 d-flex align-items-center">
           <button type="button" className="btn btn-outline-primary w-100" onClick={handleGeocode} disabled={loading}>
             {loading ? "Validando…" : "Validar dirección"}
           </button>
