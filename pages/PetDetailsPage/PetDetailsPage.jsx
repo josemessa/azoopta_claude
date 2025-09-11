@@ -295,6 +295,7 @@ const PetDetails = () => {
     vaccinated,
     microchip,
     chip_number,
+    views,
     dog_friendly,
     cat_friendly,
     activity_level,
@@ -310,7 +311,9 @@ const PetDetails = () => {
   const isVisiblePublic = effectiveStatus === STATUS.AVAILABLE;
   const petShelterId = shelter_id?._id || shelter_id;
   const sameShelter =
-    userShelterId && petShelterId && String(userShelterId) === String(petShelterId);
+    userShelterId &&
+    petShelterId &&
+    String(userShelterId) === String(petShelterId);
   const canEdit = isEntity && sameShelter;
   const showContactButtons = !isEntity && isVisiblePublic;
   const showNothing = isEntity && !sameShelter;
@@ -597,7 +600,17 @@ const PetDetails = () => {
                 </button>
               )}
             </Card.Title>
-
+            {canEdit && (
+              <li className="pt-2 d-flex justify-content-start align-items-center border-top mt-2">
+                <div>
+                  <i className="fa fa-eye me-2 text-secondary"></i>
+                  {t("pet.views") || "Visitas"}
+                </div>
+                <span className="badge bg-info text-dark">
+                  {pet?.views ?? 0}
+                </span>
+              </li>
+            )}
             <div className="d-flex flex-wrap justify-content-center gap-2 mb-3">
               {canEdit ? (
                 <Badge bg={ui.bs}>{statusText}</Badge>

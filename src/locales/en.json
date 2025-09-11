@@ -305,6 +305,7 @@
     "home": "Back to home"
   },
   "pet": {
+    "views": "views",
     "notFound": "Pet not found",
     "years": "years",
     "specialNeedsBadge": "Special Needs",

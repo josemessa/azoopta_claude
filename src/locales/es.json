@@ -288,6 +288,7 @@
     "home": "Volver al inicio"
   },
   "pet": {
+    "views": "visualizaciones",
     "notFound": "Mascota no encontrada",
     "years": "años",
     "specialNeedsBadge": "Necesidades especiales",
