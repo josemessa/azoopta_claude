@@ -8,9 +8,14 @@ import { useNavigate } from "react-router-dom";
 import PhoneInputField from "../../common/PhoneInput";
 import { isValidPhoneNumber } from "react-phone-number-input";
 // ⬇️ Autocompletado Google (rellena dirección y coords)
-import AddressAutocomplete from "../../common/AddressAutocomplete";
+import Geocode from "../../common/Geocode";
 const API = import.meta.env.VITE_API_URL;
-
+const focusFirstError = (errors) => {
+  const fieldName = Object.keys(errors)[0];
+  if (!fieldName) return;
+  const el = document.querySelector(`[name="${fieldName}"]`);
+  if (el && typeof el.focus === "function") el.focus();
+};
 const RegisterPageComponent = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -68,7 +73,8 @@ const RegisterPageComponent = () => {
         }, 4000);
       }
     } catch (error) {
-      setErrors({ entityEmail: t("register.errors.server_error") });
+      setErrors(errs);
+      focusFirstError(errs);
     } finally {
       setSubmitting(false);
     }
@@ -78,11 +84,11 @@ const RegisterPageComponent = () => {
     destination: Yup.string().required(t("register.errors.required")),
     companyName: Yup.string().required(t("register.errors.required")),
     cif: Yup.string()
-  .required(t("register.errors.required"))
-  .matches(
-    /^([A-Z]\d{7}[A-Z0-9]|[0-9]{8}[A-Z]|[XYZ]\d{7}[A-Z])$/,
-    t("register.errors.invalid_cif")
-  ),
+      .required(t("register.errors.required"))
+      .matches(
+        /^([A-Z]\d{7}[A-Z0-9]|[0-9]{8}[A-Z]|[XYZ]\d{7}[A-Z])$/,
+        t("register.errors.invalid_cif")
+      ),
     socialReason: Yup.string().required(t("register.errors.required")),
     entityEmail: Yup.string()
       .required(t("register.errors.required"))
@@ -94,26 +100,25 @@ const RegisterPageComponent = () => {
         t("register.errors.phone_format"),
         (v) => v?.startsWith("+34") && isValidPhoneNumber(v || "")
       ),
+    street: Yup.string().required(t("register.errors.required_street")),
+    city: Yup.string().required(t("register.errors.required_city")),
+    province: Yup.string().required(t("register.errors.required_province")),
+    postalCode: Yup.string()
+      .nullable()
+      .test(
+        "cp",
+        t("register.errors.invalid_postal"),
+        (v) => !v || /^\d{5}$/.test(v)
+      ),
+    streetNumber: Yup.string().nullable(),
 
-
-// ✅ Campos requeridos
-street: Yup.string().required(t("register.errors.required_street")),
-city: Yup.string().required(t("register.errors.required_city")),
-province: Yup.string().required(t("register.errors.required_province")),
-
-// 👇 el resto opcionales
-streetNumber: Yup.string().nullable(),
-postalCode: Yup.string()
-  .nullable()
-  .test(
-    "cp",
-    t("register.errors.invalid_postal"),
-    (v) => !v || /^\d{5}$/.test(v)
-  ),
-provinceCode: Yup.string().nullable(),
-latitude: Yup.number().required(t("register.errors.required_coords_lat")),
-longitude: Yup.number().required(t("register.errors.required_coords_lng")),
-
+    // exigir coords cuando se envía (tras validar dirección)
+    latitude: Yup.number()
+      .typeError(t("register.errors.required_coords_lat"))
+      .required(t("register.errors.required_coords_lat")),
+    longitude: Yup.number()
+      .typeError(t("register.errors.required_coords_lng"))
+      .required(t("register.errors.required_coords_lng")),
 
     password: Yup.string()
       .required(t("register.errors.required"))
@@ -121,7 +126,6 @@ longitude: Yup.number().required(t("register.errors.required_coords_lng")),
         /^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}$/,
         t("register.errors.password_weak")
       ),
-
     confirmPassword: Yup.string()
       .oneOf(
         [Yup.ref("password"), null],
@@ -178,9 +182,10 @@ longitude: Yup.number().required(t("register.errors.required_coords_lng")),
               initialValues={initialValuesForm}
               validationSchema={registerSchema}
               onSubmit={onSubmit}
+              autoComplete="off"
             >
               {() => (
-                <Form>
+                <Form noValidate>
                   {/* Cabecera */}
                   <div className="text-center mb-3">
                     <div className="d-flex justify-content-center align-items-center gap-2">
@@ -286,21 +291,13 @@ longitude: Yup.number().required(t("register.errors.required_coords_lng")),
                         component={ErrorComponent}
                       />
                     </div>
-                  </div>
-
-                  {/* ✅ Autocompletado Google ÚNICO (sin campos de dirección visibles) */}
-                  <div className="mt-3 mb-2">
-                    <label className="form-label fw-semibold text-uppercase text-primary">
-                      {t("register.address_section") || "Dirección"}
-                    </label>
-                  </div>
-                  <AddressAutocomplete
+                  </div>               
+                  <Geocode
                     label={
                       t("register.address_autocomplete") ||
                       "Dirección (autocompletar)"
                     }
                   />
-                  <ErrorMessage name="fullAddress" component={ErrorComponent} />
 
                   {/* 🔒 Campos ocultos (los rellena el autocompletado) */}
                   <Field type="hidden" name="fullAddress" />
