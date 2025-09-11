@@ -208,7 +208,7 @@ const AnimalsByAreaPage = () => {
       {/* Cabecera de área seleccionada */}
       <div className="d-flex flex-wrap align-items-center justify-content-between mb-3">
         <div className="d-flex align-items-center gap-2">
-          <Link to="/" className="btn btn-outline-secondary btn-sm">⬅️ {t("back.home")}</Link>
+          <Link to="/search-location" className="btn btn-warning btn-sm"><i class="fa fa-arrow-left"></i> {t("back.home")}</Link>
           <h3 className="mb-0">
             {t("locationSearch.animalsIn", "Animales en")}{" "}
             <Badge bg="primary" className="me-2">{provinceQ}</Badge>
@@ -295,7 +295,7 @@ const AnimalsByAreaPage = () => {
 
           <Col md="auto" className="ms-auto">
             <Form.Select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))}>
-              {[6, 12, 18, 24, 36].map((n) => (
+              {[12,16,20, 24].map((n) => (
                 <option key={n} value={n}>
                   {`${n} ${t("filters.perPage", { defaultValue: "por página" })}`}
                 </option>
@@ -329,7 +329,7 @@ const AnimalsByAreaPage = () => {
             const id = getId(animal);
             const firstImg = firstImageOrPlaceholder(animal.images);
             return (
-              <div key={id} className="col-6 col-md-4 col-lg-3 mb-4">
+              <div key={id} className="col-6 col-md-4 col-lg-2 mb-4">
                 <Card className="h-100 shadow-sm p-0 border-0">
                   <div
                     className="position-relative"

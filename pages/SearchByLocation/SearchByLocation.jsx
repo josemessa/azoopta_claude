@@ -172,7 +172,7 @@ const SearchByLocation = () => {
           <div className="ms-auto d-flex align-items-end">
             <Link
               to={`/bylocation?${buildQuery(provincia, municipio)}`}
-              className="btn btn-success"
+              className="btn btn-warning"
               aria-label="Ver animales de las áreas seleccionadas"
               onClick={(e) => {
                 if (!provincia) e.preventDefault();
@@ -183,7 +183,7 @@ const SearchByLocation = () => {
               }}
               title={provincia ? "" : "Selecciona una provincia primero"}
             >
-               {t("locationSearch.seeAnimals") ?? "Ver animales"}
+               {t("common.search") ?? "Buscar"} <i class="fa-solid fa-magnifying-glass"></i>
             </Link>
           </div>
         </div>
