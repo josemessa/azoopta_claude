@@ -112,7 +112,7 @@ const getStatusUI = (s) => {
   }
 };
 
-// === Google Map Wrapper (tiene su hook propio, está OK)
+// === Google Map Wrapper
 const GoogleMapWrapper = ({ coords, shelter, t }) => {
   const { isLoaded } = useLoadScript({ googleMapsApiKey: GOOGLE_MAPS_API_KEY });
 
@@ -146,7 +146,6 @@ const GoogleMapWrapper = ({ coords, shelter, t }) => {
         />
       </GoogleMap>
 
-      {/* Tarjeta info con logo */}
       <div
         className="bg-white text-dark border shadow-sm rounded-3 p-2 d-flex align-items-center gap-2"
         style={{
@@ -181,30 +180,24 @@ const GoogleMapWrapper = ({ coords, shelter, t }) => {
   );
 };
 
-// === Componente Principal ===
+// === Componente Principal
 const PetDetails = () => {
-  // --- hooks al tope
+  // --- hooks básicos
   const { userData } = useSelector((state) => state.auth || {});
   const { t, i18n } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
 
+  // --- estados
   const [pet, setPet] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const token = localStorage.getItem("token") || "";
-  const isAuthenticated = Boolean(token);
-
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showModal, setShowModal] = useState(false);
-
-  // Favoritos
   const [favoritePets, setFavoritePets] = useState(() => {
     const stored = localStorage.getItem("favoritePets");
     return stored ? JSON.parse(stored) : [];
   });
-
-  // Modal adopción: estado + errores
   const [showAdoptModal, setShowAdoptModal] = useState(false);
   const [sending, setSending] = useState(false);
   const [adoptForm, setAdoptForm] = useState({
@@ -218,6 +211,17 @@ const PetDetails = () => {
   const [adoptGeneralError, setAdoptGeneralError] = useState("");
   const [adoptSuccess, setAdoptSuccess] = useState("");
 
+  // --- derivados
+  const token = localStorage.getItem("token") || "";
+  const isAuthenticated = Boolean(token);
+  const isEntity = userData?.role === "entity";
+  const userShelterId =
+    userData?.entity_id ||
+    userData?.shelter_id ||
+    (userData?.type === "entity" ? userData?._id : undefined) ||
+    userData?._id;
+
+  // --- favoritos
   const isFavorite = useMemo(
     () => (pet?._id ? favoritePets.includes(pet._id) : false),
     [favoritePets, pet]
@@ -233,20 +237,34 @@ const PetDetails = () => {
     });
   };
 
-  // ---- Carga de animal
+  // --- cargar animal
   useEffect(() => {
     let abort = false;
     (async () => {
       try {
         setLoading(true);
-        const res = await fetch(`${API}/animals/${id}`, {
-          headers: authHeaders(),
+        const extraRoleHeaders = isEntity
+          ? {
+              "x-client-role": "entity",
+              "x-entity-id": String(userShelterId || ""),
+            }
+          : {};
+        const url = `${API}/animals/${id}${isEntity ? "?as=entity" : ""}`;
+
+        const res = await fetch(url, {
+          headers: {
+            "Content-Type": "application/json",
+            ...authHeaders(),
+            ...extraRoleHeaders,
+          },
         });
+
         if (!res.ok) throw new Error(String(res.status));
         const data = await res.json();
-        if (abort) return;
-        setPet(data?.data || data);
-        setError("");
+        if (!abort) {
+          setPet(data?.data || data);
+          setError("");
+        }
       } catch (e) {
         if (!abort) setError(t("pet.notFound") || "No encontrado");
       } finally {
@@ -256,14 +274,14 @@ const PetDetails = () => {
     return () => {
       abort = true;
     };
-  }, [id, t]);
+  }, [id, t, isEntity, userShelterId]);
 
-  // ---- early returns
+  // --- early returns
   if (loading) return <p className="text-center my-5">{t("common.loading")}</p>;
   if (error || !pet)
     return <p className="text-center my-5">{t("pet.notFound")}</p>;
 
-  // ---- Derivados
+  // --- derivados de pet
   const {
     _id,
     name,
@@ -290,21 +308,10 @@ const PetDetails = () => {
 
   const effectiveStatus = Number.isFinite(+status) ? +status : STATUS.DRAFT;
   const isVisiblePublic = effectiveStatus === STATUS.AVAILABLE;
-
-  const isEntity = userData?.role === "entity";
-  const userShelterId =
-    userData?.entity_id ||
-    userData?.shelter_id ||
-    (userData?.type === "entity" ? userData?._id : undefined) ||
-    userData?._id;
-
   const petShelterId = shelter_id?._id || shelter_id;
   const sameShelter =
-    userShelterId &&
-    petShelterId &&
-    String(userShelterId) === String(petShelterId);
+    userShelterId && petShelterId && String(userShelterId) === String(petShelterId);
   const canEdit = isEntity && sameShelter;
-
   const showContactButtons = !isEntity && isVisiblePublic;
   const showNothing = isEntity && !sameShelter;
 
@@ -317,7 +324,6 @@ const PetDetails = () => {
   const speciesLabel = getLabel(species_id, lang);
   const breedLabel = getLabel(breed_id, lang);
   const sizeLabel = getLabel(size_id, lang);
-
   const ui = getStatusUI(effectiveStatus);
   const statusText = t(STATUS_TKEY[effectiveStatus], {
     defaultValue:
@@ -329,7 +335,6 @@ const PetDetails = () => {
         [STATUS.MEDICAL]: "Médico",
       }[effectiveStatus] || "-",
   });
-
   const coords = getLatLngFromEntity(shelter_id);
 
   // ====== Adopt modal logic (funciones, NO hooks) ======
