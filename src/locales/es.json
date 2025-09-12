@@ -92,7 +92,7 @@
     "errors": {
       "invalid_credentials": "Credenciales inválidas",
       "required_street": "La calle es obligatoria",
-      "required_city": "La ciudad es obligatoria",  
+      "required_city": "La ciudad es obligatoria",
       "required_province": "La provincia es obligatoria",
       "required_coords_lat": "La latitud es obligatoria",
       "required_coords_lng": "La longitud es obligatoria",
@@ -288,7 +288,7 @@
     "home": "Volver al inicio"
   },
   "pet": {
-    "views": "visualizaciones",
+    "views": "Visualizaciones",
     "notFound": "Mascota no encontrada",
     "years": "años",
     "specialNeedsBadge": "Necesidades especiales",
@@ -332,7 +332,7 @@
     "breedGroups": "Grupo de trabajo",
     "viewShelterAnimals": "Ver animales de la protectora",
     "addImageIndications": "Máx. 8 imágenes • Tamaño recomendado 1920×1080 • Hasta ~2–3MB/imagen",
-    "addImageIndications2": "La fotografia debe estar centrada para una correcta visualizacion en la plataforma",    
+    "addImageIndications2": "La fotografia debe estar centrada para una correcta visualizacion en la plataforma",
     "activity": {
       "low": "Bajo",
       "medium": "Medio",
@@ -415,7 +415,7 @@
     "takePhotoNative": "Hacer foto",
     "openCameraInApp": "Abrir cámara"
   },
-   "adopt": {
+  "adopt": {
     "title": "Solicitud de adopción",
     "full_name": "Nombre completo",
     "full_name_ph": "Tu nombre y apellidos",
@@ -430,6 +430,9 @@
     "error": "No se pudo enviar la solicitud. Inténtalo de nuevo.",
     "requests": "Solicitudes de adopción",
     "total": "Total de solicitudes",
+    "newRequests": "Nueva solicitud",
+    "newRequests_plural": "{{count}} nuevas solicitudes",
+
     "errors": {
       "full_name": "Indica tu nombre completo",
       "email": "Email no válido",

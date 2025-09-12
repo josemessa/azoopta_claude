@@ -305,7 +305,7 @@
     "home": "Back to home"
   },
   "pet": {
-    "views": "views",
+    "views": "Views",
     "notFound": "Pet not found",
     "years": "years",
     "specialNeedsBadge": "Special Needs",
@@ -429,7 +429,8 @@
     "error": "Could not send the request. Please try again.",
     "requests": "Adoption requests",
     "total": "Total requests",
-
+    "newRequests": "New request",
+    "newRequests_plural": "{{count}} new requests",
     "errors": {
       "full_name": "Please enter your full name",
       "email": "Invalid email",

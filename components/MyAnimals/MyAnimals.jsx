@@ -83,6 +83,16 @@ const STATUS_TKEY = {
   [STATUS.ADOPTED]: "animals.status.adopted",
   [STATUS.MEDICAL]: "animals.status.medical",
 };
+const ADOPT_STATUS_LABELS = (t) => ({
+  new: t("adopt.status.new", "Nuevas"),
+  viewed: t("adopt.status.viewed", "Vistas"),
+  in_progress: t("adopt.status.in_progress", "En curso"),
+  attended: t("adopt.status.attended", "Atendidas"),
+  rejected: t("adopt.status.rejected", "Rechazadas"),
+  archived: t("adopt.status.archived", "Archivadas"),
+  closed: t("adopt.status.closed", "Cerradas"),
+});
+
 const getStatusUI = (s) => {
   switch (Number(s)) {
     case STATUS.AVAILABLE:
@@ -115,6 +125,11 @@ const MyAnimals = () => {
     (payload?.type === "entity" ? payload?.userId : payload?.entity_id) ||
     userData?._id;
 
+  const isEntity =
+    userData?.role === "entity" ||
+    userData?.type === "entity" ||
+    payload?.type === "entity";
+
   // UI
   const [showModal, setShowModal] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -131,6 +146,8 @@ const MyAnimals = () => {
   const [err, setErr] = useState("");
   const [totalPages, setTotalPages] = useState(1);
   const [totalItems, setTotalItems] = useState(null); // 👈 NUEVO
+  const [adoptStatsMap, setAdoptStatsMap] = useState({}); // { [petId]: { total, byStatus } }
+  const [statsLoading, setStatsLoading] = useState(false);
 
   // Filtros -> AHORA usa status y por defecto 1
   const [filtros, setFiltros] = useState({
@@ -261,7 +278,12 @@ const MyAnimals = () => {
 
         const qs = buildQuery();
         const url = `${API}/animals?${qs}`;
-        const res = await fetchJSON(url);
+        const res = await fetchJSON(url, {
+          headers: {
+            "x-client-role": "entity",
+            "x-shelter-id": String(shelterId || ""),
+          },
+        });
 
         const _animals = res.data || res;
         setAnimals(_animals);
@@ -598,20 +620,41 @@ const MyAnimals = () => {
                           style={{ height: "200px", objectFit: "cover" }}
                           alt={animal.name}
                         />
+                        {/* Notificación de NUEVAS solicitudes */}
+                        {animal?.adoption_requests_by_status?.new > 0 && (
+                          <button
+                            type="button"
+                            className="notif-pulse badge-notif"
+                            title={ADOPT_STATUS_LABELS(t)?.new || "Nuevas"}
+                            aria-label={`${
+                              animal.adoption_requests_by_status.new
+                            } ${ADOPT_STATUS_LABELS(t)?.new || "nuevas"}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                            }}
+                          >
+                            <span className="ping" aria-hidden="true" />
+                            <i className="fa fa-bell" aria-hidden="true" />
+                            <span className="count">
+                              {animal.adoption_requests_by_status.new === 1
+                                ? t("adopt.newRequests", "1 nueva solicitud")
+                                : t(
+                                    "adopt.newRequests_plural",
+                                    "{{count}} nuevas solicitudes",
+                                    {
+                                      count:
+                                        animal.adoption_requests_by_status.new,
+                                    }
+                                  )}
+                            </span>
+                          </button>
+                        )}
                       </div>
-
                       <Card.Body className="p-2">
                         <Card.Title className="mb-1 h5">
                           {cap1(animal.name, lang === "en" ? "en-US" : "es-ES")}
                         </Card.Title>
-                        <Card.Text className="mb-2">
-                          <strong>{t("filters.breed")}:</strong>{" "}
-                          {labelByLang(animal.breed_id, lang)} <br />
-                          <strong>{t("filters.size")}:</strong>{" "}
-                          {labelByLang(animal.size_id, lang)} <br />
-                          <strong>{t("filters.age")}:</strong>{" "}
-                          {animal.age ?? "-"}
-                        </Card.Text>
+
                         <div className="d-flex gap-2">
                           <Link
                             to={`/pet/${id}`}
@@ -628,6 +671,46 @@ const MyAnimals = () => {
                             <i className="fas fa-edit"></i>
                           </Link>
                         </div>
+
+                        {/* ⬇️ Stats de adopciones adjuntas por el backend (solo dueños) */}
+                        {Number.isFinite(animal?.adoption_requests_count) && (
+                          <div className="mt-2">
+                            <div
+                              className={`border rounded-3 p-2 mb-2 ${
+                                !animal?.views
+                                  ? "bg-danger text-white"
+                                  : "bg-light"
+                              }`}
+                            >
+                              <div className="d-flex justify-content-between align-items-center">
+                                <span className="fw-semibold">
+                                  {t("pet.views") || "Visualizaciones"}
+                                </span>
+                                <span
+                                  className={`badge ${
+                                    !animal?.views
+                                      ? "bg-light text-danger"
+                                      : "bg-primary"
+                                  }`}
+                                >
+                                  {animal?.views ?? 0}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="border rounded-3 p-2 bg-light">
+                              <div className="d-flex justify-content-between align-items-center">
+                                <span className="fw-semibold">
+                                  {t("adopt.requests") ||
+                                    "Solicitudes de adopción"}
+                                </span>
+                                <span className="badge bg-primary">
+                                  {animal.adoption_requests_count}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </Card.Body>
                     </Card>
                   </div>
