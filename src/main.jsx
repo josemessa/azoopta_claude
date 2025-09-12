@@ -18,6 +18,14 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js").catch(console.error);
   });
 }
+// antes de renderizar tu app
+const isStandalone =
+  window.matchMedia('(display-mode: standalone)').matches ||
+  window.navigator.standalone === true;
+if (isStandalone) {
+  document.documentElement.classList.add('is-pwa');
+}
+
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <Provider store={store}>

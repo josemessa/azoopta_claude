@@ -50,3 +50,28 @@
   background-color: rgba(255, 255, 255, 0.1);
   border-radius: 5px;
 }
+/* Normaliza márgenes globales */
+html, body { margin: 0; padding: 0; }
+
+/* Usa 100dvh para evitar saltos de barra en Android */
+#home-wrapper { min-height: 100dvh; }
+
+/* Topbar fija sin “saltos” y contenido compensado */
+.fixed-top-custom { position: fixed; top: 0; left: 0; right: 0; z-index: 1500; }
+.main-content { padding-top: 56px; }
+
+/* PWA: evita márgenes fantasma al recargar */
+@media (display-mode: standalone) {
+  body { margin: 0 !important; padding: 0 !important; }
+  .fixed-top-custom { top: 0; }
+  .main-content { padding-top: 56px; }
+}
+
+/* Si quieres contemplar notch (iOS/Android modernos) */
+:root { --safe-top: env(safe-area-inset-top, 0px); }
+.fixed-top-custom { padding-top: var(--safe-top); }
+.main-content { padding-top: calc(56px + var(--safe-top)); }
+
+/* Sidebar overlay por encima del topbar (como ya tienes) */
+.app-sidebar { z-index: 2000; }
+.app-backdrop { z-index: 1900; }
