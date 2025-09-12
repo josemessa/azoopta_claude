@@ -23,6 +23,7 @@ import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 import { useToast } from "../../src/customHooks/useToast";
 import { useSelector } from "react-redux";
 import FavIcon from "../../common/FavIcon";
+import Loader from "../../common/Loader";
 // ...
 
 const API = import.meta.env.VITE_API_URL;
@@ -331,9 +332,11 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
   return (
     <div className="mt-4">
       {loadingShelter ? (
-        <div className="mb-4 text-center text-muted">
-          {t("shelter.loading", "Cargando datos del refugio...")}
-        </div>
+       <Loader
+      show={true}
+      logo="/icon512.png"
+      text={t("shelter.loading")}
+    />
       ) : !shelter ? (
         <div className="d-flex justify-content-center align-items-center mb-4">
           <Card

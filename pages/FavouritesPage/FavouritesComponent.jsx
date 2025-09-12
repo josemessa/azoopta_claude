@@ -21,6 +21,7 @@ import notfound from "../../src/assets/notfound.png";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 import { useToast } from "../../src/customHooks/useToast";
 import FavIcon from "../../common/FavIcon";
+import Loader from "../../common/Loader";
 
 const API = import.meta.env.VITE_API_URL;
 /* ------------------------------- helpers http ------------------------------- */
@@ -576,9 +577,11 @@ const FavoritePets = () => {
       </div>
       {/* contenido */}
       {loading ? (
-        <div className="d-flex justify-content-center py-5">
-          <Spinner animation="border" role="status" variant="primary" />
-        </div>
+         <Loader
+      show={true}
+      logo="/icon512.png"
+      text={t("profile.loading")}
+    />
       ) : err ? (
         <div className="alert alert-danger">{err}</div>
       ) : filtered.length === 0 ? (
