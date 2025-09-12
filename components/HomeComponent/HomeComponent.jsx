@@ -6,34 +6,33 @@ import { useSelector } from "react-redux";
 
 const HomeComponent = () => {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   const { userData } = useSelector((state) => state.auth);
+  const [open, setOpen] = useState(false);
 
-  const toggleSidebar = () => setOpen((v) => !v);
+  const toggleSidebar = () => setOpen(v => !v);
   const closeSidebar = () => setOpen(false);
 
-  // Bloquear scroll del body cuando el sidebar está abierto (móvil)
+  // Evita scroll del body cuando el sidebar está abierto (móvil/PWA)
   useEffect(() => {
+    const cls = "no-scroll";
     if (open) {
-      document.documentElement.classList.add("no-scroll");
-      document.body.classList.add("no-scroll");
+      document.documentElement.classList.add(cls);
+      document.body.classList.add(cls);
     } else {
-      document.documentElement.classList.remove("no-scroll");
-      document.body.classList.remove("no-scroll");
+      document.documentElement.classList.remove(cls);
+      document.body.classList.remove(cls);
     }
     return () => {
-      document.documentElement.classList.remove("no-scroll");
-      document.body.classList.remove("no-scroll");
+      document.documentElement.classList.remove(cls);
+      document.body.classList.remove(cls);
     };
   }, [open]);
 
   return (
     <div id="home-wrapper" className="d-flex">
-      {/* SIDEBAR (overlay en móvil) */}
+      {/* SIDEBAR (overlay) */}
       <aside
-        className={`app-sidebar bg-primary text-white p-3 ${
-          open ? "show" : ""
-        }`}
+        className={`app-sidebar bg-primary text-white p-3 ${open ? "show" : ""}`}
         role="navigation"
         aria-hidden={!open}
       >
@@ -49,59 +48,37 @@ const HomeComponent = () => {
         </div>
 
         <nav className="nav flex-column">
-          <Link
-            to="/dashboard"
-            className="nav-link text-white d-flex align-items-center gap-2"
-            onClick={closeSidebar}
-          >
-            <i className="fas fa-home" />
+          <Link to="/dashboard" className="nav-link text-white" onClick={closeSidebar}>
+            <i className="fas fa-home me-2" />
             {t("sidebar.dashboard")}
           </Link>
-          <Link
-            to="/profile"
-            className="nav-link text-white d-flex align-items-center gap-2"
-            onClick={closeSidebar}
-          >
-            <i className="fas fa-user" />
+          <Link to="/profile" className="nav-link text-white" onClick={closeSidebar}>
+            <i className="fas fa-user me-2" />
             {t("sidebar.profile")}
           </Link>
-          <Link
-            to="/settings"
-            className="nav-link text-white d-flex align-items-center gap-2"
-            onClick={closeSidebar}
-          >
-            <i className="fas fa-cog" />
+          <Link to="/settings" className="nav-link text-white" onClick={closeSidebar}>
+            <i className="fas fa-cog me-2" />
             {t("sidebar.settings")}
           </Link>
-          <Link
-            to="/support"
-            className="nav-link text-white d-flex align-items-center gap-2"
-            onClick={closeSidebar}
-          >
-            <i className="fas fa-life-ring" />
+          <Link to="/support" className="nav-link text-white" onClick={closeSidebar}>
+            <i className="fas fa-life-ring me-2" />
             {t("sidebar.support")}
           </Link>
-          <Link
-            to="/logout"
-            className="nav-link text-white d-flex align-items-center gap-2"
-            onClick={closeSidebar}
-          >
-            <i className="fas fa-sign-out-alt" />
+          <Link to="/logout" className="nav-link text-white" onClick={closeSidebar}>
+            <i className="fas fa-sign-out-alt me-2" />
             {t("sidebar.logout")}
           </Link>
         </nav>
       </aside>
 
       {/* BACKDROP */}
-      {open && (
-        <div className="app-backdrop" onClick={closeSidebar} aria-hidden="true" />
-      )}
+      {open && <div className="app-backdrop" onClick={closeSidebar} aria-hidden="true" />}
 
-      {/* TOPBAR + CONTENIDO */}
+      {/* TOPBAR (solo burguer + dropdown) y CONTENIDO */}
       <div className="flex-grow-1 w-100">
-        <nav className="navbar navbar-light bg-light px-3 app-topbar fixed-top-custom">
+        <nav className={`navbar navbar-light bg-light px-3 app-topbar ${open ? "behind" : ""}`}>
           <button
-            className="btn btn-outline-primary d-md-none"
+            className="btn btn-outline-primary"
             onClick={toggleSidebar}
             aria-label={t("common.menu") || "Menú"}
           >
@@ -118,10 +95,7 @@ const HomeComponent = () => {
             >
               {userData?.name || "Usuario"}
             </button>
-            <ul
-              className="dropdown-menu dropdown-menu-end"
-              aria-labelledby="userDropdown"
-            >
+            <ul className="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
               <li>
                 <Link className="dropdown-item" to="/profile">
                   👤 {t("navbar.profile")}
@@ -132,9 +106,7 @@ const HomeComponent = () => {
                   ⚙️ {t("navbar.settings")}
                 </Link>
               </li>
-              <li>
-                <hr className="dropdown-divider" />
-              </li>
+              <li><hr className="dropdown-divider" /></li>
               <li>
                 <Link className="dropdown-item text-danger" to="/logout">
                   🚪 {t("navbar.logout")}
@@ -144,7 +116,7 @@ const HomeComponent = () => {
           </div>
         </nav>
 
-        <main className="p-4 main-content">
+        <main className="p-4">
           <Outlet />
         </main>
       </div>
