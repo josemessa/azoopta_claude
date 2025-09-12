@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import "./HomeComponent.css";
@@ -7,94 +7,111 @@ import { useSelector } from "react-redux";
 const HomeComponent = () => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-
   const { userData } = useSelector((state) => state.auth);
 
-  const toggleSidebar = () => setOpen(!open);
+  const toggleSidebar = () => setOpen((v) => !v);
+  const closeSidebar = () => setOpen(false);
+
+  // Bloquear scroll del body cuando el sidebar está abierto (móvil)
+  useEffect(() => {
+    if (open) {
+      document.documentElement.classList.add("no-scroll");
+      document.body.classList.add("no-scroll");
+    } else {
+      document.documentElement.classList.remove("no-scroll");
+      document.body.classList.remove("no-scroll");
+    }
+    return () => {
+      document.documentElement.classList.remove("no-scroll");
+      document.body.classList.remove("no-scroll");
+    };
+  }, [open]);
 
   return (
     <div id="home-wrapper" className="d-flex">
-      {/* Sidebar */}
-      <div
-        className={`bg-primary text-white p-3 vh-100 sidebar position-fixed top-0 start-0 ${
+      {/* SIDEBAR (overlay) */}
+      <aside
+        className={`app-sidebar bg-primary text-white p-3 ${
           open ? "show" : ""
         }`}
-        style={{ zIndex: 1050, width: 250, transition: "transform 0.3s" }}
+        role="navigation"
+        aria-hidden={!open}
       >
         <div className="d-flex align-items-center justify-content-between mb-3">
           <h4 className="m-0">{t("sidebar.title")}</h4>
           <button
             className="btn btn-outline-light d-md-none"
             onClick={toggleSidebar}
+            aria-label={t("common.close") || "Cerrar"}
           >
             ✕
           </button>
         </div>
+
         <nav className="nav flex-column">
           <Link
             to="/dashboard"
             className="nav-link text-white d-flex align-items-center gap-2"
-            onClick={() => setOpen(false)}
+            onClick={closeSidebar}
           >
-            <i className="fas fa-home"></i>
+            <i className="fas fa-home" />
             {t("sidebar.dashboard")}
           </Link>
           <Link
             to="/profile"
             className="nav-link text-white d-flex align-items-center gap-2"
-            onClick={() => setOpen(false)}
+            onClick={closeSidebar}
           >
-            <i className="fas fa-user"></i>
+            <i className="fas fa-user" />
             {t("sidebar.profile")}
           </Link>
           <Link
             to="/settings"
             className="nav-link text-white d-flex align-items-center gap-2"
-            onClick={() => setOpen(false)}
+            onClick={closeSidebar}
           >
-            <i className="fas fa-cog"></i>
+            <i className="fas fa-cog" />
             {t("sidebar.settings")}
           </Link>
           <Link
             to="/support"
             className="nav-link text-white d-flex align-items-center gap-2"
-            onClick={() => setOpen(false)}
+            onClick={closeSidebar}
           >
-            <i className="fas fa-life-ring"></i>
+            <i className="fas fa-life-ring" />
             {t("sidebar.support")}
           </Link>
           <Link
             to="/logout"
             className="nav-link text-white d-flex align-items-center gap-2"
-            onClick={() => setOpen(false)}
+            onClick={closeSidebar}
           >
-            <i className="fas fa-sign-out-alt"></i>
+            <i className="fas fa-sign-out-alt" />
             {t("sidebar.logout")}
           </Link>
         </nav>
-      </div>
+      </aside>
 
-      {/* Overlay */}
+      {/* BACKDROP */}
       {open && (
         <div
-          className="position-fixed top-0 start-0 w-100 h-100"
-          style={{ background: "rgba(0,0,0,0.4)", zIndex: 1040 }}
-          onClick={toggleSidebar}
+          className="app-backdrop"
+          onClick={closeSidebar}
+          aria-hidden="true"
         />
       )}
 
-      {/* Main content */}
-      <div className="flex-grow-1" style={{ width: "100%" }}>
-        <nav className="navbar navbar-light bg-light px-4 d-flex justify-content-between align-items-center">
-          {/* Botón hamburguesa */}
+      {/* TOPBAR + CONTENIDO */}
+      <div className="flex-grow-1 w-100">
+        <nav className="navbar navbar-light bg-light px-3 app-topbar">
           <button
             className="btn btn-outline-primary d-md-none"
             onClick={toggleSidebar}
+            aria-label={t("common.menu") || "Menú"}
           >
             ☰
           </button>
 
-          {/* Dropdown de usuario */}
           <div className="dropdown ms-auto">
             <button
               className="btn btn-outline-primary dropdown-toggle"
