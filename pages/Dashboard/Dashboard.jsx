@@ -243,7 +243,7 @@ const Dashboard = () => {
         <Col md={5}>
           <Card className="shadow-sm p-0">
             <Card.Header className="fw-semibold">
-              {t("dash.topViews", "Top por vistas")}
+              {t("dash.topViews", "Los mas vistos")}
             </Card.Header>
             <Card.Body>
               {top.length === 0 ? (

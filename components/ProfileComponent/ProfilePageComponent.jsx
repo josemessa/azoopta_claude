@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { Formik, Form, Field, useFormikContext } from "formik";
@@ -9,10 +9,14 @@ import { useNavigate } from "react-router-dom";
 import { GoogleMap, Marker } from "@react-google-maps/api";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 import { useToast } from "../../src/customHooks/useToast";
+import Loader from "../../common/Loader";
 
 const API = import.meta.env.VITE_API_URL;
 
-/* ---------- Helpers para Google address_components ---------- */
+/* ---------- Helpers ---------- */
+const pickAny = (obj, ...keys) =>
+  keys.reduce((acc, k) => (acc ?? obj?.[k]), undefined);
+
 const getComp = (acs, type) =>
   (acs || []).find((c) => (c.types || []).includes(type))?.long_name || "";
 
@@ -56,6 +60,7 @@ const InlineAddressAutocomplete = ({
       const lng = place.geometry.location.lng();
       const parsed = parseAddressComponents(place.address_components || []);
 
+      // canónico (snake_case)
       setFieldValue("full_address", place.formatted_address || "");
       setFieldValue("street", parsed.street || "");
       setFieldValue("street_number", parsed.street_number || "");
@@ -64,6 +69,11 @@ const InlineAddressAutocomplete = ({
       setFieldValue("province", parsed.province || "");
       setFieldValue("latitude", lat);
       setFieldValue("longitude", lng);
+
+      // compat camelCase (registro nuevo)
+      setFieldValue("fullAddress", place.formatted_address || "");
+      setFieldValue("streetNumber", parsed.street_number || "");
+      setFieldValue("postalCode", parsed.postal_code || "");
     };
 
     ac.addListener("place_changed", onChange);
@@ -85,7 +95,7 @@ const InlineAddressAutocomplete = ({
         type="text"
         className="form-control modern-input"
         placeholder="Escribe y elige una dirección…"
-        defaultValue={values.full_address || ""}
+        defaultValue={values.full_address || values.fullAddress || ""}
         autoComplete="off"
       />
     </div>
@@ -93,10 +103,11 @@ const InlineAddressAutocomplete = ({
 };
 
 const ProfilePage = () => {
-  const showToast = useToast(); 
-   const fetchJSON = useAuthFetchJSON(showToast);
+  const showToast = useToast();
+  const fetchJSON = useAuthFetchJSON(showToast);
   const { t } = useTranslation();
   const { userData } = useSelector((state) => state.auth);
+
   const [isEditing, setIsEditing] = useState(false);
   const [logo, setLogo] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -109,17 +120,24 @@ const ProfilePage = () => {
 
   useEffect(() => {
     if (userData?.logo && !userData.logo.startsWith("blob:")) {
-      setPreview(`${API}${userData.logo}`);
+      // si backend devuelve path absoluto, ajusta según necesites:
+      const url = userData.logo.startsWith("http")
+        ? userData.logo
+        : `${API}${userData.logo}`;
+      setPreview(url);
     } else {
       setPreview(null);
     }
   }, [userData]);
 
-  if (!userData) return  <Loader
-      show={true}
-      logo="/images/mi-logo.png"
-      text={t("profile.loading")}
-    />;
+  if (!userData)
+    return (
+      <Loader
+        show={true}
+        logo="/images/mi-logo.png"
+        text={t("profile.loading")}
+      />
+    );
 
   // Coordenadas iniciales (GeoJSON: [lng, lat])
   const initialLat = userData?.location?.coordinates?.[1] ?? 40.4168;
@@ -130,31 +148,35 @@ const ProfilePage = () => {
     []
   );
 
-  // 🔹 Campos + description
+  // Campos (nombre canónico + alias para leer)
   const fields = [
-    { name: "agency_type", label: t("profile.agency_type") },
-    { name: "name", label: t("profile.name") },
+    { name: "agency_type", alts: ["destination"], label: t("profile.agency_type") },
+    { name: "name", alts: ["companyName"], label: t("profile.name") },
     { name: "cif", label: t("profile.cif"), readOnly: true },
-    { name: "social_name", label: t("profile.social_name"), readOnly: true },
-    { name: "email", label: t("profile.email") },
-    { name: "phone", label: t("profile.phone") },
+    { name: "social_name", alts: ["socialReason"], label: t("profile.social_name"), readOnly: true },
+    { name: "email", alts: ["entityEmail"], label: t("profile.email") },
+    { name: "phone", alts: ["entityPhone"], label: t("profile.phone") },
     { name: "street", label: t("profile.street"), readOnly: true },
-    { name: "street_number", label: t("profile.street_number"), readOnly: true },
-    { name: "postal_code", label: t("profile.postal_code"), readOnly: true },
+    { name: "street_number", alts: ["streetNumber"], label: t("profile.street_number"), readOnly: true },
+    { name: "postal_code", alts: ["postalCode"], label: t("profile.postal_code"), readOnly: true },
     { name: "city", label: t("profile.city"), readOnly: true },
     { name: "province", label: t("profile.province"), readOnly: true },
-    { name: "description", label: t("profile.description") }, // 👈 NUEVO
+    { name: "description", label: t("profile.description") },
   ];
 
   const initialValues = fields.reduce(
-    (acc, field) => {
-      acc[field.name] = userData[field.name] ?? "";
+    (acc, f) => {
+      acc[f.name] = pickAny(userData, f.name, ...(f.alts || [])) ?? "";
       return acc;
     },
     {
-      full_address: userData.full_address || "",
-      latitude: initialLat,
-      longitude: initialLng,
+      full_address: pickAny(userData, "full_address", "fullAddress") || "",
+      latitude: userData?.location?.coordinates?.[1] ?? initialLat,
+      longitude: userData?.location?.coordinates?.[0] ?? initialLng,
+      // compat camel
+      fullAddress: pickAny(userData, "fullAddress", "full_address") || "",
+      streetNumber: pickAny(userData, "streetNumber", "street_number") || "",
+      postalCode: pickAny(userData, "postalCode", "postal_code") || "",
     }
   );
 
@@ -180,7 +202,7 @@ const ProfilePage = () => {
 
       {/* Card principal */}
       <div className="card border-0 shadow-modern rounded-4 overflow-hidden">
-        {/* Cabecera con avatar y texto truncable */}
+        {/* Cabecera con avatar */}
         <div className="card-header bg-gradient-soft py-3">
           <div className="d-flex align-items-center gap-3 flex-wrap">
             <div className="avatar-wrap mx-auto mx-md-0">
@@ -214,45 +236,63 @@ const ProfilePage = () => {
             initialValues={initialValues}
             onSubmit={async (values) => {
               try {
-                const formData = new FormData();
-                Object.entries(values).forEach(([k, v]) =>
-                  formData.append(k, v ?? "")
-                );
-                if (logo) formData.append("logo", logo);
+                // Payload robusto: envía canónico + compat camelCase
+                const payload = {
+                  // canónicos
+                  agency_type: values.agency_type || values.destination || "",
+                  name: values.name || values.companyName || "",
+                  social_name: values.social_name || values.socialReason || "",
+                  email: values.email || values.entityEmail || "",
+                  phone: values.phone || values.entityPhone || "",
+                  description: values.description || "",
 
-                const response = await fetchJSON(
-                  `${API}/entity/update/${userData._id}`,
-                  {
-                    method: "PUT",
-                    headers: {
-                      Authorization: `Bearer ${localStorage.getItem("token")}`,
-                    },
-                    body: formData,
-                  }
-                );
+                  street: values.street || "",
+                  street_number: values.street_number || values.streetNumber || "",
+                  postal_code: values.postal_code || values.postalCode || "",
+                  city: values.city || "",
+                  province: values.province || "",
+                  full_address: values.full_address || values.fullAddress || "",
+                  latitude: values.latitude,
+                  longitude: values.longitude,
 
-                if (!response.ok) throw new Error("Error al actualizar");
+                  // compat camel (mientras unificas backend)
+                  destination: values.agency_type || values.destination || "",
+                  companyName: values.name || values.companyName || "",
+                  socialReason: values.social_name || values.socialReason || "",
+                  entityEmail: values.email || values.entityEmail || "",
+                  entityPhone: values.phone || values.entityPhone || "",
+                  fullAddress: values.full_address || values.fullAddress || "",
+                  streetNumber: values.street_number || values.streetNumber || "",
+                  postalCode: values.postal_code || values.postalCode || "",
+                };
 
-                const result = await response.json();
-                const newToken = response.headers.get("refresh-short-token");
+                const res = await fetchJSON(`${API}/entity/update/${userData._id}`, {
+                  method: "PUT",
+                  body: payload, // useAuthFetchJSON serializa JSON
+                });
+
+                const newToken =
+                  res?.token || res?.token_refresh || localStorage.getItem("token");
                 if (newToken) localStorage.setItem("token", newToken);
-                localStorage.setItem("authData", JSON.stringify(result.data));
 
-                dispatch(
-                  loginSuccess({
-                    entity: result.data,
-                    token: newToken,
-                  })
-                );
+                if (res?.data) {
+                  localStorage.setItem("authData", JSON.stringify(res.data));
+                  dispatch(
+                    loginSuccess({
+                      entity: res.data,
+                      token: newToken,
+                    })
+                  );
+                }
+
                 setIsEditing(false);
-                setSuccessMessage("Los cambios se han guardado correctamente.");
-                setTimeout(() => {
-                  setSuccessMessage("");
-                  navigate("/profile");
-                }, 1500);
+                setSuccessMessage(
+                  t("profile.saved_ok") || "Los cambios se han guardado correctamente."
+                );
+                setTimeout(() => setSuccessMessage(""), 1500);
               } catch (err) {
                 console.error("Error en la actualización:", err);
-                alert("Hubo un error al guardar los datos.");
+                alert(t("profile.save_error") || "Hubo un error al guardar los datos.");
               }
             }}
           >
@@ -274,7 +314,6 @@ const ProfilePage = () => {
                             {t("profile.org_data", "Datos de la entidad")}
                           </h5>
 
-                          {/* Campos */}
                           <div className="row g-3">
                             {fields.map((field) => (
                               <div
@@ -381,16 +420,12 @@ const ProfilePage = () => {
                             {isGeocoding ? (
                               <>
                                 <span className="spinner-border spinner-border-sm me-2" />
-                                {t("profile.geocoding") ||
-                                  "Actualizando dirección…"}
+                                {t("profile.geocoding") || "Actualizando dirección…"}
                               </>
                             ) : (
                               values.full_address ||
-                              `${values.street || ""} ${
-                                values.street_number || ""
-                              }, ${values.postal_code || ""} ${
-                                values.city || ""
-                              }`
+                              values.fullAddress ||
+                              `${values.street || ""} ${values.street_number || values.streetNumber || ""}, ${values.postal_code || values.postalCode || ""} ${values.city || ""}`
                             )}
                           </small>
 
@@ -400,10 +435,14 @@ const ProfilePage = () => {
                             </div>
                           )}
 
-                          {/* Hidden fields */}
+                          {/* Hidden fields canónicos */}
                           <Field type="hidden" name="full_address" />
                           <Field type="hidden" name="latitude" />
                           <Field type="hidden" name="longitude" />
+                          {/* Compat camel */}
+                          <Field type="hidden" name="fullAddress" />
+                          <Field type="hidden" name="streetNumber" />
+                          <Field type="hidden" name="postalCode" />
                         </div>
                       </div>
 
@@ -419,26 +458,29 @@ const ProfilePage = () => {
                             className="btn btn-outline-secondary w-100 w-md-auto"
                             onClick={() => {
                               setIsEditing(false);
-                              setFieldValue("latitude", initialLat);
-                              setFieldValue("longitude", initialLng);
+                              setFieldValue(
+                                "latitude",
+                                userData?.location?.coordinates?.[1] ?? initialLat
+                              );
+                              setFieldValue(
+                                "longitude",
+                                userData?.location?.coordinates?.[0] ?? initialLng
+                              );
                               setFieldValue(
                                 "full_address",
-                                userData.full_address || ""
+                                pickAny(userData, "full_address", "fullAddress") || ""
                               );
                               setFieldValue("street", userData.street || "");
                               setFieldValue(
                                 "street_number",
-                                userData.street_number || ""
+                                pickAny(userData, "street_number", "streetNumber") || ""
                               );
                               setFieldValue(
                                 "postal_code",
-                                userData.postal_code || ""
+                                pickAny(userData, "postal_code", "postalCode") || ""
                               );
                               setFieldValue("city", userData.city || "");
-                              setFieldValue(
-                                "province",
-                                userData.province || ""
-                              );
+                              setFieldValue("province", userData.province || "");
                               setFieldValue(
                                 "description",
                                 userData.description || ""
@@ -489,9 +531,7 @@ const ProfilePage = () => {
                                   img.src = objectUrl;
                                   img.onload = () => {
                                     if (img.width > 5000 || img.height > 5000) {
-                                      alert(
-                                        "La imagen debe tener 5000x5000 píxeles o menos."
-                                      );
+                                      alert("La imagen debe tener 5000x5000 píxeles o menos.");
                                       e.target.value = null;
                                       URL.revokeObjectURL(objectUrl);
                                     } else {
@@ -507,10 +547,7 @@ const ProfilePage = () => {
                                   src={preview}
                                   alt="Preview"
                                   className="img-thumbnail mt-3 shadow-sm mx-auto"
-                                  style={{
-                                    maxWidth: 220,
-                                    maxHeight: 220,
-                                  }}
+                                  style={{ maxWidth: 220, maxHeight: 220 }}
                                 />
                               )}
                             </>
@@ -529,7 +566,7 @@ const ProfilePage = () => {
                     </div>
                   </div>
 
-                  {/* Idiomas (full width) */}
+                  {/* Idiomas */}
                   <div className="mt-4">
                     <LanguageSelector />
                   </div>

@@ -10,7 +10,7 @@ const Loader = ({ show = true, logo = "/icon512.png", text = "Cargando..." }) =>
           <img src={logo} alt="Logo" className="loader-logo" />
           <div className="loader-spinner"></div>
         </div>
-        <p className="loader-text">{text}</p>
+        {/* <p className="loader-text">{text}</p> */}
       </div>
     </div>
   );
