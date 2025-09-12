@@ -48,7 +48,7 @@ const PrivateLayout = () => {
 
         {/* Navbar sticky con z-index controlado */}
         <nav
-          className="navbar navbar-light bg-light px-4 shadow-sm d-flex justify-content-between align-items-center sticky-top app-navbar-fixed"
+          className="navbar navbar-light bg-none px-4 shadow-sm d-flex justify-content-between align-items-center sticky-top app-navbar-fixed"
           style={{ top: 0 }} // sticky-top ya lo hace, por claridad
         >
           <div className="dropdown ms-auto">

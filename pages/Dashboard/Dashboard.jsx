@@ -93,7 +93,7 @@ const Dashboard = () => {
   return (
     <div className="container-fluid">
       {/* Header del refugio */}
-      <div className="dd-flex d-md-none align-items-center gap-3 mb-3">
+      <div className="d-flex d-md-none align-items-center gap-3 mb-3 mt-3">
         <img
           src={logoUrl}
           alt="Logo refugio"
