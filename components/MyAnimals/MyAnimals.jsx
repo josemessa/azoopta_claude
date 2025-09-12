@@ -17,7 +17,7 @@ import { useSelector } from "react-redux";
 import notfound from "../../src/assets/notfound.png";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 import { useToast } from "../../src/customHooks/useToast";
-
+import Loader from "../../common/Loader";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -104,7 +104,7 @@ const MyAnimals = () => {
   const lang = useSelector((state) => state.language?.lang || "es");
   const { userData } = useSelector((state) => state.auth || {});
   const showToast = useToast();
-    const fetchJSON = useAuthFetchJSON(showToast);
+  const fetchJSON = useAuthFetchJSON(showToast);
 
   // shelter id robusto
   const payload = getTokenPayload();
@@ -314,7 +314,6 @@ const MyAnimals = () => {
 
   return (
     <div className="container-fluid px-0">
-      
       {/* BARRA DE FILTROS */}
       <div className="filters-sticky">
         <div className="bg-primary text-white p-2 shadow-sm rounded-2">
@@ -484,7 +483,11 @@ const MyAnimals = () => {
       <div className="d-flex align-items-center justify-content-between mt-2 px-3">
         <div className="text-muted small">
           {loading ? (
-            t("common.loading") || "Cargando..."
+            <Loader
+              show={true}
+              logo="/icon512.png"
+              text={t("profile.loading")}
+            />
           ) : totalItems != null ? (
             <>
               {t("common.showing", "Mostrando")} {animals.length ? startIdx : 0}
@@ -520,7 +523,11 @@ const MyAnimals = () => {
               size="lg"
             >
               <span className="visually-hidden">
-                {t("common.loading") || "Cargando..."}
+                <Loader
+                  show={true}
+                  logo="/icon512.png"
+                  text={t("profile.loading")}
+                />
               </span>
             </Spinner>
           </div>
@@ -532,7 +539,6 @@ const MyAnimals = () => {
                   src={notfound}
                   alt="No animals found"
                   className="mb-3 rounded notfound-img"
-                   
                 />
                 <h5 className="text-center text-muted">
                   {t("filters.noResults") ||

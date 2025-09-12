@@ -16,6 +16,7 @@ import { useSelector } from "react-redux";
 import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
 import customMarkerIcon from "../../src/assets/marker.png";
 import FavIcon from "../../common/FavIcon";
+import Loader from "../../common/Loader";
 
 const API = import.meta.env.VITE_API_URL;
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
@@ -119,7 +120,7 @@ const GoogleMapWrapper = ({ coords, shelter, t }) => {
   if (!isLoaded) {
     return (
       <div className="d-flex justify-content-center align-items-center h-100">
-        <span>{t("common.loading") || "Cargando mapa..."}</span>
+        <Loader show={true} logo="/icon512.png" text={t("profile.loading")} />
       </div>
     );
   }
@@ -277,7 +278,10 @@ const PetDetails = () => {
   }, [id, t, isEntity, userShelterId]);
 
   // --- early returns
-  if (loading) return <p className="text-center my-5">{t("common.loading")}</p>;
+  if (loading)
+    return (
+      <Loader show={true} logo="/icon512.png" text={t("profile.loading")} />
+    );
   if (error || !pet)
     return <p className="text-center my-5">{t("pet.notFound")}</p>;
 
@@ -599,18 +603,18 @@ const PetDetails = () => {
                   <FavIcon filled={isFavorite} size={18} />
                 </button>
               )}
+              {canEdit && (
+                <li className="pt-2 d-flex justify-content-start align-items-center border-top mt-2">
+                  <div>
+                    <i className="fa fa-eye me-2 text-secondary"></i>
+                    {t("pet.views") || "Visitas"}
+                  </div>
+                  <span className="badge bg-info text-dark">
+                    {pet?.views ?? 0}
+                  </span>
+                </li>
+              )}
             </Card.Title>
-            {canEdit && (
-              <li className="pt-2 d-flex justify-content-start align-items-center border-top mt-2">
-                <div>
-                  <i className="fa fa-eye me-2 text-secondary"></i>
-                  {t("pet.views") || "Visitas"}
-                </div>
-                <span className="badge bg-info text-dark">
-                  {pet?.views ?? 0}
-                </span>
-              </li>
-            )}
             <div className="d-flex flex-wrap justify-content-center gap-2 mb-3">
               {canEdit ? (
                 <Badge bg={ui.bs}>{statusText}</Badge>

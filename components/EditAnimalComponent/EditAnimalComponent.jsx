@@ -14,6 +14,7 @@ import { useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 import { useToast } from "../../src/customHooks/useToast";
+import Loader from "../../common/Loader";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -1237,7 +1238,11 @@ const EditAnimalComponent = () => {
               className="mb-3"
             >
               <span className="visually-hidden">
-                {t("common.loading", { defaultValue: "Cargando..." })}
+                <Loader
+                  show={true}
+                  logo="/icon512.png"
+                  text={t("profile.loading")}
+                />
               </span>
             </Spinner>
             <div>

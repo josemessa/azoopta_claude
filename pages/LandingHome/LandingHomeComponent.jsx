@@ -22,6 +22,7 @@ import notfound from "../../src/assets/notfound.png";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 import { useToast } from "../../src/customHooks/useToast";
 import FavIcon from "../../common/FavIcon";
+import Loader from "../../common/Loader";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -688,18 +689,11 @@ const LandingHome = () => {
         {/* Resultados */}
         <div className="row g-3 mt-3">
           {loading ? (
-            <div className="col-12 d-flex justify-content-center align-items-center py-5">
-              <Spinner
-                animation="border"
-                role="status"
-                variant="primary"
-                size="lg"
-              >
-                <span className="visually-hidden">
-                  {t("loading.searching")}
-                </span>
-              </Spinner>
-            </div>
+             <Loader
+      show={true}
+      logo="/icon512.png"
+      text={t("profile.loading")}
+    />
           ) : animals.length === 0 ? (
             <div className="col-12 d-flex flex-column align-items-center justify-content-center py-5">
               <img

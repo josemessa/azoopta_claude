@@ -115,7 +115,11 @@ const ProfilePage = () => {
     }
   }, [userData]);
 
-  if (!userData) return <p>{t("profile.loading")}</p>;
+  if (!userData) return  <Loader
+      show={true}
+      logo="/images/mi-logo.png"
+      text={t("profile.loading")}
+    />;
 
   // Coordenadas iniciales (GeoJSON: [lng, lat])
   const initialLat = userData?.location?.coordinates?.[1] ?? 40.4168;
