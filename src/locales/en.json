@@ -261,7 +261,8 @@
     "city": "City",
     "province": "Province",
     "logo_label": "Representative Logo",
-    "location": "Location"
+    "location": "Location",
+    "description": "Description"
   },
   "stats": {
     "title": "  Highlighted Data",

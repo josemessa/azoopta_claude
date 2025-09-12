@@ -4,7 +4,6 @@ import {
   Row,
   Col,
   Spinner,
-  Table,
   Badge,
   ListGroup,
 } from "react-bootstrap";
@@ -84,8 +83,28 @@ const Dashboard = () => {
     );
   }
 
+  // Construimos logo del refugio (si existe en userData)
+  const logoUrl = userData?.logo
+    ? userData.logo.startsWith("http")
+      ? userData.logo
+      : `${API}${userData.logo}`
+    : "/icon512.png"; // fallback logo
+
   return (
     <div className="container-fluid">
+      {/* Header del refugio */}
+      <div className="dd-flex d-md-none align-items-center gap-3 mb-3">
+        <img
+          src={logoUrl}
+          alt="Logo refugio"
+          className="rounded border"
+          style={{ width: 80, height: 80, objectFit: "contain", background: "#fff" }}
+        />
+        <div>
+          <h2 className="mb-0 fw-bold">{userData?.name || t("profile.title", "Refugio")}</h2>        
+        </div>
+      </div>
+
       {/* Cards */}
       <Row className="g-3 my-2">
         <Col md={3} xs={6}>

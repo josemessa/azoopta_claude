@@ -15,7 +15,7 @@ const API = import.meta.env.VITE_API_URL;
 
 /* ---------- Helpers ---------- */
 const pickAny = (obj, ...keys) =>
-  keys.reduce((acc, k) => (acc ?? obj?.[k]), undefined);
+  keys.reduce((acc, k) => acc ?? obj?.[k], undefined);
 
 const getComp = (acs, type) =>
   (acs || []).find((c) => (c.types || []).includes(type))?.long_name || "";
@@ -150,15 +150,34 @@ const ProfilePage = () => {
 
   // Campos (nombre canónico + alias para leer)
   const fields = [
-    { name: "agency_type", alts: ["destination"], label: t("profile.agency_type") },
+    {
+      name: "agency_type",
+      alts: ["destination"],
+      label: t("profile.agency_type"),
+    },
     { name: "name", alts: ["companyName"], label: t("profile.name") },
     { name: "cif", label: t("profile.cif"), readOnly: true },
-    { name: "social_name", alts: ["socialReason"], label: t("profile.social_name"), readOnly: true },
+    {
+      name: "social_name",
+      alts: ["socialReason"],
+      label: t("profile.social_name"),
+      readOnly: true,
+    },
     { name: "email", alts: ["entityEmail"], label: t("profile.email") },
     { name: "phone", alts: ["entityPhone"], label: t("profile.phone") },
     { name: "street", label: t("profile.street"), readOnly: true },
-    { name: "street_number", alts: ["streetNumber"], label: t("profile.street_number"), readOnly: true },
-    { name: "postal_code", alts: ["postalCode"], label: t("profile.postal_code"), readOnly: true },
+    {
+      name: "street_number",
+      alts: ["streetNumber"],
+      label: t("profile.street_number"),
+      readOnly: true,
+    },
+    {
+      name: "postal_code",
+      alts: ["postalCode"],
+      label: t("profile.postal_code"),
+      readOnly: true,
+    },
     { name: "city", label: t("profile.city"), readOnly: true },
     { name: "province", label: t("profile.province"), readOnly: true },
     { name: "description", label: t("profile.description") },
@@ -247,7 +266,8 @@ const ProfilePage = () => {
                   description: values.description || "",
 
                   street: values.street || "",
-                  street_number: values.street_number || values.streetNumber || "",
+                  street_number:
+                    values.street_number || values.streetNumber || "",
                   postal_code: values.postal_code || values.postalCode || "",
                   city: values.city || "",
                   province: values.province || "",
@@ -262,17 +282,23 @@ const ProfilePage = () => {
                   entityEmail: values.email || values.entityEmail || "",
                   entityPhone: values.phone || values.entityPhone || "",
                   fullAddress: values.full_address || values.fullAddress || "",
-                  streetNumber: values.street_number || values.streetNumber || "",
+                  streetNumber:
+                    values.street_number || values.streetNumber || "",
                   postalCode: values.postal_code || values.postalCode || "",
                 };
 
-                const res = await fetchJSON(`${API}/entity/update/${userData._id}`, {
-                  method: "PUT",
-                  body: payload, // useAuthFetchJSON serializa JSON
-                });
+                const res = await fetchJSON(
+                  `${API}/entity/update/${userData._id}`,
+                  {
+                    method: "PUT",
+                    body: payload, // useAuthFetchJSON serializa JSON
+                  }
+                );
 
                 const newToken =
-                  res?.token || res?.token_refresh || localStorage.getItem("token");
+                  res?.token ||
+                  res?.token_refresh ||
+                  localStorage.getItem("token");
                 if (newToken) localStorage.setItem("token", newToken);
 
                 if (res?.data) {
@@ -287,12 +313,16 @@ const ProfilePage = () => {
 
                 setIsEditing(false);
                 setSuccessMessage(
-                  t("profile.saved_ok") || "Los cambios se han guardado correctamente."
+                  t("profile.saved_ok") ||
+                    "Los cambios se han guardado correctamente."
                 );
                 setTimeout(() => setSuccessMessage(""), 1500);
               } catch (err) {
                 console.error("Error en la actualización:", err);
-                alert(t("profile.save_error") || "Hubo un error al guardar los datos.");
+                alert(
+                  t("profile.save_error") ||
+                    "Hubo un error al guardar los datos."
+                );
               }
             }}
           >
@@ -395,7 +425,7 @@ const ProfilePage = () => {
                       </div>
 
                       {/* Ubicación */}
-                      <div className="card section-card mt-3">
+                      <div className="card  mt-3 p-0">
                         <div className="card-body">
                           <h5 className="section-title d-flex align-items-center gap-2">
                             <i className="fa fa-location-dot text-primary"></i>
@@ -410,6 +440,9 @@ const ProfilePage = () => {
                               options={{
                                 disableDefaultUI: true,
                                 zoomControl: true,
+                                draggable: false, // No se puede arrastrar
+                                scrollwheel: false, // No zoom con la rueda del ratón
+                                disableDoubleClickZoom: true, // No zoom al hacer doble clic
                               }}
                             >
                               <Marker position={center} draggable={false} />
@@ -420,12 +453,19 @@ const ProfilePage = () => {
                             {isGeocoding ? (
                               <>
                                 <span className="spinner-border spinner-border-sm me-2" />
-                                {t("profile.geocoding") || "Actualizando dirección…"}
+                                {t("profile.geocoding") ||
+                                  "Actualizando dirección…"}
                               </>
                             ) : (
                               values.full_address ||
                               values.fullAddress ||
-                              `${values.street || ""} ${values.street_number || values.streetNumber || ""}, ${values.postal_code || values.postalCode || ""} ${values.city || ""}`
+                              `${values.street || ""} ${
+                                values.street_number ||
+                                values.streetNumber ||
+                                ""
+                              }, ${
+                                values.postal_code || values.postalCode || ""
+                              } ${values.city || ""}`
                             )}
                           </small>
 
@@ -449,7 +489,10 @@ const ProfilePage = () => {
                       {/* Botonera */}
                       {isEditing && (
                         <div className="d-flex flex-column flex-md-row gap-2 mt-3">
-                          <button type="submit" className="btn btn-primary w-100 w-md-auto">
+                          <button
+                            type="submit"
+                            className="btn btn-primary w-100 w-md-auto"
+                          >
                             <i className="fa fa-save me-2"></i>
                             {t("profile.save_changes")}
                           </button>
@@ -460,27 +503,44 @@ const ProfilePage = () => {
                               setIsEditing(false);
                               setFieldValue(
                                 "latitude",
-                                userData?.location?.coordinates?.[1] ?? initialLat
+                                userData?.location?.coordinates?.[1] ??
+                                  initialLat
                               );
                               setFieldValue(
                                 "longitude",
-                                userData?.location?.coordinates?.[0] ?? initialLng
+                                userData?.location?.coordinates?.[0] ??
+                                  initialLng
                               );
                               setFieldValue(
                                 "full_address",
-                                pickAny(userData, "full_address", "fullAddress") || ""
+                                pickAny(
+                                  userData,
+                                  "full_address",
+                                  "fullAddress"
+                                ) || ""
                               );
                               setFieldValue("street", userData.street || "");
                               setFieldValue(
                                 "street_number",
-                                pickAny(userData, "street_number", "streetNumber") || ""
+                                pickAny(
+                                  userData,
+                                  "street_number",
+                                  "streetNumber"
+                                ) || ""
                               );
                               setFieldValue(
                                 "postal_code",
-                                pickAny(userData, "postal_code", "postalCode") || ""
+                                pickAny(
+                                  userData,
+                                  "postal_code",
+                                  "postalCode"
+                                ) || ""
                               );
                               setFieldValue("city", userData.city || "");
-                              setFieldValue("province", userData.province || "");
+                              setFieldValue(
+                                "province",
+                                userData.province || ""
+                              );
                               setFieldValue(
                                 "description",
                                 userData.description || ""
@@ -531,7 +591,9 @@ const ProfilePage = () => {
                                   img.src = objectUrl;
                                   img.onload = () => {
                                     if (img.width > 5000 || img.height > 5000) {
-                                      alert("La imagen debe tener 5000x5000 píxeles o menos.");
+                                      alert(
+                                        "La imagen debe tener 5000x5000 píxeles o menos."
+                                      );
                                       e.target.value = null;
                                       URL.revokeObjectURL(objectUrl);
                                     } else {

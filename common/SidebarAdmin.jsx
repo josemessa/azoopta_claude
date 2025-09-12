@@ -129,7 +129,7 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
           )}
 
           <Link
-            to="/main"
+            to="/dashboard"
             className={`nav-link text-white d-flex align-items-center ${
               collapsed ? "justify-content-center" : "gap-2"
             }`}

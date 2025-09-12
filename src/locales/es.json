@@ -141,7 +141,8 @@
     "city": "Ciudad",
     "province": "Provincia",
     "logo_label": "Logo representativo",
-    "location": "Ubicación"
+    "location": "Ubicación",
+    "description": "Descripción"
   },
   "animals": {
     "add_new": "Añadir nuevo animal",
