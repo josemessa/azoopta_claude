@@ -29,7 +29,7 @@ const HomeComponent = () => {
 
   return (
     <div id="home-wrapper" className="d-flex">
-      {/* SIDEBAR (overlay) */}
+      {/* SIDEBAR (overlay en móvil) */}
       <aside
         className={`app-sidebar bg-primary text-white p-3 ${
           open ? "show" : ""
@@ -94,16 +94,12 @@ const HomeComponent = () => {
 
       {/* BACKDROP */}
       {open && (
-        <div
-          className="app-backdrop"
-          onClick={closeSidebar}
-          aria-hidden="true"
-        />
+        <div className="app-backdrop" onClick={closeSidebar} aria-hidden="true" />
       )}
 
       {/* TOPBAR + CONTENIDO */}
       <div className="flex-grow-1 w-100">
-        <nav className="navbar navbar-light bg-light px-3 app-topbar">
+        <nav className="navbar navbar-light bg-light px-3 app-topbar fixed-top-custom">
           <button
             className="btn btn-outline-primary d-md-none"
             onClick={toggleSidebar}
@@ -148,7 +144,7 @@ const HomeComponent = () => {
           </div>
         </nav>
 
-        <main className="p-4">
+        <main className="p-4 main-content">
           <Outlet />
         </main>
       </div>
