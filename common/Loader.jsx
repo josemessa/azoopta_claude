@@ -6,8 +6,10 @@ const Loader = ({ show = true, logo = "/icon512.png", text = "Cargando..." }) =>
   return (
     <div className="loader-overlay">
       <div className="loader-content">
-        <img src={logo} alt="Logo" className="loader-logo" />
-        <div className="loader-spinner"></div>
+        <div className="loader-circle">
+          <img src={logo} alt="Logo" className="loader-logo" />
+          <div className="loader-spinner"></div>
+        </div>
         <p className="loader-text">{text}</p>
       </div>
     </div>
