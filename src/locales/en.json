@@ -65,8 +65,8 @@
     "staff_size": "Number of agents",
     "has_vet": "Do you have a veterinarian?",
     "success_message": "Registration completed successfully! You will be redirected in a few seconds...",
-     "address_autocomplete": "Start typing your address and select",
-     "address_section": "Address",
+    "address_autocomplete": "Start typing your address and select",
+    "address_section": "Address",
     "yes": "Yes",
     "no": "No",
     "address": "Address",
@@ -93,7 +93,7 @@
       "required": "This field is required",
       "required_street": "Street is required",
       "required_city": "City is required",
-      "required_province": "Province is required",  
+      "required_province": "Province is required",
       "invalid_address": "Invalid address. Please select one of the suggested options",
       "email_in_use": "Email is already in use",
 
@@ -407,14 +407,14 @@
     "remove": "Remove from favorites"
   },
   "camera": {
-  "title": "Take Photo",
-  "hint": "Tip: Keep the animal centered. The image will be saved in 1:1 ratio to fit the cards.",
-  "open_error": "Could not open the camera. Try the Take Photo (native) button or check your permissions.",
-  "capture": "Capture",
-  "takePhotoNative": "Take Photo",
-  "openCameraInApp": "Open Camera"
-},
- "adopt": {
+    "title": "Take Photo",
+    "hint": "Tip: Keep the animal centered. The image will be saved in 1:1 ratio to fit the cards.",
+    "open_error": "Could not open the camera. Try the Take Photo (native) button or check your permissions.",
+    "capture": "Capture",
+    "takePhotoNative": "Take Photo",
+    "openCameraInApp": "Open Camera"
+  },
+  "adopt": {
     "title": "Adoption request",
     "full_name": "Full name",
     "full_name_ph": "Your first and last name",
@@ -427,6 +427,9 @@
     "send": "Send request",
     "success": "Request sent. The shelter will contact you soon.",
     "error": "Could not send the request. Please try again.",
+    "requests": "Adoption requests",
+    "total": "Total requests",
+
     "errors": {
       "full_name": "Please enter your full name",
       "email": "Invalid email",

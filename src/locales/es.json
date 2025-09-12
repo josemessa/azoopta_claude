@@ -428,6 +428,8 @@
     "send": "Enviar solicitud",
     "success": "Solicitud enviada. El refugio se pondrá en contacto contigo.",
     "error": "No se pudo enviar la solicitud. Inténtalo de nuevo.",
+    "requests": "Solicitudes de adopción",
+    "total": "Total de solicitudes",
     "errors": {
       "full_name": "Indica tu nombre completo",
       "email": "Email no válido",

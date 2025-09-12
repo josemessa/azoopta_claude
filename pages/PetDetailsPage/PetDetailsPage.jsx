@@ -96,6 +96,15 @@ const STATUS_TKEY = {
   [STATUS.ADOPTED]: "animals.status.adopted",
   [STATUS.MEDICAL]: "animals.status.medical",
 };
+const ADOPT_STATUS_LABELS = (t) => ({
+  new: t("adopt.status.new", "Nuevas"),
+  viewed: t("adopt.status.viewed", "Vistas"),
+  in_progress: t("adopt.status.in_progress", "En curso"),
+  attended: t("adopt.status.attended", "Atendidas"),
+  rejected: t("adopt.status.rejected", "Rechazadas"),
+  archived: t("adopt.status.archived", "Archivadas"),
+  closed: t("adopt.status.closed", "Cerradas"),
+});
 
 const getStatusUI = (s) => {
   switch (Number(s)) {
@@ -211,6 +220,10 @@ const PetDetails = () => {
   const [adoptErrors, setAdoptErrors] = useState({});
   const [adoptGeneralError, setAdoptGeneralError] = useState("");
   const [adoptSuccess, setAdoptSuccess] = useState("");
+  const [adoptStats, setAdoptStats] = useState({
+    total: null,
+    byStatus: null,
+  });
 
   // --- derivados
   const token = localStorage.getItem("token") || "";
@@ -244,17 +257,20 @@ const PetDetails = () => {
     (async () => {
       try {
         setLoading(true);
+
         const extraRoleHeaders = isEntity
           ? {
               "x-client-role": "entity",
-              "x-entity-id": String(userShelterId || ""),
+              "x-shelter-id": String(userShelterId || ""),
             }
           : {};
+
         const url = `${API}/animals/${id}${isEntity ? "?as=entity" : ""}`;
 
         const res = await fetch(url, {
           headers: {
             "Content-Type": "application/json",
+            Accept: "application/json",
             ...authHeaders(),
             ...extraRoleHeaders,
           },
@@ -262,8 +278,25 @@ const PetDetails = () => {
 
         if (!res.ok) throw new Error(String(res.status));
         const data = await res.json();
+
         if (!abort) {
-          setPet(data?.data || data);
+          const payload = data?.data || data;
+
+          // ⬇️ Guarda el animal
+          setPet(payload);
+
+          // ⬇️ Guarda estadísticas si vienen del backend (solo entity dueño)
+          setAdoptStats?.({
+            total:
+              data?.adoption_requests_count ??
+              payload?.adoption_requests_count ??
+              null,
+            byStatus:
+              data?.adoption_requests_by_status ??
+              payload?.adoption_requests_by_status ??
+              null,
+          });
+
           setError("");
         }
       } catch (e) {
@@ -272,6 +305,7 @@ const PetDetails = () => {
         if (!abort) setLoading(false);
       }
     })();
+
     return () => {
       abort = true;
     };
@@ -582,7 +616,7 @@ const PetDetails = () => {
         </Col>
 
         {/* Información */}
-        <Col md={6}>
+        <Col md={6} >
           <Card.Body>
             <Card.Title className="mb-3 text-center fs-3 fw-bold d-flex justify-content-center align-items-center gap-3">
               {cap1(name, lang === "en" ? "en-US" : "es-ES")}
@@ -603,18 +637,8 @@ const PetDetails = () => {
                   <FavIcon filled={isFavorite} size={18} />
                 </button>
               )}
-              {canEdit && (
-                <li className="pt-2 d-flex justify-content-start align-items-center border-top mt-2">
-                  <div>
-                    <i className="fa fa-eye me-2 text-secondary"></i>
-                    {t("pet.views") || "Visitas"}
-                  </div>
-                  <span className="badge bg-info text-dark">
-                    {pet?.views ?? 0}
-                  </span>
-                </li>
-              )}
             </Card.Title>
+
             <div className="d-flex flex-wrap justify-content-center gap-2 mb-3">
               {canEdit ? (
                 <Badge bg={ui.bs}>{statusText}</Badge>
@@ -642,6 +666,61 @@ const PetDetails = () => {
                 <Badge bg="danger">{t("pet.specialNeedsBadge")}</Badge>
               )}
             </div>
+            {canEdit && (
+              <div className="d-flex justify-content-center my-3">
+                <div className="alert alert-primary d-flex align-items-center gap-2 shadow-sm mb-0 px-4 py-2 rounded-pill">
+                  <i className="fa fa-eye"></i>
+                  <strong className="me-2">
+                    {t("pet.views") || "Visualizaciones"}:
+                  </strong>
+                  <span className="badge bg-light text-dark fs-6">
+                    {pet?.views ?? 0}
+                  </span>
+                </div>
+              </div>
+            )}
+            {canEdit && adoptStats?.total !== null && (
+              <div className="my-3 d-flex justify-content-center">
+                <div className="card p-2 shadow-sm w-100" style={{ maxWidth: 500 }}>
+                  <div className="card-body">
+                    <h5 className="card-title mb-3 text-center">
+                      <i className="fa fa-envelope-open-text me-2"></i>
+                      {t("adopt.requests") || "Solicitudes de adopción"}
+                    </h5>
+
+                    {/* Total */}
+                    <div className="d-flex justify-content-between align-items-center border-bottom py-2">
+                      <span className="fw-semibold">
+                        {t("adopt.total") || "Total"}
+                      </span>
+                      <span className="badge bg-primary fs-6">
+                        {adoptStats.total}
+                      </span>
+                    </div>
+
+                    {/* Desglose por estado */}
+                    {adoptStats?.byStatus &&
+                      Object.entries(adoptStats.byStatus).map(
+                        ([key, value]) => {
+                          const L = ADOPT_STATUS_LABELS(t);
+                          if (typeof value !== "number" || value <= 0)
+                            return null;
+
+                          return (
+                            <div
+                              key={key}
+                              className="d-flex justify-content-between align-items-center border-bottom py-2"
+                            >
+                              <span>{L[key] || key}</span>
+                              <span className="fw-bold">{value}</span>
+                            </div>
+                          );
+                        }
+                      )}
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Descripción */}
             {description && (
