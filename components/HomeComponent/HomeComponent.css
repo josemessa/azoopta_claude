@@ -71,6 +71,8 @@ html, body { margin: 0; padding: 0; }
 :root { --safe-top: env(safe-area-inset-top, 0px); }
 .fixed-top-custom { padding-top: var(--safe-top); }
 .main-content { padding-top: calc(56px + var(--safe-top)); }
+.main-content { padding-top: calc(56px + env(safe-area-inset-top, 0px)); }
+
 
 /* Sidebar overlay por encima del topbar (como ya tienes) */
 .app-sidebar { z-index: 2000; }
