@@ -15,7 +15,6 @@ import { useEffect } from "react";
 import RegisterUserComponent from "../components/RegisterComponent/RegisterUserComponent";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import PrivateLayout from "../layouts/PrivateLayout";
-import MainPageAdmin from "../pages/MainPageAdmin/MainPageAdmin";
 import HomeComponent from "../layouts/PrivateLayout";
 import FavoritePets from "../pages/FavouritesPage/FavouritesComponent";
 import NewAnimalComponent from "../components/NewAnimalComponent/NewAnimalComponent";
@@ -25,6 +24,7 @@ import EditAnimalComponent from "../components/EditAnimalComponent/EditAnimalCom
 import ShelterPage from "../pages/ShelterPage/ShelterPageComponent";
 import AdoptionRequestsPage from "../pages/RequestPage/AdoptionRequestsPage";
 import AnimalsByAreaPage from "../pages/AnimalsbyLocation/AnimalsbyLocationComponent";
+import Dashboard from "../pages/Dashboard/Dashboard";
 
 function App() {
   useEffect(() => {
@@ -67,10 +67,10 @@ function App() {
               }
             />
             <Route
-              path="/main"
+              path="/dashboard"
               element={
                 <PrivateRoute>
-                  <MainPageAdmin />
+                  <Dashboard />
                 </PrivateRoute>
               }
             />

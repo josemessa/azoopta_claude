@@ -78,7 +78,7 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
       label: t("sidebar.adoptions.title"),
       links: [
         { to: "/adopciones/solicitudes", label: t("sidebar.adoptions.requests") },
-        { to: "/adopciones/seguimiento", label: t("sidebar.adoptions.tracking") },
+        // { to: "/adopciones/seguimiento", label: t("sidebar.adoptions.tracking") },
       ],
     },
   };

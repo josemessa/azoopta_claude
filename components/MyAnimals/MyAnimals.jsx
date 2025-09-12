@@ -336,6 +336,7 @@ const MyAnimals = () => {
 
   return (
     <div className="container-fluid px-0">
+      <h3 class="text-center text-md-start">{t("sidebar.animals.myanimals") || "Mis animales"}</h3>
       {/* BARRA DE FILTROS */}
       <div className="filters-sticky">
         <div className="bg-primary text-white p-2 shadow-sm rounded-2">

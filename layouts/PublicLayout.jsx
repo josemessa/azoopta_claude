@@ -88,7 +88,7 @@ const PublicLayout = () => {
         setLoginMessage("");
         handleCloseLogin();
         const role = data?.data?.role;
-        if (role === "entity") navigate("/main");
+        if (role === "entity") navigate("/dashboard");
         else navigate("/");
       }, 1500);
     } catch (error) {
