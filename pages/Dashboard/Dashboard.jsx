@@ -107,79 +107,63 @@ const Dashboard = () => {
       </div>
 
       {/* Cards */}
-      <Row className="g-3 my-2">
-        <Col md={3} xs={6}>
-          <Link to="/animals/myanimals" className="nav-link">
-            <Card className="p-0 hover-card">
-              <Card.Body className="d-flex align-items-center gap-3">
-                <i className="fa fa-paw fa-2x text-primary"></i>
-                <div>
-                  <div className="text-muted small">
-                    {t("dash.animalsTotal", "Animales")}
-                  </div>
-                  <div className="fs-4 fw-bold">
-                    {summary?.animals_total ?? 0}
-                  </div>
-                </div>
-              </Card.Body>
-            </Card>
-          </Link>
-        </Col>
+ <Row xs={2} lg={4} className="g-3 my-2">
+  <Col>
+    <Link to="/animals/myanimals" className="nav-link">
+      <Card className="p-0 hover-card h-100">
+        <Card.Body className="d-flex align-items-center gap-3">
+          <i className="fa fa-paw fa-2x text-primary"></i>
+          <div>
+            <div className="text-muted small">{t("dash.animalsTotal", "Animales")}</div>
+            <div className="fs-4 fw-bold">{summary?.animals_total ?? 0}</div>
+          </div>
+        </Card.Body>
+      </Card>
+    </Link>
+  </Col>
 
-        <Col md={3} xs={6}>
-          <Link to="/animals/myanimals" className="nav-link">
-            <Card className="p-0 hover-card">
-              <Card.Body className="d-flex align-items-center gap-3">
-                <i className="fa fa-eye fa-2x text-info"></i>
-                <div>
-                  <div className="text-muted small">
-                    {t("dash.totalViews", "Visualizaciones")}
-                  </div>
-                  <div className="fs-4 fw-bold">
-                    {summary?.animals_views_total ?? 0}
-                  </div>
-                </div>
-              </Card.Body>
-            </Card>
-          </Link>
-        </Col>
+  <Col>
+    <Link to="/animals/myanimals" className="nav-link">
+      <Card className="p-0 hover-card h-100">
+        <Card.Body className="d-flex align-items-center gap-3">
+          <i className="fa fa-eye fa-2x text-info"></i>
+          <div>
+            <div className="text-muted small">{t("dash.totalViews", "Visualizaciones")}</div>
+            <div className="fs-4 fw-bold">{summary?.animals_views_total ?? 0}</div>
+          </div>
+        </Card.Body>
+      </Card>
+    </Link>
+  </Col>
 
-        <Col md={3} xs={6}>
-          <Link to="/adopciones/solicitudes" className="nav-link">
-            <Card className="p-0 hover-card">
-              <Card.Body className="d-flex align-items-center gap-3">
-                <i className="fa fa-envelope-open-text fa-2x text-warning"></i>
-                <div>
-                  <div className="text-muted small">
-                    {t("dash.adoptTotal", "Solicitudes")}
-                  </div>
-                  <div className="fs-4 fw-bold">
-                    {summary?.adoption_total ?? 0}
-                  </div>
-                </div>
-              </Card.Body>
-            </Card>
-          </Link>
-        </Col>
+  <Col>
+    <Link to="/adopciones/solicitudes" className="nav-link">
+      <Card className="p-0 hover-card h-100">
+        <Card.Body className="d-flex align-items-center gap-3">
+          <i className="fa fa-envelope-open-text fa-2x text-warning"></i>
+          <div>
+            <div className="text-muted small">{t("dash.adoptTotal", "Solicitudes")}</div>
+            <div className="fs-4 fw-bold">{summary?.adoption_total ?? 0}</div>
+          </div>
+        </Card.Body>
+      </Card>
+    </Link>
+  </Col>
 
-        <Col md={3} xs={6}>
-          <Link to="/adopciones/solicitudes" className="nav-link">
-            <Card className="p-0 hover-card">
-              <Card.Body className="d-flex align-items-center gap-3">
-                <i className="fa fa-bell fa-2x text-success"></i>
-                <div>
-                  <div className="text-muted small">
-                    {t("dash.adoptNew", "Nuevas")}
-                  </div>
-                  <div className="fs-4 fw-bold text-success">
-                    {summary?.adoption_new ?? 0}
-                  </div>
-                </div>
-              </Card.Body>
-            </Card>
-          </Link>
-        </Col>
-      </Row>
+  <Col>
+    <Link to="/adopciones/solicitudes" className="nav-link">
+      <Card className="p-0 hover-card h-100">
+        <Card.Body className="d-flex align-items-center gap-3">
+          <i className="fa fa-bell fa-2x text-success"></i>
+          <div>
+            <div className="text-muted small">{t("dash.adoptNew", "Nuevas")}</div>
+            <div className="fs-4 fw-bold text-success">{summary?.adoption_new ?? 0}</div>
+          </div>
+        </Card.Body>
+      </Card>
+    </Link>
+  </Col>
+</Row>
 
       <Row className="g-3 my-2">
         {/* Feed de solicitudes nuevas */}
