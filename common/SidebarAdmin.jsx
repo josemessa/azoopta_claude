@@ -3,8 +3,6 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   FaPaw,
-  FaCalendarAlt,
-  FaUsers,
   FaHome,
   FaCog,
   FaChartBar,
@@ -21,7 +19,8 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
   const sidebarRef = React.useRef(null);
 
   const toggleSidebar = () => {
-    if (window.innerWidth < 768) {
+    if (window.innerWidth < 1024) {
+      // Tablet y móvil
       setIsMobileOpen(!isMobileOpen);
     } else {
       setCollapsed(!collapsed);
@@ -36,33 +35,26 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
     setOpenSection((prev) => (prev === section ? null : section));
   const closeSection = () => setOpenSection(null);
 
-  const isMobile = window.innerWidth < 768;
-  const forcedCollapsed = isMobile;
+  const isTabletOrMobile = window.innerWidth < 1024; // <-- Ahora incluye tablet
+  const forcedCollapsed = isTabletOrMobile;
 
-  // Cierra submenús al hacer clic fuera de la barra lateral
   React.useEffect(() => {
     const handleClickOutside = (e) => {
       if (!openSection) return;
       if (sidebarRef.current && !sidebarRef.current.contains(e.target)) {
         setOpenSection(null);
-        // Opcional: en móvil, también puedes cerrar la barra:
-        // if (isMobile) setIsMobileOpen(false);
       }
     };
     const handleEsc = (e) => {
-      if (e.key === "Escape") {
-        setOpenSection(null);
-        // if (isMobile) setIsMobileOpen(false);
-      }
+      if (e.key === "Escape") setOpenSection(null);
     };
-
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleEsc);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleEsc);
     };
-  }, [openSection /*, isMobile, setIsMobileOpen */]);
+  }, [openSection]);
 
   const sections = {
     animales: {
@@ -78,7 +70,6 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
       label: t("sidebar.adoptions.title"),
       links: [
         { to: "/adopciones/solicitudes", label: t("sidebar.adoptions.requests") },
-        // { to: "/adopciones/seguimiento", label: t("sidebar.adoptions.tracking") },
       ],
     },
   };
@@ -88,7 +79,7 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
   return (
     <>
       <button
-        className="btn btn-primary d-md-none"
+        className="btn btn-primary d-lg-none"
         style={{ position: "fixed", top: 10, left: 10, zIndex: 1100 }}
         onClick={toggleSidebar}
       >
@@ -99,25 +90,26 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
         ref={sidebarRef}
         className={`sidebar bg-primary text-white d-flex flex-column justify-content-between p-3
           ${forcedCollapsed ? "collapsed" : (collapsed ? "collapsed" : "")} 
-          ${isMobileOpen ? "mobile-open d-flex" : "d-none d-md-flex"}`}
+          ${isMobileOpen ? "mobile-open d-flex" : "d-none d-lg-flex"}`}
         style={{
           width: "80px",
           height: "100vh",
-          position: isMobile ? "fixed" : "relative",
+          position: isTabletOrMobile ? "fixed" : "relative",
           left: 0,
           top: 0,
           bottom: 0,
           transition: "width 0.3s",
-          zIndex: isMobile ? 1000 : "auto",
+          zIndex: isTabletOrMobile ? 1000 : "auto",
         }}
       >
         <div className="d-flex flex-column gap-3 mt-5">
-          {!isMobile && (
+          {!isTabletOrMobile && (
             <button className="btn btn-outline-light align-self-end d-md-block" onClick={toggleSidebar}>
               {collapsed ? <FaBars /> : <FaAngleLeft />}
             </button>
           )}
 
+          {/* Logo entidad solo si no está colapsado */}
           {!forcedCollapsed && !collapsed && (
             <div className="d-flex justify-content-center align-items-center mt-3">
               <img
@@ -206,22 +198,19 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
           </Link>
         </div>
 
-        {!forcedCollapsed && (
-          <a href="/" onClick={closeSection}>
-            <div className="sidebar-logo-wrapper">
-              <img
-                src={defaultLogo}
-                alt="Azoopta"
-                className={`azoopta-logo ${collapsed ? "vertical" : ""}`}
-              />
-            </div>
-          </a>
-        )}
+        {/* Logo Azoopta siempre visible */}
+        <a href="/" onClick={closeSection}>
+          <div className="sidebar-logo-wrapper">
+            <img
+              src={defaultLogo}
+              alt="Azoopta"
+              className={`azoopta-logo ${forcedCollapsed || collapsed ? "vertical" : ""}`}
+            />
+          </div>
+        </a>
 
         <style jsx="true">{`
-          .sidebar-item {
-            position: relative;
-          }
+          .sidebar-item { position: relative; }
 
           .submenu {
             position: absolute;
@@ -238,44 +227,41 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
             margin-left: 0.5rem;
           }
 
-          .submenu a {
-            color: white;
-            padding: 0.25rem 0;
-            text-decoration: none;
-          }
+          .submenu a { color: white; padding: 0.25rem 0; text-decoration: none; }
+          .submenu a:hover { text-decoration: underline; }
 
-          .submenu a:hover {
-            text-decoration: underline;
-          }
+           .sidebar-logo-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 80px;
+    margin-top: auto;
+    margin-bottom: 10px;
+  }
 
-          .sidebar-logo-wrapper {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 80px;
-            margin-top: auto;
-            margin-bottom: 10px;
-          }
+  .azoopta-logo {
+    height: 40px;
+    transition: all 0.3s ease;
+  }
 
-          .azoopta-logo {
-            height: 40px;
-            transition: all 0.3s ease;
-          }
+  .azoopta-logo.vertical {
+    transform: rotate(-90deg);
+    transform-origin: center;
+    height: 80px; /* más pequeño para que no ocupe toda la barra */
+    margin: 0 auto;
+        margin-bottom: 300px;
+  }
 
-          .azoopta-logo.vertical {
-            transform: rotate(-90deg);
-            transform-origin: center;
-            height: 60px;
-            margin-bottom: 12rem;
-          }
-
-          @media (max-width: 768px) {
-            .sidebar.mobile-open {
-              display: flex !important;
-              width: 80px !important;
-              background-color: #1f1f1f;
-            }
-          }
+  @media (max-width: 1024px) {
+    .sidebar.mobile-open {
+      display: flex !important;
+      width: 80px !important;
+      background-color: #1f1f1f;
+    }
+    .azoopta-logo.vertical {
+      height: 80px; /* Mantener compacto también en tablet */
+    }
+  }
         `}</style>
       </div>
     </>
