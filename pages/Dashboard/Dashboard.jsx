@@ -1,15 +1,9 @@
 import React, { useEffect, useState } from "react";
-import {
-  Card,
-  Row,
-  Col,
-  Spinner,
-  Badge,
-  ListGroup,
-} from "react-bootstrap";
+import { Card, Row, Col, Spinner, Badge, ListGroup } from "react-bootstrap";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
+import { Link } from "react-router-dom";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -44,6 +38,7 @@ const Dashboard = () => {
   const [top, setTop] = useState([]);
 
   useEffect(() => {
+    if (!shelterId) return;
     (async () => {
       try {
         setLoading(true);
@@ -73,7 +68,7 @@ const Dashboard = () => {
         setLoading(false);
       }
     })();
-  }, [shelterId]);
+  }, [shelterId, fetchJSON]);
 
   if (loading) {
     return (
@@ -83,92 +78,106 @@ const Dashboard = () => {
     );
   }
 
-  // Construimos logo del refugio (si existe en userData)
   const logoUrl = userData?.logo
     ? userData.logo.startsWith("http")
       ? userData.logo
       : `${API}${userData.logo}`
-    : "/icon512.png"; // fallback logo
+    : "/icon512.png";
 
   return (
     <div className="container-fluid">
-      {/* Header del refugio */}
+      {/* Header del refugio (solo móvil) */}
       <div className="d-flex d-md-none align-items-center gap-3 mb-3 mt-3">
         <img
           src={logoUrl}
           alt="Logo refugio"
           className="rounded border"
-          style={{ width: 80, height: 80, objectFit: "contain", background: "#fff" }}
+          style={{
+            width: 80,
+            height: 80,
+            objectFit: "contain",
+            background: "#fff",
+          }}
         />
         <div>
-          <h2 className="mb-0 fw-bold">{userData?.name || t("profile.title", "Refugio")}</h2>        
+          <h2 className="mb-0 fw-bold">
+            {userData?.name || t("profile.title", "Refugio")}
+          </h2>
         </div>
       </div>
 
       {/* Cards */}
       <Row className="g-3 my-2">
         <Col md={3} xs={6}>
-          <Card className="shadow-sm p-0">
-            <Card.Body className="d-flex align-items-center gap-3">
-              <i className="fa fa-paw fa-2x text-primary"></i>
-              <div>
-                <div className="text-muted small">
-                  {t("dash.animalsTotal", "Animales")}
+          <Link to="/animals/myanimals" className="nav-link">
+            <Card className="p-0 hover-card">
+              <Card.Body className="d-flex align-items-center gap-3">
+                <i className="fa fa-paw fa-2x text-primary"></i>
+                <div>
+                  <div className="text-muted small">
+                    {t("dash.animalsTotal", "Animales")}
+                  </div>
+                  <div className="fs-4 fw-bold">
+                    {summary?.animals_total ?? 0}
+                  </div>
                 </div>
-                <div className="fs-4 fw-bold">
-                  {summary?.animals_total ?? 0}
-                </div>
-              </div>
-            </Card.Body>
-          </Card>
+              </Card.Body>
+            </Card>
+          </Link>
         </Col>
 
         <Col md={3} xs={6}>
-          <Card className="shadow-sm p-0">
-            <Card.Body className="d-flex align-items-center gap-3">
-              <i className="fa fa-eye fa-2x text-info"></i>
-              <div>
-                <div className="text-muted small">
-                  {t("dash.totalViews", "Visualizaciones")}
+          <Link to="/animals/myanimals" className="nav-link">
+            <Card className="p-0 hover-card">
+              <Card.Body className="d-flex align-items-center gap-3">
+                <i className="fa fa-eye fa-2x text-info"></i>
+                <div>
+                  <div className="text-muted small">
+                    {t("dash.totalViews", "Visualizaciones")}
+                  </div>
+                  <div className="fs-4 fw-bold">
+                    {summary?.animals_views_total ?? 0}
+                  </div>
                 </div>
-                <div className="fs-4 fw-bold">
-                  {summary?.animals_views_total ?? 0}
-                </div>
-              </div>
-            </Card.Body>
-          </Card>
+              </Card.Body>
+            </Card>
+          </Link>
         </Col>
 
         <Col md={3} xs={6}>
-          <Card className="shadow-sm p-0">
-            <Card.Body className="d-flex align-items-center gap-3">
-              <i className="fa fa-envelope-open-text fa-2x text-warning"></i>
-              <div>
-                <div className="text-muted small">
-                  {t("dash.adoptTotal", "Solicitudes")}
+          <Link to="/adopciones/solicitudes" className="nav-link">
+            <Card className="p-0 hover-card">
+              <Card.Body className="d-flex align-items-center gap-3">
+                <i className="fa fa-envelope-open-text fa-2x text-warning"></i>
+                <div>
+                  <div className="text-muted small">
+                    {t("dash.adoptTotal", "Solicitudes")}
+                  </div>
+                  <div className="fs-4 fw-bold">
+                    {summary?.adoption_total ?? 0}
+                  </div>
                 </div>
-                <div className="fs-4 fw-bold">
-                  {summary?.adoption_total ?? 0}
-                </div>
-              </div>
-            </Card.Body>
-          </Card>
+              </Card.Body>
+            </Card>
+          </Link>
         </Col>
 
         <Col md={3} xs={6}>
-          <Card className="shadow-sm p-0">
-            <Card.Body className="d-flex align-items-center gap-3">
-              <i className="fa fa-bell fa-2x text-success"></i>
-              <div>
-                <div className="text-muted small">
-                  {t("dash.adoptNew", "Nuevas")}
+          <Link to="/adopciones/solicitudes" className="nav-link">
+            <Card className="p-0 hover-card">
+              <Card.Body className="d-flex align-items-center gap-3">
+                <i className="fa fa-bell fa-2x text-success"></i>
+                <div>
+                  <div className="text-muted small">
+                    {t("dash.adoptNew", "Nuevas")}
+                  </div>
+                  <div className="fs-4 fw-bold text-success">
+                    {summary?.adoption_new ?? 0}
+                  </div>
                 </div>
-                <div className="fs-4 fw-bold text-success">
-                  {summary?.adoption_new ?? 0}
-                </div>
-              </div>
-            </Card.Body>
-          </Card>
+              </Card.Body>
+            </Card>
+          </Link>
         </Col>
       </Row>
 
@@ -203,7 +212,6 @@ const Dashboard = () => {
                     return (
                       <ListGroup.Item key={r._id} className="py-2 px-3">
                         <div className="d-flex align-items-start gap-2">
-                          {/* Thumb */}
                           {thumb && (
                             <img
                               src={thumb}
@@ -217,7 +225,6 @@ const Dashboard = () => {
                             />
                           )}
 
-                          {/* Centro: badge + nombre pet + solicitante */}
                           <div className="flex-grow-1" style={{ minWidth: 0 }}>
                             <div className="d-flex align-items-center gap-2 mb-1">
                               <Badge bg="success" pill className="py-1 px-2">
@@ -237,13 +244,11 @@ const Dashboard = () => {
                               </div>
                             </div>
 
-                            {/* Fecha en móvil (debajo) */}
                             <div className="d-md-none small text-muted mt-1">
                               {day} · {time}
                             </div>
                           </div>
 
-                          {/* Derecha: fecha en desktop */}
                           <div className="d-none d-md-flex flex-column align-items-end small text-muted ms-2">
                             <span>{day}</span>
                             <span className="fw-light">{time}</span>
@@ -270,7 +275,6 @@ const Dashboard = () => {
               ) : (
                 top.map((a, index) => (
                   <div className="d-flex align-items-center mb-2" key={a._id}>
-                    {/* Número de posición */}
                     <div
                       className="d-flex align-items-center justify-content-center me-2 rounded-circle bg-primary text-white fw-bold"
                       style={{ width: 28, height: 28, fontSize: 13 }}
@@ -278,7 +282,6 @@ const Dashboard = () => {
                       {index + 1}
                     </div>
 
-                    {/* Imagen */}
                     {a.images?.[0] && (
                       <img
                         src={
@@ -297,7 +300,6 @@ const Dashboard = () => {
                       />
                     )}
 
-                    {/* Nombre + Vistas */}
                     <div className="flex-grow-1">
                       <div className="fw-semibold">{a.name}</div>
                       <small className="text-muted">
@@ -312,6 +314,20 @@ const Dashboard = () => {
           </Card>
         </Col>
       </Row>
+
+      {/* ====== ESTILOS LOCALES ====== */}
+      <style jsx="true">{`
+        .hover-card {
+          transition: transform .25s ease, box-shadow .25s ease !important;
+          cursor: pointer;
+          border: none !important;
+          box-shadow: 0 2px 8px rgba(0,0,0,.08) !important;
+        }
+        .hover-card:hover {
+          transform: translateY(-4px) scale(1.02);
+          box-shadow: 0 12px 28px rgba(0,0,0,.18) !important;
+        }
+      `}</style>
     </div>
   );
 };

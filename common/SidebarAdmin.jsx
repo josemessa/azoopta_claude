@@ -111,7 +111,7 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
           zIndex: isMobile ? 1000 : "auto",
         }}
       >
-        <div className="d-flex flex-column gap-3">
+        <div className="d-flex flex-column gap-3 mt-5">
           {!isMobile && (
             <button className="btn btn-outline-light align-self-end d-md-block" onClick={toggleSidebar}>
               {collapsed ? <FaBars /> : <FaAngleLeft />}
@@ -178,7 +178,7 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
           ))}
 
           <Link
-            to="/informes"
+            to="/comingsoon"
             className={`nav-link text-white d-flex align-items-center ${
               collapsed ? "justify-content-center" : "gap-2"
             }`}
@@ -192,7 +192,7 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
           </Link>
 
           <Link
-            to="/ajustes"
+            to="/profile"
             className={`nav-link text-white d-flex align-items-center ${
               collapsed ? "justify-content-center" : "gap-2"
             }`}

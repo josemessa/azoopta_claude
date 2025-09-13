@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
+import { BrowserRouter, Route, Routes, Navigate, useLocation, useNavigate } from "react-router-dom";
 import "./App.css";
 import RegisterPageComponent from "../components/RegisterComponent/RegisterPageComponent";
 import "bootstrap/dist/css/bootstrap.min.css";
@@ -25,6 +25,34 @@ import ShelterPage from "../pages/ShelterPage/ShelterPageComponent";
 import AdoptionRequestsPage from "../pages/RequestPage/AdoptionRequestsPage";
 import AnimalsByAreaPage from "../pages/AnimalsbyLocation/AnimalsbyLocationComponent";
 import Dashboard from "../pages/Dashboard/Dashboard";
+import { useSelector } from "react-redux";
+import ComingSoon from "../pages/ComingSoon/ComingSoon";
+
+/** Redirección automática solo la primera vez que se entra a "/" por sesión.
+ *  - Si userData?.role === "entity" → navega a /dashboard y marca la sesión.
+ *  - Si la URL incluye ?stay → NO redirige.
+ *  - Si el usuario vuelve manualmente a "/" en la misma sesión → NO redirige.
+ */
+function AutoRedirectRootOnce() {
+  const { userData } = useSelector((s) => s.auth);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const isRoot = location.pathname === "/";
+    if (!isRoot) return;
+
+    const already = sessionStorage.getItem("autoRedirectDone");
+    const bypass = new URLSearchParams(location.search).has("stay");
+
+    if (!already && !bypass && userData?.role === "entity") {
+      sessionStorage.setItem("autoRedirectDone", "1");
+      navigate("/dashboard", { replace: true });
+    }
+  }, [location.pathname, location.search, userData, navigate]);
+
+  return null;
+}
 
 function App() {
   useEffect(() => {
@@ -33,23 +61,30 @@ function App() {
       i18n.changeLanguage(savedLang);
     }
   }, []);
+
+  const { userData } = useSelector((state) => state.auth);
+
   return (
     <LoadScript
       googleMapsApiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY} // .env
-      libraries={["places"]} // ⬅️ necesario para Autocomplete
+      libraries={["places"]} // necesario para Autocomplete
       language="es"
     >
       <BrowserRouter>
+        {/* Ejecuta la auto-redirección controlada al entrar a "/" */}
+        <AutoRedirectRootOnce />
+
         <Routes>
           {/* Rutas públicas */}
           <Route path="/" element={<PublicLayout />}>
+            {/* Index único: si no redirige por AutoRedirect, muestra Landing */}
             <Route index element={<LandingHome />} />
             <Route path="/pet/:id" element={<PetDetails />} />
             <Route path="/search-location" element={<SearchByLocation />} />
             <Route path="/bylocation" element={<AnimalsByAreaPage />} />
-
             <Route path="/favourites" element={<FavoritePets />} />
             <Route path="/shelter/:shelter_slug" element={<ShelterPage />} />
+
           </Route>
 
           <Route path="/register" element={<RegisterPageComponent />} />
@@ -58,6 +93,8 @@ function App() {
 
           {/* Rutas privadas: el layout es independiente, y cada página va protegida */}
           <Route element={<PrivateLayout />}>
+                      <Route path="/comingsoon" element={<ComingSoon />} />
+
             <Route
               path="/profile"
               element={
@@ -74,7 +111,6 @@ function App() {
                 </PrivateRoute>
               }
             />
-
             <Route
               path="/animals/new-animal"
               element={
@@ -108,6 +144,9 @@ function App() {
               }
             />
           </Route>
+
+          {/* (Opcional) Fallback 404 */}
+          {/* <Route path="*" element={<Navigate to="/" replace />} /> */}
         </Routes>
       </BrowserRouter>
     </LoadScript>
