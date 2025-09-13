@@ -21,7 +21,7 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
   const sidebarRef = React.useRef(null);
 
   const toggleSidebar = () => {
-    if (window.innerWidth < 1024) {
+    if (window.innerWidth < 480) {
       setIsMobileOpen(!isMobileOpen);
     } else {
       setCollapsed(!collapsed);
