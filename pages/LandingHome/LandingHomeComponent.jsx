@@ -282,7 +282,7 @@ const LandingHome = () => {
   };
 
   /* ---------- items (grid / list) ---------- */
-  // Dentro de LandingHome.jsx
+ 
 
 
 const GridItem = ({ animal }) => {
