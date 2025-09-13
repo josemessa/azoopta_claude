@@ -472,7 +472,6 @@ const ListItem = ({ animal }) => {
 
   return (
     <>
-      // Dentro de LandingHome.jsx
 
       <SummaryStats />
 
