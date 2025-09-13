@@ -87,83 +87,100 @@ const Dashboard = () => {
   return (
     <div className="container-fluid">
       {/* Header del refugio (solo móvil) */}
-      <div className="d-flex d-md-none align-items-center gap-3 mb-3 mt-3">
-        <img
-          src={logoUrl}
-          alt="Logo refugio"
-          className="rounded border"
-          style={{
-            width: 80,
-            height: 80,
-            objectFit: "contain",
-            background: "#fff",
-          }}
-        />
-        <div>
-          <h2 className="mb-0 fw-bold">
-            {userData?.name || t("profile.title", "Refugio")}
-          </h2>
-        </div>
-      </div>
+<div className="d-flex  flex-sm-row align-items-center justify-content-center justify-content-sm-start gap-3 mt-3">
+  <img
+    src={logoUrl}
+    alt="Logo refugio"
+    className="rounded border"
+    style={{
+      width: 80,
+      height: 80,
+      objectFit: "contain",
+      background: "#fff",
+    }}
+  />
+  <div className="text-center text-sm-start">
+    <h2 className="mb-0 fw-bold">
+      {userData?.name || t("profile.title", "Refugio")}
+    </h2>
+  </div>
+</div>
+
 
       {/* Cards */}
- <Row xs={2} lg={4} className="g-3 my-2">
-  <Col>
-    <Link to="/animals/myanimals" className="nav-link">
-      <Card className="p-0 hover-card h-100">
-        <Card.Body className="d-flex align-items-center gap-3">
-          <i className="fa fa-paw fa-2x text-primary"></i>
-          <div>
-            <div className="text-muted small">{t("dash.animalsTotal", "Animales")}</div>
-            <div className="fs-4 fw-bold">{summary?.animals_total ?? 0}</div>
-          </div>
-        </Card.Body>
-      </Card>
-    </Link>
-  </Col>
+      <Row xs={2} lg={4} className="g-3 my-2">
+        <Col>
+          <Link to="/animals/myanimals" className="nav-link">
+            <Card className="p-0 hover-card h-100">
+              <Card.Body className="d-flex align-items-center gap-3">
+                <i className="fa fa-paw fa-2x text-primary"></i>
+                <div>
+                  <div className="text-muted small">
+                    {t("dash.animalsTotal", "Animales")}
+                  </div>
+                  <div className="fs-4 fw-bold">
+                    {summary?.animals_total ?? 0}
+                  </div>
+                </div>
+              </Card.Body>
+            </Card>
+          </Link>
+        </Col>
 
-  <Col>
-    <Link to="/animals/myanimals" className="nav-link">
-      <Card className="p-0 hover-card h-100">
-        <Card.Body className="d-flex align-items-center gap-3">
-          <i className="fa fa-eye fa-2x text-info"></i>
-          <div>
-            <div className="text-muted small">{t("dash.totalViews", "Visualizaciones")}</div>
-            <div className="fs-4 fw-bold">{summary?.animals_views_total ?? 0}</div>
-          </div>
-        </Card.Body>
-      </Card>
-    </Link>
-  </Col>
+        <Col>
+          <Link to="/animals/myanimals" className="nav-link">
+            <Card className="p-0 hover-card h-100">
+              <Card.Body className="d-flex align-items-center gap-3">
+                <i className="fa fa-eye fa-2x text-info"></i>
+                <div>
+                  <div className="text-muted small">
+                    {t("dash.totalViews", "Visualizaciones")}
+                  </div>
+                  <div className="fs-4 fw-bold">
+                    {summary?.animals_views_total ?? 0}
+                  </div>
+                </div>
+              </Card.Body>
+            </Card>
+          </Link>
+        </Col>
 
-  <Col>
-    <Link to="/adopciones/solicitudes" className="nav-link">
-      <Card className="p-0 hover-card h-100">
-        <Card.Body className="d-flex align-items-center gap-3">
-          <i className="fa fa-envelope-open-text fa-2x text-warning"></i>
-          <div>
-            <div className="text-muted small">{t("dash.adoptTotal", "Solicitudes")}</div>
-            <div className="fs-4 fw-bold">{summary?.adoption_total ?? 0}</div>
-          </div>
-        </Card.Body>
-      </Card>
-    </Link>
-  </Col>
+        <Col>
+          <Link to="/adopciones/solicitudes" className="nav-link">
+            <Card className="p-0 hover-card h-100">
+              <Card.Body className="d-flex align-items-center gap-3">
+                <i className="fa fa-envelope-open-text fa-2x text-warning"></i>
+                <div>
+                  <div className="text-muted small">
+                    {t("dash.adoptTotal", "Solicitudes")}
+                  </div>
+                  <div className="fs-4 fw-bold">
+                    {summary?.adoption_total ?? 0}
+                  </div>
+                </div>
+              </Card.Body>
+            </Card>
+          </Link>
+        </Col>
 
-  <Col>
-    <Link to="/adopciones/solicitudes" className="nav-link">
-      <Card className="p-0 hover-card h-100">
-        <Card.Body className="d-flex align-items-center gap-3">
-          <i className="fa fa-bell fa-2x text-success"></i>
-          <div>
-            <div className="text-muted small">{t("dash.adoptNew", "Nuevas")}</div>
-            <div className="fs-4 fw-bold text-success">{summary?.adoption_new ?? 0}</div>
-          </div>
-        </Card.Body>
-      </Card>
-    </Link>
-  </Col>
-</Row>
+        <Col>
+          <Link to="/adopciones/solicitudes" className="nav-link">
+            <Card className="p-0 hover-card h-100">
+              <Card.Body className="d-flex align-items-center gap-3">
+                <i className="fa fa-bell fa-2x text-success"></i>
+                <div>
+                  <div className="text-muted small">
+                    {t("dash.adoptNew", "Nuevas")}
+                  </div>
+                  <div className="fs-4 fw-bold text-success">
+                    {summary?.adoption_new ?? 0}
+                  </div>
+                </div>
+              </Card.Body>
+            </Card>
+          </Link>
+        </Col>
+      </Row>
 
       <Row className="g-3 my-2">
         {/* Feed de solicitudes nuevas */}
@@ -302,14 +319,14 @@ const Dashboard = () => {
       {/* ====== ESTILOS LOCALES ====== */}
       <style jsx="true">{`
         .hover-card {
-          transition: transform .25s ease, box-shadow .25s ease !important;
+          transition: transform 0.25s ease, box-shadow 0.25s ease !important;
           cursor: pointer;
           border: none !important;
-          box-shadow: 0 2px 8px rgba(0,0,0,.08) !important;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
         }
         .hover-card:hover {
           transform: translateY(-4px) scale(1.02);
-          box-shadow: 0 12px 28px rgba(0,0,0,.18) !important;
+          box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18) !important;
         }
       `}</style>
     </div>
