@@ -567,273 +567,139 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
           </div>
 
           {/* 🔹 Contenido */}
-          {loading ? (
-            <div className="d-flex justify-content-center py-5">
-              <Spinner animation="border" role="status" variant="primary" />
+        {/* 🔹 Contenido */}
+{loading ? (
+  <div className="d-flex justify-content-center py-5">
+    <Spinner animation="border" role="status" variant="primary" />
+  </div>
+) : err ? (
+  <div className="alert alert-danger">{err}</div>
+) : sorted.length === 0 ? (
+  <div className="col-12 d-flex flex-column align-items-center justify-content-center py-5">
+    <img src={notfound} alt="No animals found" className="mb-3 rounded notfound-img" />
+    <h5 className="text-center text-muted">
+      {t("filters.noResults") || "¡Ups! No encontramos ningún peludo con esos filtros."}
+    </h5>
+    <p className="text-center text-secondary">
+      {t("filters.setFiltersAdmin") || "Prueba a quitar algunos filtros o buscar por otra especie/raza"}
+    </p>
+  </div>
+) : (
+  <div className={view === "list" ? "list-group" : "row"}>
+  {sorted.map((animal) => {
+    const id = getId(animal);
+    const firstImg = firstImageOrPlaceholder(animal.images);
+
+    return view === "list" ? (
+      /* ===== LIST MODE ===== */
+      <div key={id} className="mb-3">
+        <Link
+          to={`/pet/${id}`}
+          state={{ pet: animal }}
+          className="d-flex shadow-sm rounded-3 overflow-hidden bg-white border text-decoration-none text-reset"
+        >
+          {/* Imagen */}
+          <div style={{ width: 220, minWidth: 220, height: 160 }}>
+            <img
+              src={firstImg}
+              alt={animal.name}
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                display: "block",
+              }}
+            />
+          </div>
+
+          {/* Contenido */}
+          <div className="flex-grow-1 p-3">
+            <h3 className="mb-1 fw-bold text-dark">{animal.name}</h3>
+            <div className="small text-muted mb-1">
+              <strong>{t("filters.breed")}:</strong>{" "}
+              {labelFrom(animal.breed_id, lang)} &nbsp;·&nbsp;
+              <strong>{t("filters.size")}:</strong>{" "}
+              {labelFrom(animal.size_id, lang)}
             </div>
-          ) : err ? (
-            <div className="alert alert-danger">{err}</div>
-          ) : sorted.length === 0 ? (
-            <div className="col-12 d-flex flex-column align-items-center justify-content-center py-5">
-              <img
-                src={notfound}
-                alt="No animals found"
-                className="mb-3 rounded notfound-img"
-                 
-              />
-              <h5 className="text-center text-muted">
-                {t("filters.noResults") ||
-                  "¡Ups! No encontramos ningún peludo con esos filtros."}
-              </h5>
-              <p className="text-center text-secondary">
-                {t("filters.setFiltersAdmin") ||
-                  "Prueba a quitar algunos filtros o buscar por otra especie/raza"}
+            {animal.description && (
+              <p
+                className="small text-secondary mb-0"
+                style={{
+                  display: "-webkit-box",
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: "vertical",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                {animal.description}
               </p>
+            )}
+          </div>
+        </Link>
+      </div>
+    ) : (
+      /* ===== GRID MODE ===== */
+      <div key={id} className="col-6 col-md-4 col-lg-2 mb-4">
+        <Link
+          to={`/pet/${id}`}
+          state={{ pet: animal }}
+          className="text-decoration-none text-reset"
+        >
+          <Card className="h-100 shadow-sm p-0 border-0 position-relative hover-raise">
+            {/* Imagen */}
+            <div
+              className="position-relative"
+              style={{ height: 200, overflow: "hidden" }}
+            >
+              <Card.Img
+                variant="top"
+                src={firstImg}
+                style={{ height: "100%", objectFit: "cover" }}
+                alt={animal.name}
+              />
+              {/* Degradado */}
+              <div
+                className="position-absolute"
+                style={{
+                  inset: 0,
+                  background:
+                    "linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 25%, transparent 100%)",
+                  pointerEvents: "none",
+                }}
+              />
+              {/* Nombre */}
+              <div
+                className="position-absolute bottom-0 start-0 px-2 pb-1"
+                style={{
+                  color: "#fff",
+                  fontWeight: 600,
+                  fontSize: "1.25rem",
+                  textShadow: "0 2px 4px rgba(0,0,0,.6)",
+                }}
+              >
+                {animal.name}
+              </div>
             </div>
-          ) : (
-            <div className={view === "list" ? "list-group" : "row"}>
-              {sorted.map((animal) => {
-                const id = getId(animal);
-                const firstImg = firstImageOrPlaceholder(animal.images);
-                return view === "list" ? (
-                  <div key={id} className="mb-3">
-                    <div
-                      className="d-flex shadow-sm rounded-3 overflow-hidden bg-white border"
-                      style={{ cursor: "pointer" }}
-                      onClick={() => {
-                        setSelectedPet(animal);
-                        setCurrentImageIndex(0);
-                        setShowModal(true);
-                      }}
-                    >
-                      {/* Imagen sin padding */}
-                      <div
-                        style={{ width: 220, minWidth: 220, height: 160 }}
-                        onClick={(e) => e.stopPropagation()} // 🔹 Evita click desde imagen
-                      >
-                        <img
-                          src={firstImg}
-                          alt={animal.name}
-                          style={{
-                            width: "100%",
-                            height: "100%",
-                            objectFit: "cover",
-                            display: "block",
-                          }}
-                        />
-                      </div>
+            {/* Info */}
+            <Card.Body className="p-2">
+              <Card.Text className="mb-0 small">
+                <strong>{t("filters.breed")}:</strong>{" "}
+                {labelFrom(animal.breed_id, lang)}
+                <br />
+                <strong>{t("filters.size")}:</strong>{" "}
+                {labelFrom(animal.size_id, lang)}
+              </Card.Text>
+            </Card.Body>
+          </Card>
+        </Link>
+      </div>
+    );
+  })}
+</div>
 
-                      {/* Contenido principal */}
-                      <div className="flex-grow-1 p-3">
-                        {/* Nombre y estado */}
-                        <div className="d-flex align-items-center gap-2 mb-2">
-                          <h3 className="mb-0 fw-bold text-dark">
-                            {animal.name}
-                          </h3>
-                          {/* <Badge bg={statusBadge(animal.status).bs}>
-                            {animal.status === STATUS.AVAILABLE
-                              ? t("animals.status.available", "Disponible")
-                              : animal.status === STATUS.ADOPTED
-                              ? t("animals.status.adopted", "Adoptado")
-                              : animal.status === STATUS.RESERVED ||
-                                animal.status === STATUS.MEDICAL
-                              ? t(
-                                  "animals.temp_unavailable",
-                                  "Temporalmente no disponible"
-                                )
-                              : t("animals.unavailable_cta", "No disponible")}
-                          </Badge> */}
-                        </div>
+)}
 
-                        {/* Raza y tamaño */}
-                        <div className="small text-muted mb-1">
-                          <strong>{t("filters.breed")}:</strong>{" "}
-                          {labelFrom(animal.breed_id, lang)} &nbsp;·&nbsp;
-                          <strong>{t("filters.size")}:</strong>{" "}
-                          {labelFrom(animal.size_id, lang)}
-                        </div>
-
-                        {/* Descripción corta */}
-                        {animal.description && (
-                          <p
-                            className="small text-secondary mb-0"
-                            style={{
-                              display: "-webkit-box",
-                              WebkitLineClamp: 2,
-                              WebkitBoxOrient: "vertical",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                            }}
-                          >
-                            {animal.description}
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Botones a la derecha */}
-                      <div
-                        className="d-flex flex-column justify-content-center p-3 gap-2"
-                        onClick={(e) => e.stopPropagation()} // 🔹 Evita click desde botones
-                      >
-                        {isAuthenticated && isEntity && (
-                          <button
-                            type="button"
-                            className={`btn btn-sm d-flex align-items-center justify-content-center ${
-                              isFavorite(id)
-                                ? "btn-outline-danger"
-                                : "btn-outline-primary"
-                            }`}
-                            onClick={() => toggleFavorite(id)}
-                          >
-                            <FavIcon
-                              filled={isFavorite(id)}
-                              size={16}
-                              className="me-2"
-                            />
-                            {isFavorite(id)
-                              ? t("favorites.remove", "Eliminar de favoritos")
-                              : t("favorites.add", "Añadir a favoritos")}
-                          </button>
-                        )}
-
-                        <Link
-                          to={`/pet/${id}`}
-                          state={{ pet: animal }}
-                          className="btn btn-warning btn-sm"
-                        >
-                          {t("filters.viewMore")} {animal.name}
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div key={id} className="col-6 col-md-4 col-lg-3 mb-4">
-                    <Card className="h-100 shadow-sm p-0 border-0">
-                      {/* Imagen + degradado + nombre */}
-                      <div
-                        className="position-relative"
-                        style={{ cursor: "pointer" }}
-                        onClick={() => {
-                          setSelectedPet(animal);
-                          setCurrentImageIndex(0);
-                          setShowModal(true);
-                        }}
-                      >
-                        <Card.Img
-                          variant="top"
-                          src={firstImg}
-                          style={{ height: 200, objectFit: "cover" }}
-                        />
-
-                        {/* Degradado inferior */}
-                        <div
-                          className="position-absolute bottom-0 start-0 w-100"
-                          style={{
-                            background:
-                              "linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 50%, transparent 100%)",
-                            height: 50,
-                          }}
-                        />
-
-                        {/* Nombre abajo-izquierda */}
-                        <div
-                          className="position-absolute bottom-0 start-0 px-2 pb-1"
-                          style={{
-                            color: "#fff",
-                            fontWeight: 600,
-                            fontSize: "1.25rem",
-                            textShadow: "0 2px 4px rgba(0,0,0,0.6)",
-                          }}
-                        >
-                          {animal.name}
-                        </div>
-
-                        {/* Corazón arriba-dcha en GRID */}
-                        {isAuthenticated && isEntity && (
-                          <button
-                            type="button"
-                            className="position-absolute top-0 end-0 m-2 d-inline-flex align-items-center justify-content-center border-0 bg-white shadow-sm rounded-circle"
-                            style={{
-                              width: 36,
-                              height: 36,
-                              lineHeight: 1,
-                              zIndex: 10,
-                            }}
-                            onMouseDown={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                            }}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              toggleFavorite(id);
-                            }}
-                            aria-label={
-                              isFavorite(id)
-                                ? "Quitar de favoritos"
-                                : "Añadir a favoritos"
-                            }
-                            title={
-                              isFavorite(id)
-                                ? t("filters.removefromfav")
-                                : t("filters.addto")
-                            }
-                          >
-                            <FavIcon
-                              filled={isFavorite(id)}
-                              size={16}
-                              className="me-2"
-                            />
-                            {isFavorite(id)
-                              ? t("favorites.remove", "Eliminar de favoritos")
-                              : t("favorites.add", "Añadir a favoritos")}
-                          </button>
-                        )}
-                      </div>
-
-                      {/* Info: SOLO raza y tamaño */}
-                      <Card.Body className="p-2 d-flex flex-column">
-                        <div className="d-flex align-items-center justify-content-between mb-1">
-                          {/* <Badge
-                            bg={statusBadge(animal.status).bs}
-                            className="ms-auto"
-                          >
-                            {animal.status === STATUS.AVAILABLE
-                              ? t("animals.status.available", "Disponible")
-                              : animal.status === STATUS.ADOPTED
-                              ? t("animals.status.adopted", "Adoptado")
-                              : animal.status === STATUS.RESERVED ||
-                                animal.status === STATUS.MEDICAL
-                              ? t(
-                                  "animals.temp_unavailable",
-                                  "Temporalmente no disponible"
-                                )
-                              : t("animals.unavailable_cta", "No disponible")}
-                          </Badge> */}
-                        </div>
-
-                        <Card.Text className="mb-2 small flex-grow-1">
-                          <strong>{t("filters.breed")}:</strong>{" "}
-                          {labelFrom(animal.breed_id, lang)}
-                          <br />
-                          <strong>{t("filters.size")}:</strong>{" "}
-                          {labelFrom(animal.size_id, lang)}
-                        </Card.Text>
-
-                        <Link
-                          to={`/pet/${id}`}
-                          state={{ pet: animal }}
-                          className="btn btn-warning w-100 btn-sm mt-auto rounded-2"
-                        >
-                          {t("filters.viewMore")} {animal.name}
-                        </Link>
-                      </Card.Body>
-                    </Card>
-                  </div>
-                );
-              })}
-            </div>
-          )}
           {/* Paginación */}
           {total > 0 && totalPages > 1 && (
             <Pagination className="justify-content-center mt-4">
@@ -852,43 +718,7 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
             </Pagination>
           )}
           {/* Modal imágenes */}
-          <Modal
-            show={showModal}
-            onHide={() => setShowModal(false)}
-            centered
-            size="lg"
-          >
-            <Modal.Header closeButton>
-              <Modal.Title>{selectedPet?.name}</Modal.Title>
-            </Modal.Header>
-            <Modal.Body className="p-0">
-              <Carousel
-                interval={3000}
-                indicators
-                defaultActiveIndex={currentImageIndex}
-                variant="dark"
-              >
-                {(selectedPet?.images && selectedPet.images.length
-                  ? selectedPet.images
-                  : [null]
-                ).map((img, idx) => {
-                  const url = img
-                    ? absImageUrl(img)
-                    : "https://via.placeholder.com/1200x800?text=A+Z+O+O+P+T+A";
-                  return (
-                    <Carousel.Item key={idx}>
-                      <img
-                        src={url}
-                        className="d-block w-100"
-                        style={{ height: "60vh", objectFit: "cover" }}
-                        alt={`Imagen ${idx + 1}`}
-                      />
-                    </Carousel.Item>
-                  );
-                })}
-              </Carousel>
-            </Modal.Body>
-          </Modal>
+         
         </div>
       )}
     </div>

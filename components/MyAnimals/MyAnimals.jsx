@@ -12,7 +12,7 @@ import {
   Col,
 } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import notfound from "../../src/assets/notfound.png";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
@@ -115,6 +115,7 @@ const MyAnimals = () => {
   const { userData } = useSelector((state) => state.auth || {});
   const showToast = useToast();
   const fetchJSON = useAuthFetchJSON(showToast);
+   const navigate = useNavigate();
 
   // shelter id robusto
   const payload = getTokenPayload();
@@ -573,150 +574,138 @@ const MyAnimals = () => {
                 </p>
               </div>
             ) : (
-              animals.map((animal) => {
-                const id = animal._id || animal.id;
-                const img = firstImageUrl(animal);
+               animals.map((animal) => {
+    const id = animal._id || animal.id;
+    const img = firstImageUrl(animal);
 
-                // Compatibilidad con docs legacy con "available"
-                const statusNum =
-                  typeof animal.status === "number"
-                    ? animal.status
-                    : animal.available === true
-                    ? STATUS.AVAILABLE
-                    : STATUS.DRAFT;
+    // Compatibilidad con docs legacy con "available"
+    const statusNum =
+      typeof animal.status === "number"
+        ? animal.status
+        : animal.available === true
+        ? STATUS.AVAILABLE
+        : STATUS.DRAFT;
 
-                const isVisible = statusNum === STATUS.AVAILABLE;
+    const isVisible = statusNum === STATUS.AVAILABLE;
 
-                return (
-                  <div key={id} className="col-6 col-md-4 col-lg-2 px-1 mb-2">
-                    <Card className="h-100 shadow-sm p-0">
-                      <div
-                        className="position-relative"
-                        style={{ cursor: "pointer" }}
-                        onClick={() => {
-                          setSelectedPet(animal);
-                          setCurrentImageIndex(0);
-                          setShowModal(true);
-                        }}
-                      >
-                        {/* Banner de estado si NO es Disponible */}
-                        {!isVisible && (
-                          <div
-                            className={`status-banner ${
-                              getStatusUI(statusNum).bg
-                            } text-white`}
-                          >
-                            <i
-                              className={`fa ${
-                                getStatusUI(statusNum).icon
-                              } me-1`}
-                            />
-                            {statusLabel(statusNum)}
-                          </div>
-                        )}
+    return (
+      <div key={id} className="col-6 col-md-4 col-lg-2 px-1 mb-2">
+        <Card
+          className="h-100 shadow-sm p-0 border-0 position-relative "
+          style={{ cursor: "pointer" }}
+          onClick={() => {
+            // Navegar a la ficha
+            navigate(`/pet/${id}`, { state: { pet: animal } });
+          }}
+        >
+          <div className="position-relative">
+            {/* Banner de estado si NO es Disponible */}
+            {!isVisible && (
+              <div
+                className={`status-banner ${getStatusUI(statusNum).bg} text-white`}
+              >
+                <i
+                  className={`fa ${getStatusUI(statusNum).icon} me-1`}
+                />
+                {statusLabel(statusNum)}
+              </div>
+            )}
 
-                        <Card.Img
-                          variant="top"
-                          src={img}
-                          style={{ height: "200px", objectFit: "cover" }}
-                          alt={animal.name}
-                        />
-                        {/* Notificación de NUEVAS solicitudes */}
-                        {animal?.adoption_requests_by_status?.new > 0 && (
-                          <button
-                            type="button"
-                            className="notif-pulse badge-notif"
-                            title={ADOPT_STATUS_LABELS(t)?.new || "Nuevas"}
-                            aria-label={`${
-                              animal.adoption_requests_by_status.new
-                            } ${ADOPT_STATUS_LABELS(t)?.new || "nuevas"}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                            }}
-                          >
-                            <span className="ping" aria-hidden="true" />
-                            <i className="fa fa-bell" aria-hidden="true" />
-                            <span className="count">
-                              {animal.adoption_requests_by_status.new === 1
-                                ? t("adopt.newRequests", "1 nueva solicitud")
-                                : t(
-                                    "adopt.newRequests_plural",
-                                    "{{count}} nuevas solicitudes",
-                                    {
-                                      count:
-                                        animal.adoption_requests_by_status.new,
-                                    }
-                                  )}
-                            </span>
-                          </button>
-                        )}
-                      </div>
-                      <Card.Body className="p-2">
-                        <Card.Title className="mb-1 h5">
-                          {cap1(animal.name, lang === "en" ? "en-US" : "es-ES")}
-                        </Card.Title>
+            <Card.Img
+              variant="top"
+              src={img}
+              style={{ height: "200px", objectFit: "cover" }}
+              alt={animal.name}
+            />
 
-                        <div className="d-flex gap-2">
-                          <Link
-                            to={`/pet/${id}`}
-                            state={{ pet: animal }}
-                            className="btn btn-outline-primary btn-sm w-100"
-                          >
-                            {t("filters.viewData") || "Ver más"}
-                          </Link>
-                          <Link
-                            to={`/animals/${id}/edit`}
-                            className="btn btn-warning btn-sm"
-                            title={t("common.edit") || "Editar"}
-                          >
-                            <i className="fas fa-edit"></i>
-                          </Link>
-                        </div>
+            {/* Notificación de NUEVAS solicitudes */}
+            {animal?.adoption_requests_by_status?.new > 0 && (
+              <button
+                type="button"
+                className="notif-pulse badge-notif"
+                title={ADOPT_STATUS_LABELS(t)?.new || "Nuevas"}
+                aria-label={`${
+                  animal.adoption_requests_by_status.new
+                } ${ADOPT_STATUS_LABELS(t)?.new || "nuevas"}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                }}
+              >
+                <span className="ping" aria-hidden="true" />
+                <i className="fa fa-bell" aria-hidden="true" />
+                <span className="count">
+                  {animal.adoption_requests_by_status.new === 1
+                    ? t("adopt.newRequests", "1 nueva solicitud")
+                    : t(
+                        "adopt.newRequests_plural",
+                        "{{count}} nuevas solicitudes",
+                        {
+                          count: animal.adoption_requests_by_status.new,
+                        }
+                      )}
+                </span>
+              </button>
+            )}
+          </div>
 
-                        {/* ⬇️ Stats de adopciones adjuntas por el backend (solo dueños) */}
-                        {Number.isFinite(animal?.adoption_requests_count) && (
-                          <div className="mt-2">
-                            <div
-                              className={`border rounded-3 p-2 mb-2 ${
-                                !animal?.views
-                                  ? "bg-danger text-white"
-                                  : "bg-light"
-                              }`}
-                            >
-                              <div className="d-flex justify-content-between align-items-center">
-                                <span className="fw-semibold">
-                                  {t("pet.views") || "Visualizaciones"}
-                                </span>
-                                <span
-                                  className={`badge ${
-                                    !animal?.views
-                                      ? "bg-light text-danger"
-                                      : "bg-primary"
-                                  }`}
-                                >
-                                  {animal?.views ?? 0}
-                                </span>
-                              </div>
-                            </div>
+          <Card.Body className="p-2">
+            <Card.Title className="mb-1 h5">
+              {cap1(animal.name, lang === "en" ? "en-US" : "es-ES")}
+            </Card.Title>
 
-                            <div className="border rounded-3 p-2 bg-light">
-                              <div className="d-flex justify-content-between align-items-center">
-                                <span className="fw-semibold">
-                                  {t("adopt.requests") ||
-                                    "Solicitudes de adopción"}
-                                </span>
-                                <span className="badge bg-primary">
-                                  {animal.adoption_requests_count}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </Card.Body>
-                    </Card>
+            <div className="d-flex gap-2">
+              {/* Botón Editar ocupa todo el ancho */}
+              <Link
+                to={`/animals/${id}/edit`}
+                className="btn btn-warning btn-sm w-100"
+                title={t("common.edit") || "Editar"}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <i className="fas fa-edit"></i> {t("common.edit") || "Editar"}
+              </Link>
+            </div>
+
+            {/* Stats de adopciones adjuntas por el backend (solo dueños) */}
+            {Number.isFinite(animal?.adoption_requests_count) && (
+              <div className="mt-2">
+                <div
+                  className={`border rounded-3 p-2 mb-2 ${
+                    !animal?.views ? "bg-danger text-white" : "bg-light"
+                  }`}
+                >
+                  <div className="d-flex justify-content-between align-items-center">
+                    <span className="fw-semibold">
+                      {t("pet.views") || "Visualizaciones"}
+                    </span>
+                    <span
+                      className={`badge ${
+                        !animal?.views
+                          ? "bg-light text-danger"
+                          : "bg-primary"
+                      }`}
+                    >
+                      {animal?.views ?? 0}
+                    </span>
                   </div>
-                );
-              })
+                </div>
+
+                <div className="border rounded-3 p-2 bg-light">
+                  <div className="d-flex justify-content-between align-items-center">
+                    <span className="fw-semibold">
+                      {t("adopt.requests") || "Solicitudes de adopción"}
+                    </span>
+                    <span className="badge bg-primary">
+                      {animal.adoption_requests_count}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </Card.Body>
+        </Card>
+      </div>
+    );
+  })
             )}
           </div>
         )}
