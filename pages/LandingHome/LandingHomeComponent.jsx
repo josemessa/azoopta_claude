@@ -71,11 +71,6 @@ const LandingHome = () => {
   const token = localStorage.getItem("token") || "";
   const isAuthenticated = Boolean(token);
   const isEntity = userData?.role !== "entity";
-
-  // UI
-  const [showModal, setShowModal] = useState(false);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [selectedPet, setSelectedPet] = useState(null);
   const [view, setView] = useState("grid");
 
   const [isMobile, setIsMobile] = useState(() =>
@@ -289,218 +284,196 @@ const LandingHome = () => {
   /* ---------- items (grid / list) ---------- */
   // Dentro de LandingHome.jsx
 
-  // Dentro de LandingHome.jsx
 
-  const GridItem = ({ animal }) => {
-    const id = String(animal._id || animal.id);
-    const isFavorite = favoritePets.includes(id);
+const GridItem = ({ animal }) => {
+  const id = String(animal._id || animal.id);
+  const isFavorite = favoritePets.includes(id);
 
-    return (
-      <div className="col-6 col-md-4 col-lg-2 px-1 mb-2">
-        <Card className="h-100 shadow-sm p-0 border-0">
-          {/* Imagen clicable */}
-          <div
-            className="position-relative"
-            style={{ cursor: "pointer" }}
-            onClick={() => {
-              setSelectedPet(animal);
-              setCurrentImageIndex(0);
-              setShowModal(true);
-            }}
-          >
-            {/* Imagen */}
-            <Card.Img
-              variant="top"
-              src={firstImageUrl(animal)}
-              style={{ height: "200px", objectFit: "cover" }}
-            />
+  return (
+    <div className="col-6 col-md-4 col-lg-2 px-1 mb-2">
+      <Card className="h-100 shadow-sm p-0 border-0 position-relative hover-raise">
+  {/* IMAGEN + OVERLAY */}
+  <div
+    className="img-wrap position-relative"
+    style={{
+      cursor: "pointer",
+      borderTopLeftRadius: 12,
+      borderTopRightRadius: 12,
+      overflow: "hidden",
+    }}
+  >
+    <Card.Img
+      variant="top"
+      src={firstImageUrl(animal)}
+      alt={animal.name}
+      style={{
+        height: 200,
+        objectFit: "cover",
+        display: "block", // evita gaps por inline-img
+      }}
+    />
 
-            {/* Degradado */}
-            <div
-              className="position-absolute bottom-0 start-0 w-100"
-              style={{
-                background:
-                  "linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 50%, transparent 100%)",
-                height: "50px",
-              }}
-            ></div>
+    {/* Degradado que respeta el radio */}
+    <div
+      className="position-absolute"
+      style={{
+        inset: 0, // top/right/bottom/left: 0
+        background:
+          "linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,.0) 25%, transparent 100%)",
+        pointerEvents: "none",
+      }}
+    />
 
-            {/* Nombre abajo a la izquierda */}
-            <div
-              className="position-absolute bottom-0 start-0 px-2 pb-1"
-              style={{
-                color: "#fff",
-                fontWeight: "600",
-                fontSize: "1.5rem",
-                textShadow: "0px 2px 4px rgba(0,0,0,0.6)",
-              }}
-            >
-              {cap1(animal.name, lang === "en" ? "en-US" : "es-ES")}
+    {/* Título dentro del overlay */}
+    <div
+      className="position-absolute bottom-0 start-0 px-2 pb-1"
+      style={{
+        color: "#fff",
+        fontWeight: 600,
+        fontSize: "1.5rem",
+        textShadow: "0 2px 4px rgba(0,0,0,.6)",
+      }}
+    >
+      {cap1(animal.name, lang === "en" ? "en-US" : "es-ES")}
+    </div>
+
+    {/* Favorito (no bloquea el link) */}
+    {isAuthenticated && isEntity && (
+      <button
+        type="button"
+        className="position-absolute top-0 end-0 m-2 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"
+        style={{ width: 36, height: 36, padding: 0, lineHeight: 1, zIndex: 2 }}
+        onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          e.nativeEvent?.stopImmediatePropagation?.();
+          toggleFavorite(id);
+        }}
+        aria-label={isFavorite ? "Quitar de favoritos" : "Añadir a favoritos"}
+      >
+        <FavIcon filled={isFavorite} size={18} />
+      </button>
+    )}
+  </div>
+
+  {/* Info */}
+  <Card.Body className="p-2 d-flex flex-column">
+    <Card.Text className="mb-0 small">
+      <strong>{t("filters.breed")}:</strong> {labelByLang(animal.breed_id, lang)}<br />
+      <strong>{t("filters.size")}:</strong> {labelByLang(animal.size_id, lang)}
+    </Card.Text>
+
+    {/* Hace clicable toda la card */}
+    <Link
+      to={`/pet/${id}`}
+      state={{ pet: animal }}
+      className="stretched-link"
+      aria-label={`${t("filters.viewMore")} ${animal.name}`}
+    />
+  </Card.Body>
+</Card>
+
+    </div>
+  );
+};
+
+
+
+const ListItem = ({ animal }) => {
+  const id = String(animal._id || animal.id);
+  const isFavorite = favoritePets.includes(id);
+
+  return (
+    <div className="col-12 col-md-6">
+      <div className="list-group-item py-3 px-2 border rounded-3 mb-3 shadow-sm position-relative hover-row">
+        <Row className="g-3 align-items-center">
+          {/* Imagen */}
+          <Col md="auto">
+            <div style={{ cursor: "pointer" }}>
+              <img
+                src={firstImageUrl(animal)}
+                alt={animal.name}
+                style={{ width: 120, height: 80, objectFit: "cover", borderRadius: 8 }}
+              />
+            </div>
+          </Col>
+
+          {/* Info */}
+          <Col>
+            <div className="d-flex align-items-center gap-2 flex-wrap">
+              <h5 className="mb-0">
+                {cap1(animal.name, lang === "en" ? "en-US" : "es-ES")}
+              </h5>
+              <Badge
+                bg={
+                  animal.status === STATUS.AVAILABLE
+                    ? "success"
+                    : animal.status === STATUS.ADOPTED
+                    ? "primary"
+                    : animal.status === STATUS.RESERVED
+                    ? "warning"
+                    : animal.status === STATUS.MEDICAL
+                    ? "danger"
+                    : "secondary"
+                }
+              >
+                {animal.status === STATUS.AVAILABLE
+                  ? t("animals.status.available", "Disponible")
+                  : animal.status === STATUS.ADOPTED
+                  ? t("animals.status.adopted", "Adoptado")
+                  : animal.status === STATUS.RESERVED || animal.status === STATUS.MEDICAL
+                  ? t("animals.temp_unavailable", "Temporalmente no disponible")
+                  : t("animals.unavailable_cta", "No disponible")}
+              </Badge>
             </div>
 
-            {/* Botón favorito en esquina superior derecha */}
+            <div className="text-muted small mt-1">
+              {labelByLang(animal.species_id, lang)} • {labelByLang(animal.breed_id, lang)} •{" "}
+              {labelByLang(animal.size_id, lang)} • {animal.age ?? "-"} {t("pet.years")}
+            </div>
+          </Col>
+
+          {/* Favorito (se mantiene) */}
+          <Col md="auto" className="d-flex gap-2">
             {isAuthenticated && isEntity && (
-              <button
+              <Button
                 type="button"
-                className="position-absolute top-0 end-0 m-2 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"
-                style={{ width: 36, height: 36, padding: 0, lineHeight: 1 }}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                }}
+                variant="white"
+                className="border"
+                style={{ zIndex: 2 }}
+                onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
                   e.nativeEvent?.stopImmediatePropagation?.();
                   toggleFavorite(id);
                 }}
-                aria-label={
-                  isFavorite ? "Quitar de favoritos" : "Añadir a favoritos"
-                }
+                aria-label={isFavorite ? "Quitar de favoritos" : "Añadir a favoritos"}
               >
-               <FavIcon filled={isFavorite} size={18} />
-
-              </button>
+                <FavIcon filled={isFavorite} size={18} />
+              </Button>
             )}
-          </div>
+          </Col>
+        </Row>
 
-          {/* Info */}
-          <Card.Body className="p-2 d-flex flex-column">
-            <Card.Text className="mb-2 small flex-grow-1">
-              <strong>{t("filters.breed")}:</strong>{" "}
-              {labelByLang(animal.breed_id, lang)}
-              <br />
-              <strong>{t("filters.size")}:</strong>{" "}
-              {labelByLang(animal.size_id, lang)}
-            </Card.Text>
-
-            <Link
-              to={`/pet/${id}`}
-              state={{ pet: animal }}
-              className="btn btn-warning w-100 btn-sm mt-auto rounded-2"
-            >
-              {t("filters.viewMore")} {animal.name}
-            </Link>
-          </Card.Body>
-        </Card>
+        {/* Enlace que hace clicable TODO el item */}
+        <Link
+          to={`/pet/${id}`}
+          state={{ pet: animal }}
+          className="stretched-link"
+          aria-label={`${t("filters.viewMore")} ${animal.name}`}
+        />
       </div>
-    );
-  };
+    </div>
+  );
+};
 
-  const ListItem = ({ animal }) => {
-    const id = String(animal._id || animal.id);
-    const isFavorite = favoritePets.includes(id);
-
-    return (
-      <div className="col-12 col-md-6">
-        <div className="list-group-item py-3 px-2 border rounded-3 mb-3 shadow-sm">
-          <Row className="g-3 align-items-center">
-            {/* Imagen */}
-            <Col md="auto">
-              <div
-                style={{ cursor: "pointer" }}
-                onClick={() => {
-                  setSelectedPet(animal);
-                  setCurrentImageIndex(0);
-                  setShowModal(true);
-                }}
-              >
-                <img
-                  src={firstImageUrl(animal)}
-                  alt={animal.name}
-                  style={{
-                    width: 120,
-                    height: 80,
-                    objectFit: "cover",
-                    borderRadius: 8,
-                  }}
-                />
-              </div>
-            </Col>
-
-            {/* Info */}
-            <Col>
-              <div className="d-flex align-items-center gap-2 flex-wrap">
-                <h5 className="mb-0">
-                  {cap1(animal.name, lang === "en" ? "en-US" : "es-ES")}
-                </h5>
-                <Badge
-                  bg={
-                    animal.status === STATUS.AVAILABLE
-                      ? "success"
-                      : animal.status === STATUS.ADOPTED
-                      ? "primary"
-                      : animal.status === STATUS.RESERVED
-                      ? "warning"
-                      : animal.status === STATUS.MEDICAL
-                      ? "danger"
-                      : "secondary"
-                  }
-                >
-                  {animal.status === STATUS.AVAILABLE
-                    ? t("animals.status.available", "Disponible")
-                    : animal.status === STATUS.ADOPTED
-                    ? t("animals.status.adopted", "Adoptado")
-                    : animal.status === STATUS.RESERVED ||
-                      animal.status === STATUS.MEDICAL
-                    ? t(
-                        "animals.temp_unavailable",
-                        "Temporalmente no disponible"
-                      )
-                    : t("animals.unavailable_cta", "No disponible")}
-                </Badge>
-              </div>
-
-              <div className="text-muted small mt-1">
-                {labelByLang(animal.species_id, lang)} •{" "}
-                {labelByLang(animal.breed_id, lang)} •{" "}
-                {labelByLang(animal.size_id, lang)} • {animal.age ?? "-"}{" "}
-                {t("pet.years")}
-              </div>
-            </Col>
-
-            {/* Botones */}
-            <Col md="auto" className="d-flex gap-2">
-              {isAuthenticated && isEntity && (
-                <Button
-                  type="button"
-                  variant="white"
-                  className="border"
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  }}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    e.nativeEvent?.stopImmediatePropagation?.();
-                    toggleFavorite(id);
-                  }}
-                  aria-label={
-                    isFavorite ? "Quitar de favoritos" : "Añadir a favoritos"
-                  }
-                >
-                  <FavIcon filled={isFavorite} size={18} />
-
-                </Button>
-              )}
-
-              <Link
-                to={`/pet/${id}`}
-                state={{ pet: animal }}
-                className="btn btn-warning"
-              >
-                {t("filters.viewMore")} {animal.name}
-              </Link>
-            </Col>
-          </Row>
-        </div>
-      </div>
-    );
-  };
 
   return (
     <>
+      // Dentro de LandingHome.jsx
+
       <SummaryStats />
 
       <div className="container-fluid px-0 p-xl-2">
@@ -737,56 +710,7 @@ const LandingHome = () => {
         )}
       </div>
 
-      {/* Modal imágenes */}
-      <Modal
-        show={showModal}
-        onHide={() => setShowModal(false)}
-        centered
-        size="lg"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>
-            {cap1(selectedPet?.name, lang === "en" ? "en-US" : "es-ES")}
-          </Modal.Title>
-        </Modal.Header>
-        <Modal.Body className="p-0">
-          <Carousel
-            interval={3000}
-            indicators
-            defaultActiveIndex={currentImageIndex}
-          >
-            {(selectedPet?.images || []).map((img, index) => {
-              const url = /^https?:\/\//i.test(img)
-                ? img
-                : `${API}/uploads/animals/${img}`;
-              return (
-                <Carousel.Item key={index}>
-                  <div
-                    className="d-flex align-items-center justify-content-center bg-black"
-                    style={{
-                      height: "70vh",
-                      maxHeight: "80vh",
-                      overflow: "hidden",
-                    }}
-                  >
-                    <img
-                      src={url}
-                      alt={`Imagen ${index + 1}`}
-                      style={{
-                        maxWidth: "100%",
-                        maxHeight: "100%",
-                        width: "auto",
-                        height: "auto",
-                        objectFit: "contain",
-                      }}
-                    />
-                  </div>
-                </Carousel.Item>
-              );
-            })}
-          </Carousel>
-        </Modal.Body>
-      </Modal>
+     
     </>
   );
 };

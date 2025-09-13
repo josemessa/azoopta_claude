@@ -9,7 +9,10 @@
     "edit": "Editar animal",
     "allmyfav": "Todos mis favoritos",
     "confirm_status_change": "Confirmar cambio de disponibilidad",
-    "unknown": "Desconocida"
+    "unknown": "Desconocida",
+    "no_assigned": "Sin asignar",
+    "registered_user" : "Registrado",
+    "unregistered_user": "No registrado"
   },
   "login": {
     "success": "Login correcto. Bienvenido!",
@@ -142,7 +145,8 @@
     "province": "Provincia",
     "logo_label": "Logo representativo",
     "location": "Ubicación",
-    "description": "Descripción"
+    "description": "Descripción",
+    "assigned_to": "Asignado a"
   },
   "animals": {
     "add_new": "Añadir nuevo animal",

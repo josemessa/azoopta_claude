@@ -56,11 +56,23 @@ function AutoRedirectRootOnce() {
 
 function App() {
   useEffect(() => {
+    // 1. Intentar leer lang guardado en localStorage
     const savedLang = localStorage.getItem("lang");
+
     if (savedLang) {
       i18n.changeLanguage(savedLang);
+    } else {
+      // 2. Si no hay lang guardado, detectar idioma del navegador
+      const browserLang =
+        navigator.languages?.[0] || navigator.language || "es";
+
+      // Normalizar a dos letras (ej: "es-ES" -> "es")
+      const langCode = browserLang.split("-")[0];
+
+      i18n.changeLanguage(langCode);
     }
   }, []);
+
 
   const { userData } = useSelector((state) => state.auth);
 

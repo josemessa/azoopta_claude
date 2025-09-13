@@ -556,7 +556,7 @@ const FavoritePets = () => {
               value={pageSize}
               onChange={(e) => setPageSize(Number(e.target.value))}
             >
-              {[6, 12, 18, 24, 36].map((n) => (
+              {[8, 12, 16, 20, 24].map((n) => (
                 <option key={n} value={n}>
                   {t("filters.perPage", { defaultValue: "por página" })
                     ? `${n} ${t("filters.perPage", {
@@ -577,11 +577,7 @@ const FavoritePets = () => {
       </div>
       {/* contenido */}
       {loading ? (
-         <Loader
-      show={true}
-      logo="/icon512.png"
-      text={t("profile.loading")}
-    />
+        <Loader show={true} logo="/icon512.png" text={t("profile.loading")} />
       ) : err ? (
         <div className="alert alert-danger">{err}</div>
       ) : filtered.length === 0 ? (
@@ -590,7 +586,6 @@ const FavoritePets = () => {
             src={notfound}
             alt="No animals found"
             className="mb-3 rounded notfound-img"
-             
           />
           <h5 className="text-center text-muted">
             {t("filters.noResults") ||
@@ -687,91 +682,91 @@ const FavoritePets = () => {
           })}
         </div>
       ) : (
-        <div className="row">
-          {pageItems.map((animal) => {
-            const id = getId(animal);
-            const firstImg = firstImageOrPlaceholder(animal.images);
+       <div className="row">
+  {pageItems.map((animal) => {
+    const id = getId(animal);
+    const firstImg = firstImageOrPlaceholder(animal.images);
 
-            return (
-              <div key={id} className="col-6 col-md-4 col-lg-3 mb-4">
-                <Card className="h-100 shadow-sm p-0 border-0">
-                  {/* Imagen clicable con degradado y nombre */}
-                  <div
-                    className="position-relative"
-                    style={{
-                      cursor: "pointer",
-                      height: 200,
-                      overflow: "hidden",
-                    }}
-                    onClick={() => {
-                      setSelectedPet(animal);
-                      setCurrentImageIndex(0);
-                      setShowModal(true);
-                    }}
-                  >
-                    <Card.Img
-                      variant="top"
-                      src={firstImg}
-                      style={{ height: "100%", objectFit: "cover" }}
-                    />
+    return (
+      <div key={id} className="col-6 col-md-4 col-lg-3 mb-4">
+        <Card className="h-100 shadow-sm p-0 border-0 position-relative hover-raise">
+          {/* Imagen con overlay + nombre: SOLO esta parte navega */}
+          <Link
+            to={`/pet/${id}`}
+            state={{ pet: animal }}
+            className="d-block position-relative"
+            style={{
+              height: 200,
+              overflow: "hidden",
+              borderTopLeftRadius: 6,
+              borderTopRightRadius: 6,
+            }}
+            aria-label={`${t("filters.viewMore")} ${animal.name}`}
+          >
+            <Card.Img
+              variant="top"
+              src={firstImg}
+              className="rounded-top"
+              style={{ height: "100%", objectFit: "cover" }}
+            />
 
-                    {/* Degradado */}
-                    <div
-                      className="position-absolute bottom-0 start-0 w-100"
-                      style={{
-                        background:
-                          "linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 50%, transparent 100%)",
-                        height: 50,
-                      }}
-                    />
+            {/* Degradado que cubre toda la imagen */}
+            <div
+              className="position-absolute"
+              style={{
+                inset: 0,
+                background:
+                  "linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 25%, transparent 100%)",
+                pointerEvents: "none",
+                borderRadius: "inherit",
+              }}
+            />
 
-                    {/* Nombre abajo a la izquierda */}
-                    <div
-                      className="position-absolute bottom-0 start-0 px-2 pb-1"
-                      style={{
-                        color: "#fff",
-                        fontWeight: 600,
-                        fontSize: "1.5rem",
-                        textShadow: "0 2px 4px rgba(0,0,0,0.6)",
-                      }}
-                    >
-                      {animal.name}
-                    </div>
-                  </div>
+            {/* Nombre abajo a la izquierda */}
+            <div
+              className="position-absolute bottom-0 start-0 px-2 pb-1"
+              style={{
+                color: "#fff",
+                fontWeight: 600,
+                fontSize: "1.5rem",
+                textShadow: "0 2px 4px rgba(0,0,0,.6)",
+                pointerEvents: "none",
+              }}
+            >
+              {animal.name}
+            </div>
+          </Link>
 
-                  {/* Info simple */}
-                  <Card.Body className="p-2 d-flex flex-column">
-                    <Card.Text className="mb-2 small flex-grow-1">
-                      <strong>{t("filters.breed")}:</strong>{" "}
-                      {labelFrom(animal.breed_id, lang)}
-                      <br />
-                      <strong>{t("filters.size")}:</strong>{" "}
-                      {labelFrom(animal.size_id, lang)}
-                    </Card.Text>
+          {/* Info + botón eliminar */}
+          <Card.Body className="p-2 d-flex flex-column">
+            <Card.Text className="mb-2 small flex-grow-1">
+              <strong>{t("filters.breed")}:</strong>{" "}
+              {labelFrom(animal.breed_id, i18n.language)}
+              <br />
+              <strong>{t("filters.size")}:</strong>{" "}
+              {labelFrom(animal.size_id, i18n.language)}
+            </Card.Text>
 
-                    {/* Botón eliminar de favoritos */}
-                    <div className="d-flex gap-2 mt-auto">
-                      <Button
-                        variant="danger"
-                        className="w-100 btn-sm"
-                        onClick={() => askRemoveFavorite(animal)}
-                      >
-                        {t("favorites.remove") || "Eliminar de favoritos"}
-                      </Button>
-                      <Link
-                        to={`/pet/${id}`}
-                        state={{ pet: animal }}
-                        className="btn btn-warning w-100"
-                      >
-                        {t("filters.viewMore")} {animal.name}
-                      </Link>
-                    </div>
-                  </Card.Body>
-                </Card>
-              </div>
-            );
-          })}
-        </div>
+            <div className="d-flex gap-2 mt-auto">
+              <Button
+                variant="danger"
+                className="w-100 btn-sm position-relative"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation(); // evita que el click navegue
+                  askRemoveFavorite(animal);
+                }}
+              >
+                {t("favorites.remove") || "Eliminar de favoritos"}
+              </Button>
+            </div>
+          </Card.Body>
+        </Card>
+      </div>
+    );
+  })}
+</div>
+
       )}
       {/* paginación */}
       {filtered.length > 0 && totalPages > 1 && (
@@ -790,44 +785,7 @@ const FavoritePets = () => {
           })}
         </Pagination>
       )}
-      {/* Modal imágenes */}
-      <Modal
-        show={showModal}
-        onHide={() => setShowModal(false)}
-        centered
-        size="lg"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>{selectedPet?.name}</Modal.Title>
-        </Modal.Header>
-        <Modal.Body className="p-0">
-          <Carousel
-            interval={3000}
-            indicators
-            defaultActiveIndex={currentImageIndex}
-            variant="dark"
-          >
-            {(selectedPet?.images && selectedPet.images.length
-              ? selectedPet.images
-              : [null]
-            ).map((img, idx) => {
-              const url = img
-                ? absImageUrl(img)
-                : "https://via.placeholder.com/1200x800?text=A+Z+O+O+P+T+A";
-              return (
-                <Carousel.Item key={idx}>
-                  <img
-                    src={url}
-                    className="d-block w-100"
-                    style={{ height: "60vh", objectFit: "cover" }}
-                    alt={`Imagen ${idx + 1}`}
-                  />
-                </Carousel.Item>
-              );
-            })}
-          </Carousel>
-        </Modal.Body>
-      </Modal>
+
       {/* Modal confirmación quitar favorito */}
       <Modal
         show={confirmOpen}
@@ -839,7 +797,6 @@ const FavoritePets = () => {
         }}
         centered
       >
-        
         <Modal.Body>
           <div className="d-flex align-items-center gap-3">
             <img
@@ -859,7 +816,7 @@ const FavoritePets = () => {
                   name: target?.name || "",
                 })}
               </p>
-             </div>
+            </div>
           </div>
           {confirmErr && (
             <div className="alert alert-danger mt-3 mb-0">{confirmErr}</div>

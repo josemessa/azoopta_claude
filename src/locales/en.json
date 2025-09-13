@@ -9,7 +9,9 @@
     "edit": "Edit animal",
     "allmyfav": "All my favorites",
     "confirm_unavailable": "Confirm change in availability",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "registered_user":  "Registered",
+    "unregistered_user" : "Not registered"
   },
   "login": {
     "success": "Login successfull. Welcome!",

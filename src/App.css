@@ -544,3 +544,47 @@ select[name="breed"]:disabled {
 }
 
 
+ /* Solo aplica en dispositivos con hover real */
+  @media (hover: hover) {
+    .hover-raise{
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+      will-change: transform;
+    }
+    .hover-raise:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0,0,0,.15) !important;
+      border-color: rgba(44,28,117,.25) !important;
+    }
+    /* Zoom muy sutil de la imagen dentro de la card */
+    .hover-raise .card-img-top{
+      transition: transform .25s ease;
+      will-change: transform;
+    }
+    .hover-raise:hover .card-img-top{
+      transform: scale(1.03);
+    }
+
+    /* Para la fila/ítem de lista */
+    .hover-row{
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    }
+    .hover-row:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(0,0,0,.12);
+      border-color: rgba(44,28,117,.25);
+    }
+  }
+
+  /* Accesibilidad: foco visible (también para teclado) */
+  .hover-raise:focus-within,
+  .hover-row:focus-within{
+    outline: 3px solid rgba(44,28,117,.4);
+    outline-offset: 2px;
+  }
+
+  /* Si el usuario prefiere menos movimiento, desactivamos transformaciones */
+  @media (prefers-reduced-motion: reduce) {
+    .hover-raise, .hover-row, .hover-raise .card-img-top{
+      transition: box-shadow .001s linear, border-color .001s linear;
+    }
+  }

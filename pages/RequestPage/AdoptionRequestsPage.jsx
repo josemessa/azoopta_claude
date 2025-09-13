@@ -18,56 +18,6 @@ import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 
 const API = import.meta.env.VITE_API_URL;
 
-const STATUS_OPTIONS = [
-  { value: "new", label: "Nueva" },
-  { value: "viewed", label: "Vista" },
-  { value: "in_progress", label: "En curso" },
-  { value: "attended", label: "Atendida" },
-  { value: "rejected", label: "Rechazada" },
-  { value: "archived", label: "Archivada" },
-];
-
-const statusBadge = (s) => {
-  switch (s) {
-    case "new":
-      return <Badge bg="secondary">Nueva</Badge>;
-    case "viewed":
-      return <Badge bg="info">Vista</Badge>;
-    case "in_progress":
-      return <Badge bg="warning">En curso</Badge>;
-    case "attended":
-      return <Badge bg="success">Atendida</Badge>;
-    case "rejected":
-      return <Badge bg="danger">Rechazada</Badge>;
-    case "archived":
-      return <Badge bg="dark">Archivada</Badge>;
-    default:
-      return (
-        <Badge bg="light" text="dark">
-          {s || "-"}
-        </Badge>
-      );
-  }
-};
-
-const fmtDate = (d) => {
-  if (!d) return "-";
-  try {
-    return new Date(d).toLocaleString();
-  } catch {
-    return "-";
-  }
-};
-
-const useDebounced = (value, delay = 400) => {
-  const [v, setV] = useState(value);
-  useEffect(() => {
-    const id = setTimeout(() => setV(value), delay);
-    return () => clearTimeout(id);
-  }, [value, delay]);
-  return v;
-};
-
 const AdoptionRequestsPage = () => {
   const showToast = useToast();
   const fetchJSON = useAuthFetchJSON(showToast);
@@ -77,10 +27,11 @@ const AdoptionRequestsPage = () => {
   }, [fetchJSON]);
 
   const { t } = useTranslation();
+  const tr = (k, fallback) => t(k, { defaultValue: fallback });
 
   // -------- Filtros / Estado lista
   const [q, setQ] = useState("");
-  const [status, setStatus] = useState(""); // single o CSV
+  const [status, setStatus] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [page, setPage] = useState(1);
@@ -93,8 +44,16 @@ const AdoptionRequestsPage = () => {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
 
+  const useDebounced = (value, delay = 400) => {
+    const [v, setV] = useState(value);
+    useEffect(() => {
+      const id = setTimeout(() => setV(value), delay);
+      return () => clearTimeout(id);
+    }, [value, delay]);
+    return v;
+  };
   const debouncedQ = useDebounced(q, 450);
-  const [reloadKey, setReloadKey] = useState(0); // para forzar recargas
+  const [reloadKey, setReloadKey] = useState(0);
 
   // -------- Detalle
   const [showDetail, setShowDetail] = useState(false);
@@ -105,7 +64,6 @@ const AdoptionRequestsPage = () => {
   // Notas
   const [notes, setNotes] = useState([]);
   const [noteBody, setNoteBody] = useState("");
-
   const [noteSending, setNoteSending] = useState(false);
   const [noteError, setNoteError] = useState("");
 
@@ -113,6 +71,58 @@ const AdoptionRequestsPage = () => {
   const [savingStatus, setSavingStatus] = useState(false);
   const [savingAssign, setSavingAssign] = useState(false);
   const [assignUserId, setAssignUserId] = useState("");
+
+  // ====== i18n helpers
+  const statusLabel = (s) =>
+    t(`adopt.status.${s}`, {
+      defaultValue:
+        s === "new"
+          ? "Nueva"
+          : s === "viewed"
+          ? "Vista"
+          : s === "in_progress"
+          ? "En curso"
+          : s === "attended"
+          ? "Atendida"
+          : s === "rejected"
+          ? "Rechazada"
+          : s === "archived"
+          ? "Archivada"
+          : s || tr("common.unknown", "Desconocida"),
+    });
+
+  const statusBadge = (s) => {
+    const label = statusLabel(s);
+    switch (s) {
+      case "new":
+        return <Badge bg="secondary">{label}</Badge>;
+      case "viewed":
+        return <Badge bg="info">{label}</Badge>;
+      case "in_progress":
+        return <Badge bg="warning">{label}</Badge>;
+      case "attended":
+        return <Badge bg="success">{label}</Badge>;
+      case "rejected":
+        return <Badge bg="danger">{label}</Badge>;
+      case "archived":
+        return <Badge bg="dark">{label}</Badge>;
+      default:
+        return (
+          <Badge bg="light" text="dark">
+            {label}
+          </Badge>
+        );
+    }
+  };
+
+  const fmtDate = (d) => {
+    if (!d) return "-";
+    try {
+      return new Date(d).toLocaleString();
+    } catch {
+      return "-";
+    }
+  };
 
   // -------------- CARGA LISTA
   useEffect(() => {
@@ -129,7 +139,6 @@ const AdoptionRequestsPage = () => {
         if (sort) params.set("sort", sort);
         params.set("page", String(page));
         params.set("limit", String(limit));
-
         const data = await fetchJSONRef.current(
           `${API}/adoptions/requests?${params.toString()}`
         );
@@ -138,7 +147,8 @@ const AdoptionRequestsPage = () => {
         setTotal(data?.total || 0);
         setPages(data?.pages || 1);
       } catch (e) {
-        if (!abort) setErr("No se pudo cargar el listado.");
+        if (!abort)
+          setErr(tr("animals.error_message", "No se pudo cargar el listado."));
       } finally {
         if (!abort) setLoading(false);
       }
@@ -171,14 +181,26 @@ const AdoptionRequestsPage = () => {
       setAssignUserId(
         data?.data?.assignedTo?._id || data?.data?.assignedTo || ""
       );
-
-      // tras marcar vista, refresca la lista
       setReloadKey((k) => k + 1);
-    } catch (e) {
-      setDetailError("No se pudo abrir la solicitud.");
+    } catch {
+      setDetailError(tr("adopt.error", "No se pudo abrir la solicitud."));
     } finally {
       setDetailLoading(false);
     }
+  };
+  const getPetThumb = (pet) => {
+    const raw =
+      pet?.images?.[0]?.url ?? // objeto { url }
+      pet?.images?.[0] ?? // string
+      pet?.imageUrl ?? // otros posibles campos
+      pet?.photoUrl ??
+      null;
+
+    if (!raw) return null;
+
+    // si ya es absoluta, la devolvemos; si no, la montamos como en Top
+    if (/^https?:\/\//i.test(raw)) return raw;
+    return `${API}/uploads/animals/${raw}`;
   };
 
   const closeDetail = () => {
@@ -196,10 +218,7 @@ const AdoptionRequestsPage = () => {
       setSavingStatus(true);
       const data = await fetchJSONRef.current(
         `${API}/adoptions/requests/${current._id}/status`,
-        {
-          method: "PATCH",
-          body: { status: newStatus },
-        }
+        { method: "PATCH", body: { status: newStatus } }
       );
       setCurrent((c) => ({
         ...(c || {}),
@@ -207,8 +226,8 @@ const AdoptionRequestsPage = () => {
         firstResponseAt: data?.data?.firstResponseAt ?? c?.firstResponseAt,
       }));
       setReloadKey((k) => k + 1);
-    } catch (e) {
-      alert("No se pudo actualizar el estado.");
+    } catch {
+      alert(tr("animals.error_message", "No se pudo actualizar el estado."));
     } finally {
       setSavingStatus(false);
     }
@@ -220,18 +239,15 @@ const AdoptionRequestsPage = () => {
       setSavingAssign(true);
       const data = await fetchJSONRef.current(
         `${API}/adoptions/requests/${current._id}/assign`,
-        {
-          method: "PATCH",
-          body: { userId: assignUserId || null },
-        }
+        { method: "PATCH", body: { userId: assignUserId || null } }
       );
       setCurrent((c) => ({
         ...(c || {}),
         assignedTo: data?.data?.assignedTo || assignUserId || null,
       }));
       setReloadKey((k) => k + 1);
-    } catch (e) {
-      alert("No se pudo asignar la solicitud.");
+    } catch {
+      alert(tr("animals.error_message", "No se pudo asignar la solicitud."));
     } finally {
       setSavingAssign(false);
     }
@@ -240,29 +256,21 @@ const AdoptionRequestsPage = () => {
   const addNote = async () => {
     if (!current?._id) return;
     if (!noteBody.trim()) {
-      setNoteError("La nota no puede estar vacía");
+      setNoteError(tr("common.required", "La nota no puede estar vacía"));
       return;
     }
     try {
       setNoteSending(true);
       setNoteError("");
-
       const data = await fetchJSONRef.current(
         `${API}/adoptions/requests/${current._id}/notes`,
-        {
-          method: "POST",
-          body: { body: noteBody },
-        }
+        { method: "POST", body: { body: noteBody } }
       );
-
-      if (!data?.data) {
-        throw new Error("Respuesta inesperada del servidor");
-      }
-
+      if (!data?.data) throw new Error("Unexpected");
       setNotes((prev) => [data.data, ...prev]);
       setNoteBody("");
     } catch (e) {
-      setNoteError(e?.message || "No se pudo guardar la nota.");
+      setNoteError(tr("animals.error_message", "No se pudo guardar la nota."));
     } finally {
       setNoteSending(false);
     }
@@ -272,38 +280,66 @@ const AdoptionRequestsPage = () => {
   const totalLabel = useMemo(() => {
     const from = (page - 1) * limit + 1;
     const to = Math.min(page * limit, total);
-    return total ? `${from}-${to} de ${total}` : "0";
+    return total ? `${from}-${to} ${tr("adopt.total", "de")} ${total}` : "0";
   }, [page, limit, total]);
+
+  // ====== Opciones de estado para el selector (i18n)
+  const STATUS_OPTIONS = [
+    { value: "new", label: statusLabel("new") },
+    { value: "viewed", label: statusLabel("viewed") },
+    { value: "in_progress", label: statusLabel("in_progress") },
+    { value: "attended", label: statusLabel("attended") },
+    { value: "rejected", label: statusLabel("rejected") },
+    { value: "archived", label: statusLabel("archived") },
+  ];
 
   return (
     <div className=" my-4">
-      {/* estilos mínimos para UX móvil */}
+      {/* estilos mínimos para UX móvil/tablet */}
       <style>{`
-        .mobile-pager {
-          position: sticky;
-          bottom: 0;
-          background: #fff;
-          padding: .5rem;
-          border-top: 1px solid rgba(0,0,0,.06);
-          z-index: 5;
+        .mobile-pager{position:sticky;bottom:0;background:#fff;padding:.5rem;border-top:1px solid rgba(0,0,0,.06);z-index:5;}
+        .text-clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        @media (min-width:992px){
+          .list-card{border:1px solid rgba(0,0,0,.08);border-radius:12px;background:#fff;padding:12px 14px;margin-bottom:12px;transition:box-shadow .15s ease,border-color .15s ease,transform .05s ease;cursor:pointer;overflow:hidden;}
+          .list-card:hover{box-shadow:0 6px 18px rgba(0,0,0,.06);border-color:rgba(25,103,210,.25);}
+          .list-grid{display:grid;grid-template-columns:56px minmax(180px,1.2fr) minmax(180px,1fr) minmax(220px,1.2fr) minmax(160px,.9fr) auto;align-items:center;column-gap:16px;row-gap:6px;min-width:0;}
         }
-        .card-click {
-          transition: box-shadow .2s ease, transform .06s ease;
-          cursor: pointer;
+          /* thumbnail mascota */
+        .pet-thumb{
+          width: 40px;
+          height: 40px;
+          object-fit: cover;
+          border-radius: 8px; /* pon 50% si la quieres circular */
+          box-shadow: 0 1px 3px rgba(0,0,0,.08);
+          flex: 0 0 40px;
         }
-        .card-click:active {
-          transform: scale(.995);
+        @media (min-width: 992px){
+          .pet-thumb{ width: 44px; height: 44px; }
         }
-        .text-clip {
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
+/* Más ancha en tablet, y limitar a viewport */
+.modal-ado-req {
+  max-width: min(1100px, 96vw);
+}
+
+/* Fuerza un ancho generoso entre 768px y 1199px (tablets) */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .modal-ado-req {
+    max-width: 960px;      /* ajusta a tu gusto: 880–1024px */
+  }
+}
+
+/* Opcional: que el body tenga altura útil y scrollee mejor */
+.modal-ado-req .modal-content {
+  max-height: 90vh;
+}
+
       `}</style>
 
       <Row className="mb-3">
         <Col>
-          <h3 className="fw-bold">Solicitudes de adopción</h3>
+          <h3 className="fw-bold">
+            {tr("adopt.requests", "Solicitudes de adopción")}
+          </h3>
         </Col>
       </Row>
 
@@ -312,10 +348,13 @@ const AdoptionRequestsPage = () => {
         <Card.Body>
           <Row className="g-2 align-items-end">
             <Col md={4}>
-              <Form.Label>Búsqueda</Form.Label>
+              <Form.Label>{tr("common.search", "Buscar")}</Form.Label>
               <InputGroup>
                 <Form.Control
-                  placeholder="Nombre, email, teléfono, mensaje…"
+                  placeholder={tr(
+                    "filters.searchnamePlaceholder",
+                    "Nombre, email, teléfono, mensaje…"
+                  )}
                   value={q}
                   onChange={(e) => {
                     setQ(e.target.value);
@@ -324,13 +363,13 @@ const AdoptionRequestsPage = () => {
                 />
                 {q && (
                   <Button variant="outline-secondary" onClick={() => setQ("")}>
-                    Limpiar
+                    {tr("filters.reset", "Borrar filtros")}
                   </Button>
                 )}
               </InputGroup>
             </Col>
             <Col md={3}>
-              <Form.Label>Estado</Form.Label>
+              <Form.Label>{tr("common.status", "Estado")}</Form.Label>
               <Form.Select
                 value={status}
                 onChange={(e) => {
@@ -338,7 +377,7 @@ const AdoptionRequestsPage = () => {
                   setPage(1);
                 }}
               >
-                <option value="">Todos</option>
+                <option value="">{tr("filters.all", "Todos")}</option>
                 {STATUS_OPTIONS.map((s) => (
                   <option key={s.value} value={s.value}>
                     {s.label}
@@ -347,7 +386,7 @@ const AdoptionRequestsPage = () => {
               </Form.Select>
             </Col>
             <Col md={2}>
-              <Form.Label>Desde</Form.Label>
+              <Form.Label>{tr("common.from", "Desde")}</Form.Label>
               <Form.Control
                 type="date"
                 value={dateFrom}
@@ -358,7 +397,7 @@ const AdoptionRequestsPage = () => {
               />
             </Col>
             <Col md={2}>
-              <Form.Label>Hasta</Form.Label>
+              <Form.Label>{tr("common.to", "Hasta")}</Form.Label>
               <Form.Control
                 type="date"
                 value={dateTo}
@@ -369,7 +408,7 @@ const AdoptionRequestsPage = () => {
               />
             </Col>
             <Col md={1}>
-              <Form.Label>Límite</Form.Label>
+              <Form.Label>{tr("common.limit", "Límite")}</Form.Label>
               <Form.Select
                 value={limit}
                 onChange={(e) => {
@@ -391,7 +430,15 @@ const AdoptionRequestsPage = () => {
       {/* Encabezado de orden y contador */}
       <Card className="mb-3">
         <Card.Header className="d-flex justify-content-between align-items-center">
-          <div className="small text-muted">Resultados: {totalLabel}</div>
+          <div className="small text-muted">
+            {tr("adopt.total", "Resultados")}:{" "}
+            {total
+              ? `${(page - 1) * limit + 1}-${Math.min(
+                  page * limit,
+                  total
+                )} ${tr("adopt.total", "de")} ${total}`
+              : "0"}
+          </div>
           <Form.Select
             style={{ width: 220 }}
             value={sort}
@@ -400,8 +447,12 @@ const AdoptionRequestsPage = () => {
               setPage(1);
             }}
           >
-            <option value="-createdAt">Más recientes</option>
-            <option value="createdAt">Más antiguas</option>
+            <option value="-createdAt">
+              {tr("filters.sort.newest", "Más recientes")}
+            </option>
+            <option value="createdAt">
+              {tr("filters.sort.oldest", "Más antiguas")}
+            </option>
           </Form.Select>
         </Card.Header>
 
@@ -415,42 +466,21 @@ const AdoptionRequestsPage = () => {
           {loading ? (
             <div className="text-center py-5">
               <Spinner animation="border" />
+              <div className="mt-2">
+                {tr("loading.searching", "Buscando...")}
+              </div>
             </div>
           ) : items.length === 0 ? (
             <div className="text-center py-4 text-muted">
-              No hay solicitudes con estos filtros.
+              {tr(
+                "filters.setFiltersAdmin",
+                "No hay solicitudes con estos filtros."
+              )}
             </div>
           ) : (
             <>
-              {/* === DESKTOP (md+) → LISTA BONITA === */}
-              <style>{`
-  .list-card {
-    border: 1px solid rgba(0,0,0,.08);
-    border-radius: 12px;
-    background: #fff;
-    padding: 12px 14px;
-    margin-bottom: 12px;
-    transition: box-shadow .15s ease, border-color .15s ease, transform .05s ease;
-    cursor: pointer;
-  }
-  .list-card:hover {
-    box-shadow: 0 6px 18px rgba(0,0,0,.06);
-    border-color: rgba(25, 103, 210, .25);
-  }
-  .list-card:active { transform: scale(.998); }
-  .list-grid {
-    display: grid;
-    grid-template-columns: 56px minmax(180px, 1.2fr) minmax(180px, 1fr) minmax(220px, 1.2fr) minmax(160px, .9fr) auto;
-    align-items: center;
-    column-gap: 16px;
-    row-gap: 6px;
-  }
-  .text-clip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .meta { color: #6c757d; font-size: .875rem; }
-  .mono { font-variant-numeric: tabular-nums; }
-`}</style>
-
-              <div className="d-none d-md-block">
+              {/* === DESKTOP (lg+) → LISTA === */}
+              <div className="d-none d-lg-block">
                 {items.map((r, idx) => (
                   <div
                     key={r._id}
@@ -458,38 +488,54 @@ const AdoptionRequestsPage = () => {
                     onClick={() => openDetail(r._id)}
                   >
                     <div className="list-grid">
-                      {/* # índice */}
                       <div className="mono text-muted">
                         #{(page - 1) * limit + idx + 1}
                       </div>
 
-                      {/* Pet + estado + fecha */}
+                      {/* Pet + estado + fecha con thumbnail */}
                       <div className="min-w-0">
                         <div className="d-flex align-items-center gap-2">
-                          <div className="fw-semibold h6 mb-0 text-clip">
-                            {r?.pet?.name || "Mascota"}
+                          {getPetThumb(r?.pet) && (
+                            <img
+                              src={getPetThumb(r?.pet)}
+                              alt={r?.pet?.name || "pet"}
+                              className="pet-thumb"
+                              loading="lazy"
+                              onClick={(e) => e.stopPropagation()}
+                            />
+                          )}
+                          <div className="min-w-0">
+                            <div className="d-flex align-items-center gap-2">
+                              <div className="fw-semibold h6 mb-0 text-clip">
+                                {r?.pet?.name || tr("pet.notFound", "Mascota")}
+                              </div>
+                              {statusBadge(r.status)}
+                            </div>
+                            <div className="text-muted meta">
+                              {fmtDate(r.createdAt)}
+                            </div>
                           </div>
-                          {statusBadge(r.status)}
                         </div>
-                        <div className="meta">{fmtDate(r.createdAt)}</div>
                       </div>
 
-                      {/* Solicitante */}
                       <div className="min-w-0">
                         <div className="fw-semibold text-clip">
                           {r?.applicant?.full_name || "-"}
                         </div>
                         <div className="meta d-flex align-items-center gap-2">
-                          <span>{r?.applicant?.lang?.toUpperCase() || ""}</span>
-                          {r?.applicant?.user ? (
-                            <Badge bg="success">Reg.</Badge>
-                          ) : (
-                            <Badge bg="secondary">Inv.</Badge>
+                          {r?.applicant?.lang && (
+                            <span>{r.applicant.lang.toUpperCase()}</span>
                           )}
+                          <Badge
+                            bg={r?.applicant?.user ? "success" : "secondary"}
+                          >
+                            {r?.applicant?.user
+                              ? tr("common.registered_user", "Registrado")
+                              : tr("common.unregistered_user", "No registrado")}
+                          </Badge>
                         </div>
                       </div>
 
-                      {/* Contacto */}
                       <div className="min-w-0 small">
                         <div className="text-clip">
                           <span className="text-muted">Email:</span>{" "}
@@ -505,7 +551,9 @@ const AdoptionRequestsPage = () => {
                           )}
                         </div>
                         <div className="text-clip">
-                          <span className="text-muted">Tel.:</span>{" "}
+                          <span className="text-muted">
+                            {tr("form.phone", "Teléfono")}:
+                          </span>{" "}
                           {r?.applicant?.phone ? (
                             <a
                               href={`tel:${r.applicant.phone}`}
@@ -519,16 +567,16 @@ const AdoptionRequestsPage = () => {
                         </div>
                       </div>
 
-                      {/* Asignado */}
                       <div className="min-w-0 text-clip">
-                        <span className="text-muted">Asignado:</span>{" "}
+                        <span className="text-muted">
+                          {tr("profile.edit", "Asignado")}:
+                        </span>{" "}
                         {r?.assignedTo?.name ||
                           r?.assignedTo?.email ||
                           r?.assignedTo ||
                           "-"}
                       </div>
 
-                      {/* Vistas + Acción */}
                       <div className="d-flex align-items-center justify-content-end gap-2">
                         <Badge bg="light" text="dark" className="px-2">
                           {r?.counters?.views ?? 0}
@@ -541,7 +589,7 @@ const AdoptionRequestsPage = () => {
                             openDetail(r._id);
                           }}
                         >
-                          Ver detalle
+                          {tr("filters.viewData", "Ver detalle")}
                         </Button>
                       </div>
                     </div>
@@ -549,24 +597,32 @@ const AdoptionRequestsPage = () => {
                 ))}
               </div>
 
-              {/* === MOBILE (xs–sm) → CARDS === */}
-              <div className="d-md-none">
+              {/* === MOBILE/TABLET (xs–md–lg<992) → CARDS === */}
+              <div className="d-lg-none">
                 <Row xs={1} className="g-2">
                   {items.map((r, idx) => (
                     <Col key={r._id}>
                       <Card
-                        className="h-100 shadow-sm"
+                        className="h-100 shadow-sm p-0"
                         onClick={() => openDetail(r._id)}
                       >
-                        <Card.Body>
-                          {/* Cabecera: nombre + estado */}
+                        <Card.Body className="p-0">
                           <div className="d-flex justify-content-between align-items-start">
                             <div className="pe-2">
                               <div className="text-muted small">
                                 #{(page - 1) * limit + idx + 1}
                               </div>
-                              <div className="fw-semibold h6 mb-1 text-clip">
-                                {r?.pet?.name || "Mascota"}
+                              <div className="fw-semibold h6 mb-1 text-clip d-flex align-items-center gap-2">
+                                {r?.pet?.name || tr("pet.notFound", "Mascota")}
+                                {getPetThumb(r?.pet) && (
+                                  <img
+                                    src={getPetThumb(r?.pet)}
+                                    alt={r?.pet?.name || "pet"}
+                                    className="pet-thumb"
+                                    loading="lazy"
+                                    onClick={(e) => e.stopPropagation()}
+                                  />
+                                )}
                               </div>
                               <div className="text-muted small">
                                 {fmtDate(r.createdAt)}
@@ -579,9 +635,10 @@ const AdoptionRequestsPage = () => {
 
                           <hr />
 
-                          {/* Solicitante */}
                           <div className="mb-2">
-                            <div className="small text-muted">Solicitante</div>
+                            <div className="small text-muted">
+                              {tr("adopt.full_name", "Solicitante")}
+                            </div>
                             <div className="fw-semibold text-clip">
                               {r?.applicant?.full_name || "-"}
                             </div>
@@ -589,17 +646,16 @@ const AdoptionRequestsPage = () => {
                               {r?.applicant?.lang?.toUpperCase() || ""}
                               {r?.applicant?.user ? (
                                 <Badge bg="success" className="ms-2">
-                                  Reg.
+                                  {tr("register.yes", "Sí")}
                                 </Badge>
                               ) : (
                                 <Badge bg="secondary" className="ms-2">
-                                  Inv.
+                                  {tr("register.no", "No")}
                                 </Badge>
                               )}
                             </div>
                           </div>
 
-                          {/* Contacto táctil */}
                           <div className="mb-2 small">
                             {r?.applicant?.email && (
                               <div className="text-clip">
@@ -623,18 +679,32 @@ const AdoptionRequestsPage = () => {
                             )}
                           </div>
 
-                          {/* Asignado + Vistas */}
-                          <div className="d-flex align-items-center justify-content-between">
+                          <div className="d-flex align-items-center justify-content-around">
                             <div className="small text-clip">
-                              <span className="text-muted">Asignado:</span>{" "}
-                              {r?.assignedTo?.name ||
-                                r?.assignedTo?.email ||
-                                r?.assignedTo ||
-                                "-"}
+                              {r?.assignedTo ? (
+                                <>
+                                  <span className="text-muted">
+                                    {t("profile.assigned_to", "Asignado")}:
+                                  </span>{" "}
+                                  {r?.assignedTo?.name ||
+                                    r?.assignedTo?.email ||
+                                    r?.assignedTo}
+                                </>
+                              ) : (
+                                <span className="text-muted">
+                                  {t("common.no_assigned", "Sin asignar")}
+                                </span>
+                              )}
                             </div>
-                            <Badge bg="light" text="dark">
-                              {r?.counters?.views ?? 0}
-                            </Badge>
+
+                            <div>
+                              <span className="text-muted">
+                                {tr("pet.views", "Visualizaciones")}:
+                              </span>{" "}
+                              <Badge bg="light" text="dark">
+                                {r?.counters?.views ?? 0}
+                              </Badge>
+                            </div>
                           </div>
                         </Card.Body>
 
@@ -648,7 +718,7 @@ const AdoptionRequestsPage = () => {
                                 openDetail(r._id);
                               }}
                             >
-                              Ver detalle
+                              {tr("filters.viewData", "Ver detalle")}
                             </Button>
                           </div>
                         </Card.Footer>
@@ -665,7 +735,7 @@ const AdoptionRequestsPage = () => {
         {!loading && pages > 1 && (
           <>
             {/* Escritorio */}
-            <Card.Footer className="d-none d-md-flex justify-content-center">
+            <Card.Footer className="d-none d-lg-flex justify-content-center">
               <Pagination className="mb-0">
                 <Pagination.First
                   disabled={page === 1}
@@ -697,8 +767,8 @@ const AdoptionRequestsPage = () => {
               </Pagination>
             </Card.Footer>
 
-            {/* Móvil */}
-            <div className="mobile-pager d-md-none">
+            {/* Móvil/Tablet */}
+            <div className="mobile-pager d-lg-none">
               <Pagination className="justify-content-center mb-0">
                 <Pagination.Prev
                   disabled={page === 1}
@@ -716,15 +786,19 @@ const AdoptionRequestsPage = () => {
       </Card>
 
       {/* MODAL DETALLE */}
-      <Modal
-        show={showDetail}
-        onHide={closeDetail}
-        size="xl"
-        centered
-        scrollable
-      >
+     <Modal
+  show={showDetail}
+  onHide={closeDetail}
+  centered
+  scrollable
+  size="xl"
+  dialogClassName="modal-ado-req"
+>
+
         <Modal.Header closeButton>
-          <Modal.Title>Detalle de solicitud</Modal.Title>
+          <Modal.Title>
+            {tr("filters.viewData", "Detalle de solicitud")}
+          </Modal.Title>
         </Modal.Header>
         <Modal.Body>
           {detailLoading ? (
@@ -745,7 +819,8 @@ const AdoptionRequestsPage = () => {
                             {statusBadge(current.status)}
                           </div>
                           <div className="h5 mb-0">
-                            {current?.pet?.name || "Mascota"}
+                            {current?.pet?.name ||
+                              tr("pet.notFound", "Mascota")}
                           </div>
                           <div className="text-muted small">
                             ID: {current._id}
@@ -753,19 +828,19 @@ const AdoptionRequestsPage = () => {
                         </div>
                         <div className="text-end small">
                           <div>
-                            Creada:{" "}
+                            {tr("register.success_update", "Creada")}:{" "}
                             <strong>{fmtDate(current.createdAt)}</strong>
                           </div>
                           <div>
-                            Primera vista:{" "}
+                            {tr("common.firstView", "Primera vista")}:{" "}
                             <strong>{fmtDate(current.firstViewedAt)}</strong>
                           </div>
                           <div>
-                            Primera respuesta:{" "}
+                            {tr("common.firstResponse", "Primera respuesta")}:{" "}
                             <strong>{fmtDate(current.firstResponseAt)}</strong>
                           </div>
                           <div>
-                            Vistas:{" "}
+                            {tr("pet.views", "Visualizaciones")}:{" "}
                             <Badge bg="light" text="dark">
                               {current?.counters?.views ?? 0}
                             </Badge>
@@ -776,25 +851,36 @@ const AdoptionRequestsPage = () => {
                       <hr />
 
                       <div className="mb-3">
-                        <div className="fw-semibold">Solicitante</div>
+                        <div className="fw-semibold">
+                          {tr("profile.title", "Solicitante")}
+                        </div>
                         <div className="small">
                           <div>
-                            Nombre: {current?.applicant?.full_name || "-"}
-                          </div>
-                          <div>Email: {current?.applicant?.email || "-"}</div>
-                          <div>
-                            Teléfono: {current?.applicant?.phone || "-"}
+                            {tr("form.name", "Nombre")}:{" "}
+                            {current?.applicant?.full_name || "-"}
                           </div>
                           <div>
-                            Idioma:{" "}
+                            {tr("form.email", "Email")}:{" "}
+                            {current?.applicant?.email || "-"}
+                          </div>
+                          <div>
+                            {tr("form.phone", "Teléfono")}:{" "}
+                            {current?.applicant?.phone || "-"}
+                          </div>
+                          <div>
+                            {tr("pet.gender", "Idioma")}:{" "}
                             {(current?.applicant?.lang || "-").toUpperCase()}
                           </div>
                           <div>
-                            Usuario registrado:{" "}
+                            {tr("register.registered", "Usuario registrado")}:{" "}
                             {current?.applicant?.user ? (
-                              <Badge bg="success">Sí</Badge>
+                              <Badge bg="success">
+                                {tr("general.yes", "Sí")}
+                              </Badge>
                             ) : (
-                              <Badge bg="secondary">No</Badge>
+                              <Badge bg="secondary">
+                                {tr("general.no", "No")}
+                              </Badge>
                             )}
                           </div>
                         </div>
@@ -802,7 +888,9 @@ const AdoptionRequestsPage = () => {
 
                       {current?.applicant?.message && (
                         <div className="mb-3">
-                          <div className="fw-semibold">Mensaje</div>
+                          <div className="fw-semibold">
+                            {tr("form.message", "Mensaje")}
+                          </div>
                           <div
                             className="small text-muted"
                             style={{ whiteSpace: "pre-wrap" }}
@@ -813,13 +901,17 @@ const AdoptionRequestsPage = () => {
                       )}
 
                       <div className="mb-3">
-                        <div className="fw-semibold">Consentimiento</div>
+                        <div className="fw-semibold">
+                          {tr("privacy.consent", "Consentimiento")}
+                        </div>
                         <div className="small">
-                          Aceptado:{" "}
+                          {tr("privacy.accepted", "Aceptado")}:{" "}
                           {current?.consent?.accepted ? (
-                            <Badge bg="success">Sí</Badge>
+                            <Badge bg="success">
+                              {tr("general.yes", "Sí")}
+                            </Badge>
                           ) : (
-                            <Badge bg="danger">No</Badge>
+                            <Badge bg="danger">{tr("general.no", "No")}</Badge>
                           )}{" "}
                           {current?.consent?.at && (
                             <>({fmtDate(current.consent.at)})</>
@@ -828,7 +920,9 @@ const AdoptionRequestsPage = () => {
                       </div>
 
                       <div className="mb-3">
-                        <div className="fw-semibold">Meta</div>
+                        <div className="fw-semibold">
+                          {tr("profile.location", "Meta")}
+                        </div>
                         <div className="small">
                           <div>IP: {current?.meta?.ip || "-"}</div>
                           <div>
@@ -843,7 +937,10 @@ const AdoptionRequestsPage = () => {
                               {current?.meta?.referer || "-"}
                             </span>
                           </div>
-                          <div>Origen: {current?.meta?.source || "-"}</div>
+                          <div>
+                            {tr("locationSearch.initialLocation", "Origen")}:{" "}
+                            {current?.meta?.source || "-"}
+                          </div>
                         </div>
                       </div>
                     </Card.Body>
@@ -853,10 +950,14 @@ const AdoptionRequestsPage = () => {
                 <Col md={5}>
                   <Card className="mb-3">
                     <Card.Body>
-                      <div className="fw-semibold mb-2">Gestión</div>
+                      <div className="fw-semibold mb-2">
+                        {tr("navbar.settings", "Gestión")}
+                      </div>
 
                       <Form.Group className="mb-2">
-                        <Form.Label className="small">Estado</Form.Label>
+                        <Form.Label className="small">
+                          {tr("common.status", "Estado")}
+                        </Form.Label>
                         <InputGroup>
                           <Form.Select
                             value={current.status}
@@ -877,7 +978,7 @@ const AdoptionRequestsPage = () => {
                             {savingStatus ? (
                               <Spinner size="sm" animation="border" />
                             ) : (
-                              "Marcar atendida"
+                              tr("common.confirm", "Marcar atendida")
                             )}
                           </Button>
                         </InputGroup>
@@ -885,11 +986,14 @@ const AdoptionRequestsPage = () => {
 
                       <Form.Group>
                         <Form.Label className="small">
-                          Asignar a (userId)
+                          {tr("profile.manager_name", "Asignar a (userId)")}
                         </Form.Label>
                         <InputGroup>
                           <Form.Control
-                            placeholder="ID de usuario (staff)"
+                            placeholder={tr(
+                              "profile.manager_name",
+                              "ID de usuario (staff)"
+                            )}
                             value={assignUserId}
                             onChange={(e) => setAssignUserId(e.target.value)}
                           />
@@ -901,13 +1005,15 @@ const AdoptionRequestsPage = () => {
                             {savingAssign ? (
                               <Spinner size="sm" animation="border" />
                             ) : (
-                              "Asignar"
+                              tr("animals.save", "Asignar")
                             )}
                           </Button>
                         </InputGroup>
                         <div className="small text-muted mt-1">
-                          * Sustituye por un selector de staff si tienes un
-                          endpoint (p. ej. /entity/staff).
+                          {tr(
+                            "common.hint",
+                            "* Sustituye por un selector de staff si tienes un endpoint (p. ej. /entity/staff)."
+                          )}
                         </div>
                       </Form.Group>
                     </Card.Body>
@@ -915,13 +1021,18 @@ const AdoptionRequestsPage = () => {
 
                   <Card>
                     <Card.Body>
-                      <div className="fw-semibold mb-2">Notas internas</div>
+                      <div className="fw-semibold mb-2">
+                        {tr("filters.notes", "Notas internas")}
+                      </div>
                       {noteError && <Alert variant="danger">{noteError}</Alert>}
                       <InputGroup className="mb-2">
                         <Form.Control
                           as="textarea"
                           rows={2}
-                          placeholder="Escribe una nota interna…"
+                          placeholder={tr(
+                            "filters.notePlaceholder",
+                            "Escribe una nota interna…"
+                          )}
                           value={noteBody}
                           onChange={(e) => setNoteBody(e.target.value)}
                         />
@@ -931,7 +1042,7 @@ const AdoptionRequestsPage = () => {
                           {noteSending ? (
                             <Spinner size="sm" animation="border" />
                           ) : (
-                            "Guardar nota"
+                            tr("animals.save", "Guardar nota")
                           )}
                         </Button>
                       </div>
@@ -940,7 +1051,9 @@ const AdoptionRequestsPage = () => {
 
                       <div className="small">
                         {notes.length === 0 ? (
-                          <div className="text-muted">Sin notas todavía.</div>
+                          <div className="text-muted">
+                            {tr("filters.noNotes", "Sin notas todavía.")}
+                          </div>
                         ) : (
                           notes.map((n) => (
                             <div key={n._id} className="mb-3">
@@ -948,7 +1061,7 @@ const AdoptionRequestsPage = () => {
                                 <div className="fw-semibold">
                                   {n?.author?.name ||
                                     n?.author?.email ||
-                                    "Usuario"}
+                                    tr("common.unknown", "Usuario")}
                                 </div>
                                 <div className="text-muted">
                                   {fmtDate(n?.createdAt)}
@@ -973,7 +1086,7 @@ const AdoptionRequestsPage = () => {
         </Modal.Body>
         <Modal.Footer>
           <Button variant="secondary" onClick={closeDetail}>
-            Cerrar
+            {tr("common.cancel", "Cancelar")}
           </Button>
         </Modal.Footer>
       </Modal>
