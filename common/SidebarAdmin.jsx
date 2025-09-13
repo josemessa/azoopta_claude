@@ -3,12 +3,10 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   FaPaw,
-  FaCalendarAlt,
-  FaUsers,
+  FaFileAlt,
   FaHome,
   FaCog,
   FaChartBar,
-  FaFileAlt,
   FaAngleRight,
   FaBars,
   FaAngleLeft,
@@ -18,52 +16,60 @@ import defaultLogo from "../src/assets/azoopta-white.png";
 const API = import.meta.env.VITE_API_URL;
 
 const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => {
-  const sidebarRef = React.useRef(null);
+  const { t } = useTranslation();
+  const [openSection, setOpenSection] = React.useState(null);
+  const { userData } = useSelector((state) => state.auth);
+
+  // === Breakpoint < 992px (móvil + tablet) ===
+  const [isSmallScreen, setIsSmallScreen] = React.useState(
+    typeof window !== "undefined" ? window.innerWidth < 992 : true
+  );
+
+  React.useEffect(() => {
+    const handleResize = () => setIsSmallScreen(window.innerWidth < 992);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // Forzar "estado base" colapsado en pantallas pequeñas;
+  // cuando el drawer móvil está abierto, consideramos expandido.
+  const forcedCollapsed = isSmallScreen;
+  const isCollapsed = forcedCollapsed ? !isMobileOpen : collapsed;
+
+  // Asegura colapsado al entrar en small screen
+  React.useEffect(() => {
+    if (forcedCollapsed) {
+      setCollapsed(true);
+      // no cerramos openSection aquí: en móvil sí queremos submenús cuando el drawer está abierto
+    }
+  }, [forcedCollapsed, setCollapsed]);
+
+  // Bloquea el scroll del body cuando se abre el drawer móvil
+  React.useEffect(() => {
+    if (isSmallScreen && isMobileOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isSmallScreen, isMobileOpen]);
 
   const toggleSidebar = () => {
-    if (window.innerWidth < 480) {
-      setIsMobileOpen(!isMobileOpen);
+    if (forcedCollapsed) {
+      setIsMobileOpen(!isMobileOpen); // drawer en móvil/tablet
     } else {
       setCollapsed(!collapsed);
     }
   };
 
-  const { t } = useTranslation();
-  const [openSection, setOpenSection] = React.useState(null);
-  const { userData } = useSelector((state) => state.auth);
-
   const toggleSection = (section) =>
     setOpenSection((prev) => (prev === section ? null : section));
-  const closeSection = () => setOpenSection(null);
 
-  const isMobile = window.innerWidth < 768;
-  const forcedCollapsed = isMobile;
+  const closeAll = () => setOpenSection(null);
 
-  // Cierra submenús al hacer clic fuera de la barra lateral
-  React.useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (!openSection) return;
-      if (sidebarRef.current && !sidebarRef.current.contains(e.target)) {
-        setOpenSection(null);
-        // Opcional: en móvil, también puedes cerrar la barra:
-        // if (isMobile) setIsMobileOpen(false);
-      }
-    };
-    const handleEsc = (e) => {
-      if (e.key === "Escape") {
-        setOpenSection(null);
-        // if (isMobile) setIsMobileOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleEsc);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEsc);
-    };
-  }, [openSection /*, isMobile, setIsMobileOpen */]);
-
+  // Datos de secciones
   const sections = {
     animales: {
       icon: <FaPaw />,
@@ -78,95 +84,129 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
       label: t("sidebar.adoptions.title"),
       links: [
         { to: "/adopciones/solicitudes", label: t("sidebar.adoptions.requests") },
-        // { to: "/adopciones/seguimiento", label: t("sidebar.adoptions.tracking") },
       ],
     },
   };
 
   const logoUrl = userData?.logo ? `${API}${userData.logo}` : defaultLogo;
 
+  // Ancho visual: 80 colapsado, 240 expandido en desktop, 260 en móvil abierto
+  const sidebarWidth = isSmallScreen
+    ? (isMobileOpen ? "260px" : "80px")
+    : (isCollapsed ? "80px" : "240px");
+
+  // Mostrar submenús cuando NO está colapsado (en móvil: cuando drawer está abierto)
+  const canShowSubmenus = !isCollapsed;
+
   return (
     <>
+      {/* Botón hamburguesa visible en < lg */}
       <button
-        className="btn btn-primary d-md-none"
+        className="btn btn-primary d-lg-none"
         style={{ position: "fixed", top: 10, left: 10, zIndex: 1100 }}
         onClick={toggleSidebar}
+        aria-label="Toggle sidebar"
       >
         <FaBars />
       </button>
 
+      {/* Overlay click-catcher en móvil */}
+      {isSmallScreen && isMobileOpen && (
+        <div
+          onClick={() => { setIsMobileOpen(false); }}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,0.35)",
+            zIndex: 999
+          }}
+        />
+      )}
+
       <div
-        ref={sidebarRef}
         className={`sidebar bg-primary text-white d-flex flex-column justify-content-between p-3
-          ${forcedCollapsed ? "collapsed" : (collapsed ? "collapsed" : "")} 
-          ${isMobileOpen ? "mobile-open d-flex" : "d-none d-md-flex"}`}
+          ${isCollapsed ? "collapsed" : ""}
+          ${isMobileOpen ? "mobile-open d-flex" : (isSmallScreen ? "d-none" : "d-flex")}`}
         style={{
-          width: "80px",
+          width: sidebarWidth,
           height: "100vh",
-          position: isMobile ? "fixed" : "relative",
+          position: "fixed",
           left: 0,
           top: 0,
           bottom: 0,
-          transition: "width 0.3s",
-          zIndex: isMobile ? 1000 : "auto",
+          transition: "width 0.25s ease",
+          zIndex: 1000,
+          boxShadow: isSmallScreen && isMobileOpen ? "4px 0 20px rgba(0,0,0,0.25)" : "none",
         }}
       >
-        <div className="d-flex flex-column gap-3 mt-5">
-          {!isMobile && (
-            <button className="btn btn-outline-light align-self-end d-md-block" onClick={toggleSidebar}>
+        <div className="d-flex flex-column gap-3 mt-4">
+          {/* Botón colapsar/expandir solo escritorio */}
+          {!isSmallScreen && (
+            <button
+              className="btn btn-outline-light align-self-end d-none d-lg-block"
+              onClick={toggleSidebar}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
               {collapsed ? <FaBars /> : <FaAngleLeft />}
             </button>
           )}
 
-          {!forcedCollapsed && !collapsed && (
-            <div className="d-flex justify-content-center align-items-center mt-3">
+          {/* Logo grande arriba cuando expandido (desktop o móvil abierto) */}
+          {canShowSubmenus && (
+            <div className="d-flex justify-content-center align-items-center mt-2">
               <img
                 src={logoUrl}
                 alt="Entidad Logo"
-                style={{ height: "120px", objectFit: "contain", maxWidth: "100%" }}
+                style={{ height: "110px", objectFit: "contain", maxWidth: "100%" }}
               />
             </div>
           )}
 
+          {/* Home */}
           <Link
             to="/dashboard"
-            className={`nav-link text-white d-flex align-items-center ${
-              collapsed ? "justify-content-center" : "gap-2"
-            }`}
+            className={`nav-link text-white d-flex align-items-center ${isCollapsed ? "justify-content-center" : "gap-2"}`}
             onClick={() => {
-              setIsMobileOpen(false);
-              closeSection();
+              if (isSmallScreen) setIsMobileOpen(false);
+              closeAll();
             }}
           >
             <FaHome />
-            {!forcedCollapsed && !collapsed && <span>{t("sidebar.home")}</span>}
+            {!isCollapsed && <span>{t("sidebar.home")}</span>}
           </Link>
 
+          {/* Secciones */}
           {Object.entries(sections).map(([key, section]) => (
             <div key={key} className="sidebar-item" data-key={key}>
               <div
-                className={`nav-link text-white bg-primary d-flex align-items-center ${
-                  collapsed ? "justify-content-center" : "justify-content-between"
-                }`}
+                className={`nav-link text-white bg-primary d-flex align-items-center ${isCollapsed ? "justify-content-center" : "justify-content-between"}`}
                 style={{ cursor: "pointer" }}
                 onClick={() => toggleSection(key)}
+                aria-expanded={canShowSubmenus && openSection === key}
+                aria-controls={`submenu-${key}`}
               >
-                <div className={`d-flex align-items-center ${collapsed ? "" : "gap-2"}`}>
+                <div className={`d-flex align-items-center ${isCollapsed ? "" : "gap-2"}`}>
                   {section.icon}
-                  {!forcedCollapsed && !collapsed && <span>{section.label}</span>}
+                  {!isCollapsed && <span>{section.label}</span>}
                 </div>
-                {!forcedCollapsed && !collapsed && <FaAngleRight />}
+                {!isCollapsed && <FaAngleRight />}
               </div>
 
-              {openSection === key && (
-                <div className="submenu bg-primary">
+              {/* Submenú:
+                  - Desktop expandido: flyout a la derecha (absolute)
+                  - Móvil/tablet (drawer abierto): como bloque debajo (static) */}
+              {canShowSubmenus && openSection === key && (
+                <div
+                  id={`submenu-${key}`}
+                  className={`submenu ${isSmallScreen ? "mobile" : "desktop"} bg-primary`}
+                >
                   {section.links.map(({ to, label }) => (
                     <Link
                       key={to}
                       to={to}
                       onClick={() => {
-                        setIsMobileOpen(false);
-                        closeSection();
+                        if (isSmallScreen) setIsMobileOpen(false);
+                        closeAll();
                       }}
                     >
                       {label}
@@ -177,53 +217,46 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
             </div>
           ))}
 
+          {/* Otras opciones */}
           <Link
             to="/comingsoon"
-            className={`nav-link text-white d-flex align-items-center ${
-              collapsed ? "justify-content-center" : "gap-2"
-            }`}
+            className={`nav-link text-white d-flex align-items-center ${isCollapsed ? "justify-content-center" : "gap-2"}`}
             onClick={() => {
-              setIsMobileOpen(false);
-              closeSection();
+              if (isSmallScreen) setIsMobileOpen(false);
+              closeAll();
             }}
           >
             <FaChartBar />
-            {!forcedCollapsed && !collapsed && <span>{t("sidebar.reports")}</span>}
+            {!isCollapsed && <span>{t("sidebar.reports")}</span>}
           </Link>
 
           <Link
             to="/profile"
-            className={`nav-link text-white d-flex align-items-center ${
-              collapsed ? "justify-content-center" : "gap-2"
-            }`}
+            className={`nav-link text-white d-flex align-items-center ${isCollapsed ? "justify-content-center" : "gap-2"}`}
             onClick={() => {
-              setIsMobileOpen(false);
-              closeSection();
+              if (isSmallScreen) setIsMobileOpen(false);
+              closeAll();
             }}
           >
             <FaCog />
-            {!forcedCollapsed && !collapsed && <span>{t("sidebar.settings")}</span>}
+            {!isCollapsed && <span>{t("sidebar.settings")}</span>}
           </Link>
         </div>
 
-        {!forcedCollapsed && (
-          <a href="/" onClick={closeSection}>
-            <div className="sidebar-logo-wrapper">
-              <img
-                src={defaultLogo}
-                alt="Azoopta"
-                className={`azoopta-logo ${collapsed ? "vertical" : ""}`}
-              />
-            </div>
-          </a>
-        )}
+        {/* Mini logo inferior SIEMPRE visible (colapsado o no) */}
+        <div className="sidebar-logo-wrapper">
+          <img
+            src={defaultLogo}
+            alt="Azoopta"
+            className={`azoopta-logo ${isCollapsed ? "mini" : ""}`}
+          />
+        </div>
 
         <style jsx="true">{`
-          .sidebar-item {
-            position: relative;
-          }
+          .sidebar-item { position: relative; }
 
-          .submenu {
+          /* Submenú escritorio (flyout) */
+          .submenu.desktop {
             position: absolute;
             top: 0;
             left: 100%;
@@ -233,46 +266,52 @@ const Sidebar = ({ collapsed, setCollapsed, isMobileOpen, setIsMobileOpen }) => 
             display: flex;
             flex-direction: column;
             white-space: nowrap;
-            z-index: 999;
+            z-index: 1001;
             min-width: 180px;
             margin-left: 0.5rem;
           }
 
-          .submenu a {
-            color: white;
-            padding: 0.25rem 0;
-            text-decoration: none;
+          /* Submenú móvil/tablet (bloque debajo) */
+          .submenu.mobile {
+            position: static;
+            padding: 0.25rem 0 0.25rem 0.75rem;
+            margin-top: 0.25rem;
+            border-left: 2px solid rgba(255,255,255,0.25);
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
           }
 
-          .submenu a:hover {
-            text-decoration: underline;
+          .submenu a {
+            color: white;
+            text-decoration: none;
+            padding: 0.25rem 0;
+            font-size: 0.95rem;
           }
+          .submenu a:hover { text-decoration: underline; }
 
           .sidebar-logo-wrapper {
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 80px;
             margin-top: auto;
-            margin-bottom: 10px;
+            padding: 12px 0 6px;
           }
 
           .azoopta-logo {
             height: 40px;
-            transition: all 0.3s ease;
+            transition: all 0.2s ease;
+            opacity: 0.95;
+          }
+          .azoopta-logo.mini {
+            height: 32px;
+            opacity: 0.9;
           }
 
-          .azoopta-logo.vertical {
-            transform: rotate(-90deg);
-            transform-origin: center;
-            height: 60px;
-            margin-bottom: 12rem;
-          }
-
-          @media (max-width: 768px) {
+          /* Drawer móvil siempre visible cuando abierto */
+          @media (max-width: 991.98px) {
             .sidebar.mobile-open {
               display: flex !important;
-              width: 80px !important;
               background-color: #1f1f1f;
             }
           }
