@@ -97,7 +97,8 @@ export default function AddressManual() {
 
   return (
     <div className="mb-3">
-      <label className="form-label fw-semibold text-uppercase text-primary">Dirección</label>
+      <label className="form-label fw-semibold text-uppercase text-primary">Dirección</label><br></br>
+      <small className="text-danger">Ajuste la direccion hasta que el mapa muestre el punto exacto de la ubicación</small>
 
       <div className="row g-2">
         <div className="col-md-6">
