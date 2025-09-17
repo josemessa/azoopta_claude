@@ -7,18 +7,51 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import PhoneInputField from "../../common/PhoneInput";
 import { isValidPhoneNumber } from "react-phone-number-input";
-// ⬇️ Autocompletado Google (rellena dirección y coords)
-import Geocode from "../../common/Geocode";
+import AddressSection from "../../common/AddressSection";
+import { GoogleMap, Marker } from "@react-google-maps/api";
+
 const API = import.meta.env.VITE_API_URL;
+
 const focusFirstError = (errors) => {
-  const fieldName = Object.keys(errors)[0];
+  const fieldName = Object.keys(errors || {})[0];
   if (!fieldName) return;
   const el = document.querySelector(`[name="${fieldName}"]`);
   if (el && typeof el.focus === "function") el.focus();
 };
+
+/* ---------- Utilidades para validar CP↔Provincia (España) ---------- */
+const norm = (s = "") =>
+  s.toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+const ES_CP_PROVINCES = {
+  "01": "Álava","02": "Albacete","03": "Alicante","04": "Almería","05": "Ávila",
+  "06": "Badajoz","07": "Illes Balears","08": "Barcelona","09": "Burgos","10": "Cáceres",
+  "11": "Cádiz","12": "Castellón","13": "Ciudad Real","14": "Córdoba","15": "A Coruña",
+  "16": "Cuenca","17": "Girona","18": "Granada","19": "Guadalajara","20": "Gipuzkoa",
+  "21": "Huelva","22": "Huesca","23": "Jaén","24": "León","25": "Lleida","26": "La Rioja",
+  "27": "Lugo","28": "Madrid","29": "Málaga","30": "Murcia","31": "Navarra","32": "Ourense",
+  "33": "Asturias","34": "Palencia","35": "Las Palmas","36": "Pontevedra","37": "Salamanca",
+  "38": "Santa Cruz de Tenerife","39": "Cantabria","40": "Segovia","41": "Sevilla",
+  "42": "Soria","43": "Tarragona","44": "Teruel","45": "Toledo","46": "València",
+  "47": "Valladolid","48": "Bizkaia","49": "Zamora","50": "Zaragoza","51": "Ceuta","52": "Melilla",
+};
+
+const provinceMatchesPostal = (postalCode, province) => {
+  if (!postalCode || !/^\d{5}$/.test(postalCode)) return true;
+  const expected = ES_CP_PROVINCES[postalCode.slice(0, 2)];
+  if (!expected) return true;
+  return norm(province).includes(norm(expected));
+};
+
+const numTransform = (value, originalValue) =>
+  originalValue === "" || originalValue === null ? undefined : value;
+
 const RegisterPageComponent = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+
+  const [geoError, setGeoError] = React.useState("");
+  const [geocodeStatus, setGeocodeStatus] = React.useState("idle");
   const [successMessage, setSuccessMessage] = React.useState("");
 
   const initialValuesForm = {
@@ -29,20 +62,16 @@ const RegisterPageComponent = () => {
     entityEmail: "",
     entityPhone: "",
     country: "ES",
-
-    // Campos de dirección (no visibles en UI, pero necesarios para el backend)
     street: "",
     streetNumber: "",
     postalCode: "",
     city: "",
     province: "",
     provinceCode: "",
-
-    // Autocompletado Google
     fullAddress: "",
     latitude: "",
     longitude: "",
-
+    placeId: "",
     password: "",
     confirmPassword: "",
     managerName: "",
@@ -53,26 +82,67 @@ const RegisterPageComponent = () => {
 
   const onSubmit = async (values, { setSubmitting, setErrors }) => {
     try {
+      if (geocodeStatus !== "ok") {
+        const errs = {
+          fullAddress: t("profile.errors.address_not_verified") || "La dirección no está verificada.",
+        };
+        setErrors(errs);
+        focusFirstError(errs);
+        return;
+      }
+
+      if (values.postalCode && values.province && !provinceMatchesPostal(values.postalCode, values.province)) {
+        const msg = t("profile.errors.postal_province_mismatch") || "El código postal no corresponde con la provincia seleccionada.";
+        const errs = { postalCode: msg, province: msg };
+        setErrors(errs);
+        focusFirstError(errs);
+        return;
+      }
+
+      const payload = {
+        agency_type: values.destination,
+        name: values.companyName,
+        social_name: values.socialReason,
+        email: values.entityEmail,
+        phone: values.entityPhone,
+        cif: values.cif,
+        full_address: values.fullAddress || "",
+        street: values.street || "",
+        street_number: values.streetNumber || "",
+        postal_code: values.postalCode || "",
+        city: values.city || "",
+        province: values.province || "",
+        province_code: values.provinceCode || null,
+        location: {
+          type: "Point",
+          coordinates: [Number(values.longitude), Number(values.latitude)], // [lng, lat]
+        },
+        password: values.password,
+        manager_name: values.managerName,
+        manager_surname: values.managerSurname,
+        manager_email: values.managerEmail,
+        manager_phone: values.managerPhone,
+      };
+
       const response = await fetch(`${API}/entity/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify(payload),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
         const field = data.field || "entityEmail";
-        setErrors({
-          [field]: data.message || t("register.errors.invalid_credentials"),
-        });
+        const errs = { [field]: data.message || t("register.errors.invalid_credentials") };
+        setErrors(errs);
+        focusFirstError(errs);
       } else {
         setSuccessMessage(t("register.success_message"));
-        setTimeout(() => {
-          navigate("/");
-        }, 4000);
+        setTimeout(() => navigate("/"), 4000);
       }
     } catch (error) {
+      const errs = { submit: t("register.errors.generic") || "Ha ocurrido un error." };
       setErrors(errs);
       focusFirstError(errs);
     } finally {
@@ -85,73 +155,50 @@ const RegisterPageComponent = () => {
     companyName: Yup.string().required(t("register.errors.required")),
     cif: Yup.string()
       .required(t("register.errors.required"))
-      .matches(
-        /^([A-Z]\d{7}[A-Z0-9]|[0-9]{8}[A-Z]|[XYZ]\d{7}[A-Z])$/,
-        t("register.errors.invalid_cif")
-      ),
+      .matches(/^([A-Z]\d{7}[A-Z0-9]|[0-9]{8}[A-Z]|[XYZ]\d{7}[A-Z])$/, t("register.errors.invalid_cif")),
     socialReason: Yup.string().required(t("register.errors.required")),
-    entityEmail: Yup.string()
-      .required(t("register.errors.required"))
-      .email(t("register.errors.email")),
+    entityEmail: Yup.string().required(t("register.errors.required")).email(t("register.errors.email")),
     entityPhone: Yup.string()
       .required(t("register.errors.required"))
-      .test(
-        "is-es-phone",
-        t("register.errors.phone_format"),
-        (v) => v?.startsWith("+34") && isValidPhoneNumber(v || "")
-      ),
+      .test("valid-phone", t("register.errors.phone_format"), (v) => isValidPhoneNumber(v || "")),
     street: Yup.string().required(t("register.errors.required_street")),
-    city: Yup.string().required(t("register.errors.required_city")),
-    province: Yup.string().required(t("register.errors.required_province")),
-    postalCode: Yup.string()
-      .nullable()
-      .test(
-        "cp",
-        t("register.errors.invalid_postal"),
-        (v) => !v || /^\d{5}$/.test(v)
-      ),
     streetNumber: Yup.string().nullable(),
-
-    // exigir coords cuando se envía (tras validar dirección)
-    latitude: Yup.number()
-      .typeError(t("register.errors.required_coords_lat"))
-      .required(t("register.errors.required_coords_lat")),
-    longitude: Yup.number()
-      .typeError(t("register.errors.required_coords_lng"))
-      .required(t("register.errors.required_coords_lng")),
-
+    postalCode: Yup.string().nullable().test("cp", t("register.errors.invalid_postal"), (v) => !v || /^\d{5}$/.test(v)),
+    latitude: Yup.number().transform(numTransform).typeError(t("register.errors.required_coords_lat")).required(t("register.errors.required_coords_lat")),
+    longitude: Yup.number().transform(numTransform).typeError(t("register.errors.required_coords_lng")).required(t("register.errors.required_coords_lng")),
     password: Yup.string()
       .required(t("register.errors.required"))
-      .matches(
-        /^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}$/,
-        t("register.errors.password_weak")
-      ),
-    confirmPassword: Yup.string()
-      .oneOf(
-        [Yup.ref("password"), null],
-        t("register.errors.password_mismatch")
-      )
-      .required(t("register.errors.required")),
+      .matches(/^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}$/, t("register.errors.password_weak")),
+    confirmPassword: Yup.string().oneOf([Yup.ref("password"), null], t("register.errors.password_mismatch")).required(t("register.errors.required")),
     managerName: Yup.string().required(t("register.errors.required")),
     managerSurname: Yup.string().required(t("register.errors.required")),
-    managerEmail: Yup.string()
-      .required(t("register.errors.required"))
-      .email(t("register.errors.email")),
+    managerEmail: Yup.string().required(t("register.errors.required")).email(t("register.errors.email")),
     managerPhone: Yup.string()
       .required(t("register.errors.required"))
-      .test(
-        "is-es-phone",
-        t("register.errors.phone_format"),
-        (v) => v?.startsWith("+34") && isValidPhoneNumber(v || "")
-      ),
+      .test("valid-phone", t("register.errors.phone_format"), (v) => isValidPhoneNumber(v || "")),
   });
 
+  const validate = (values) => {
+    const errors = {};
+    if (geocodeStatus !== "ok") {
+      errors.fullAddress = t("profile.errors.address_not_verified") || "La dirección no está verificada.";
+    }
+    if (values.postalCode && values.province && !provinceMatchesPostal(values.postalCode, values.province)) {
+      const msg = t("profile.errors.postal_province_mismatch") || "El código postal no corresponde con la provincia seleccionada.";
+      errors.province = msg;
+      errors.postalCode = errors.postalCode || msg;
+    }
+    if (!values.city?.trim()) {
+      errors.city = t("register.errors.required_city") || "Ciudad requerida (valida la dirección).";
+    }
+    if (!values.province?.trim()) {
+      errors.province = errors.province || t("register.errors.required_province") || "Provincia requerida (valida la dirección).";
+    }
+    return errors;
+  };
+
   return (
-    <section
-      className="d-flex justify-content-center align-items-center position-relative"
-      style={{ minHeight: "100vh" }}
-    >
-      {/* Fondo */}
+    <section className="d-flex justify-content-center align-items-center position-relative" style={{ minHeight: "100vh" }}>
       <div
         style={{
           backgroundImage: "url('/back.jpg')",
@@ -169,222 +216,171 @@ const RegisterPageComponent = () => {
         }}
       />
       <div style={{ zIndex: 2, width: "100%", maxWidth: "960px" }}>
-        <div
-          className="card shadow-sm rounded-4 px-4 py-3"
-          style={{ width: "100%", maxWidth: "960px" }}
-        >
+        <div className="card shadow-sm rounded-4 px-4 py-3" style={{ width: "100%", maxWidth: "960px" }}>
           {successMessage ? (
-            <div className="alert alert-success text-center">
-              {successMessage}
-            </div>
+            <div className="alert alert-success text-center">{successMessage}</div>
           ) : (
-            <Formik
-              initialValues={initialValuesForm}
-              validationSchema={registerSchema}
-              onSubmit={onSubmit}
-              autoComplete="off"
-            >
-              {() => (
-                <Form noValidate>
-                  {/* Cabecera */}
-                  <div className="text-center mb-3">
-                    <div className="d-flex justify-content-center align-items-center gap-2">
-                      <h2 className="fw-bold mb-0">
-                        {t("register.welcome")}{" "}
-                        <span className="text-primary">Azoopta</span>
-                      </h2>
-                    </div>
-                    <small className="text-muted">
-                      {t("register.description")}
-                    </small>
-                  </div>
+            <Formik initialValues={initialValuesForm} validationSchema={registerSchema} validate={validate} onSubmit={onSubmit} autoComplete="off">
+              {({ values }) => {
+                const hasCoords =
+                  Number.isFinite(Number(values.latitude)) &&
+                  Number.isFinite(Number(values.longitude));
 
-                  {/* Tipo de entidad */}
-                  <div className="row g-2 mb-2">
-                    <div className="col-md-4 offset-md-4">
-                      <div className="mt-3 mb-2">
-                        <label className="form-label fw-semibold text-uppercase text-primary">
-                          {t("register.entity_data")}
-                        </label>
+                const center = hasCoords
+                  ? { lat: Number(values.latitude), lng: Number(values.longitude) }
+                  : { lat: 40.4168, lng: -3.7038 }; // fallback
+
+                const mapContainerStyle = { width: "100%", height: 280, borderRadius: "12px" };
+
+                return (
+                  <Form noValidate>
+                    {/* Cabecera */}
+                    <div className="text-center mb-3">
+                      <div className="d-flex justify-content-center align-items-center gap-2">
+                        <h2 className="fw-bold mb-0">
+                          {t("register.welcome")} <span className="text-primary">Azoopta</span>
+                        </h2>
                       </div>
-                      <Field
-                        name="destination"
-                        as="select"
-                        className="form-select"
+                      <small className="text-muted">{t("register.description")}</small>
+                    </div>
+
+                    {/* Tipo de entidad */}
+                    <div className="row g-2 mb-2">
+                      <div className="col-md-4 offset-md-4">
+                        <div className="mt-3 mb-2">
+                          <label className="form-label fw-semibold text-uppercase text-primary">{t("register.entity_data")}</label>
+                        </div>
+                        <Field name="destination" as="select" className="form-select">
+                          <option value="">{t("register.select")}</option>
+                          <option value="association">{t("register.options.association")}</option>
+                          <option value="foundation">{t("register.options.foundation")}</option>
+                          <option value="municipal">{t("register.options.municipal")}</option>
+                          <option value="other">{t("register.options.other")}</option>
+                        </Field>
+                        <ErrorMessage name="destination" component={ErrorComponent} />
+                      </div>
+                    </div>
+
+                    {/* Datos de la entidad */}
+                    <div className="row g-2 mb-2">
+                      <div className="col-md-8">
+                        <label className="form-label">{t("register.entity_name")}</label>
+                        <Field name="companyName" type="text" className="form-control" />
+                        <ErrorMessage name="companyName" component={ErrorComponent} />
+                      </div>
+                      <div className="col-md-4">
+                        <label className="form-label">{t("register.social_reason")}</label>
+                        <Field name="socialReason" type="text" className="form-control" />
+                        <ErrorMessage name="socialReason" component={ErrorComponent} />
+                      </div>
+                    </div>
+
+                    <div className="row g-2 mb-2">
+                      <div className="col-md-4">
+                        <label className="form-label">{t("register.cif")}</label>
+                        <Field name="cif" type="text" className="form-control" />
+                        <ErrorMessage name="cif" component={ErrorComponent} />
+                      </div>
+                      <div className="col-md-4">
+                        <PhoneInputField name="entityPhone" label={t("register.entity_phone")} />
+                      </div>
+                      <div className="col-md-4">
+                        <label className="form-label">{t("register.entity_email")}</label>
+                        <Field name="entityEmail" type="email" className="form-control" />
+                        <ErrorMessage name="entityEmail" component={ErrorComponent} />
+                      </div>
+                    </div>
+
+                    {/* Dirección validable */}
+                    <AddressSection setGeocodeStatus={setGeocodeStatus} setGeoError={setGeoError} />
+                    {(geoError || geocodeStatus === "error") && (
+                      <div className="text-danger small mt-2">
+                        {geoError || t("profile.errors.address_not_verified") || "La dirección no está verificada."}
+                      </div>
+                    )}
+
+                    {/* Mapa SOLO cuando geocodeStatus === 'ok' */}
+                    {geocodeStatus === "ok" && hasCoords && (
+                      <div className="card border-0 shadow-sm rounded-4 mt-3">
+                        <div className="card-body p-3">
+                          <div className="mb-2 fw-semibold">{t("profile.location") || "Ubicación"}</div>
+                          <GoogleMap
+                            mapContainerStyle={mapContainerStyle}
+                            center={center}
+                            zoom={16}
+                            options={{
+                              disableDefaultUI: true,
+                              zoomControl: true,
+                              draggable: false,
+                              scrollwheel: false,
+                              disableDoubleClickZoom: true,
+                              gestureHandling: "none",
+                            }}
+                          >
+                            <Marker position={center} />
+                          </GoogleMap>
+                          <small className="text-muted d-block mt-2">
+                            {values.fullAddress ||
+                              `${values.street || ""} ${values.streetNumber || ""}, ${values.postalCode || ""} ${values.city || ""}`}
+                          </small>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Hidden auxiliares */}
+                    <Field type="hidden" name="city" />
+                    <Field type="hidden" name="province" />
+                    <Field type="hidden" name="provinceCode" />
+                    <Field type="hidden" name="fullAddress" />
+                    <Field type="hidden" name="latitude" />
+                    <Field type="hidden" name="longitude" />
+                    <Field type="hidden" name="placeId" />
+
+                    {/* Responsable */}
+                    <div className="mt-3 mb-2">
+                      <label className="form-label fw-semibold text-uppercase text-primary">{t("register.manager_data")}</label>
+                    </div>
+                    <div className="row g-2 mb-2">
+                      <div className="col-md-3">
+                        <label className="form-label">{t("register.manager_name")}</label>
+                        <Field name="managerName" type="text" className="form-control" />
+                        <ErrorMessage name="managerName" component={ErrorComponent} />
+                      </div>
+                      <div className="col-md-3">
+                        <label className="form-label">{t("register.manager_surname")}</label>
+                        <Field name="managerSurname" type="text" className="form-control" />
+                        <ErrorMessage name="managerSurname" component={ErrorComponent} />
+                      </div>
+                      <div className="col-md-3">
+                        <label className="form-label">{t("register.manager_email")}</label>
+                        <Field name="managerEmail" type="email" className="form-control" />
+                        <ErrorMessage name="managerEmail" component={ErrorComponent} />
+                      </div>
+                      <div className="col-md-3">
+                        <PhoneInputField name="managerPhone" label={t("register.manager_phone")} />
+                      </div>
+                    </div>
+
+                    {/* Password */}
+                    <div className="my-2">
+                      <PasswordFields />
+                    </div>
+
+                    {/* Submit */}
+                    <div className="d-flex justify-content-center align-items-center gap-5">
+                      <button
+                        type="submit"
+                        className="btn btn-secondary text-white px-4"
+                        disabled={geocodeStatus !== "ok"}
+                        title={geocodeStatus !== "ok" ? (t("profile.errors.address_not_verified") || "Valida la dirección para continuar") : ""}
                       >
-                        <option value="">{t("register.select")}</option>
-                        <option value="association">
-                          {t("register.options.association")}
-                        </option>
-                        <option value="foundation">
-                          {t("register.options.foundation")}
-                        </option>
-                        <option value="municipal">
-                          {t("register.options.municipal")}
-                        </option>
-                        <option value="other">
-                          {t("register.options.other")}
-                        </option>
-                      </Field>
-                      <ErrorMessage
-                        name="destination"
-                        component={ErrorComponent}
-                      />
+                        {t("register.submit")}
+                      </button>
+                      <a href="/">{t("back.home")}</a>
                     </div>
-                  </div>
-
-                  {/* Datos de la entidad */}
-                  <div className="row g-2 mb-2">
-                    <div className="col-md-8">
-                      <label className="form-label">
-                        {t("register.entity_name")}
-                      </label>
-                      <Field
-                        name="companyName"
-                        type="text"
-                        className="form-control"
-                      />
-                      <ErrorMessage
-                        name="companyName"
-                        component={ErrorComponent}
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">
-                        {t("register.social_reason")}
-                      </label>
-                      <Field
-                        name="socialReason"
-                        type="text"
-                        className="form-control"
-                      />
-                      <ErrorMessage
-                        name="socialReason"
-                        component={ErrorComponent}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="row g-2 mb-2">
-                    <div className="col-md-4">
-                      <label className="form-label">{t("register.cif")}</label>
-                      <Field name="cif" type="text" className="form-control" />
-                      <ErrorMessage name="cif" component={ErrorComponent} />
-                    </div>
-                    <div className="col-md-4">
-                      <PhoneInputField
-                        name="entityPhone"
-                        label={t("register.entity_phone")}
-                      />
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label">
-                        {t("register.entity_email")}
-                      </label>
-                      <Field
-                        name="entityEmail"
-                        type="email"
-                        className="form-control"
-                      />
-                      <ErrorMessage
-                        name="entityEmail"
-                        component={ErrorComponent}
-                      />
-                    </div>
-                  </div>               
-                  <Geocode
-                    label={
-                      t("register.address_autocomplete") ||
-                      "Dirección (autocompletar)"
-                    }
-                  />
-
-                  {/* 🔒 Campos ocultos (los rellena el autocompletado) */}
-                  <Field type="hidden" name="fullAddress" />
-                  <Field type="hidden" name="street" />
-                  <Field type="hidden" name="streetNumber" />
-                  <Field type="hidden" name="postalCode" />
-                  <Field type="hidden" name="city" />
-                  <Field type="hidden" name="province" />
-                  <Field type="hidden" name="provinceCode" />
-                  <Field type="hidden" name="latitude" />
-                  <Field type="hidden" name="longitude" />
-
-                  <div className="mt-3 mb-2">
-                    <label className="form-label fw-semibold text-uppercase text-primary">
-                      {t("register.manager_data")}
-                    </label>
-                  </div>
-
-                  {/* Responsable */}
-                  <div className="row g-2 mb-2">
-                    <div className="col-md-3">
-                      <label className="form-label">
-                        {t("register.manager_name")}
-                      </label>
-                      <Field
-                        name="managerName"
-                        type="text"
-                        className="form-control"
-                      />
-                      <ErrorMessage
-                        name="managerName"
-                        component={ErrorComponent}
-                      />
-                    </div>
-                    <div className="col-md-3">
-                      <label className="form-label">
-                        {t("register.manager_surname")}
-                      </label>
-                      <Field
-                        name="managerSurname"
-                        type="text"
-                        className="form-control"
-                      />
-                      <ErrorMessage
-                        name="managerSurname"
-                        component={ErrorComponent}
-                      />
-                    </div>
-                    <div className="col-md-3">
-                      <label className="form-label">
-                        {t("register.manager_email")}
-                      </label>
-                      <Field
-                        name="managerEmail"
-                        type="email"
-                        className="form-control"
-                      />
-                      <ErrorMessage
-                        name="managerEmail"
-                        component={ErrorComponent}
-                      />
-                    </div>
-                    <div className="col-md-3">
-                      <PhoneInputField
-                        name="managerPhone"
-                        label={t("register.manager_phone")}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Password */}
-                  <div className="my-2">
-                    <PasswordFields />
-                  </div>
-
-                  {/* Submit */}
-                  <div className="d-flex justify-content-center align-items-center gap-5">
-                    <button
-                      type="submit"
-                      className="btn btn-secondary text-white px-4"
-                    >
-                      {t("register.submit")}
-                    </button>
-                    <a href="/">{t("back.home")}</a>
-                  </div>
-                </Form>
-              )}
+                  </Form>
+                );
+              }}
             </Formik>
           )}
         </div>

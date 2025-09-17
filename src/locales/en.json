@@ -10,8 +10,8 @@
     "allmyfav": "All my favorites",
     "confirm_unavailable": "Confirm change in availability",
     "unknown": "Unknown",
-    "registered_user":  "Registered",
-    "unregistered_user" : "Not registered"
+    "registered_user": "Registered",
+    "unregistered_user": "Not registered"
   },
   "login": {
     "success": "Login successfull. Welcome!",
@@ -247,7 +247,7 @@
   },
   "profile": {
     "title": "Profile data",
-    "edit": "Edit",
+    "edit": "Edit profile",
     "save_changes": "Save changes",
     "cancel": "Cancel",
     "loading": "Loading...",
@@ -264,7 +264,8 @@
     "province": "Province",
     "logo_label": "Representative Logo",
     "location": "Location",
-    "description": "Description"
+    "description": "Description",
+    "saved_ok": "Profile updated succesfully"
   },
   "stats": {
     "title": "  Highlighted Data",
@@ -402,7 +403,8 @@
   "dropdown": {
     "adminprofile": "Admin Profile",
     "adminpanel": "Management Panel",
-    "favourites": "My favorites"
+    "favourites": "My favorites",
+    "myprofile": "My account"
   },
   "favorites": {
     "title": "My Favorites",

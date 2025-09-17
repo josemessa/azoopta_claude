@@ -27,6 +27,7 @@ import AnimalsByAreaPage from "../pages/AnimalsbyLocation/AnimalsbyLocationCompo
 import Dashboard from "../pages/Dashboard/Dashboard";
 import { useSelector } from "react-redux";
 import ComingSoon from "../pages/ComingSoon/ComingSoon";
+import EditUserProfile from "../components/UserProfile/UserProfile";
 
 /** Redirección automática solo la primera vez que se entra a "/" por sesión.
  *  - Si userData?.role === "entity" → navega a /dashboard y marca la sesión.
@@ -95,6 +96,8 @@ function App() {
             <Route path="/search-location" element={<SearchByLocation />} />
             <Route path="/bylocation" element={<AnimalsByAreaPage />} />
             <Route path="/favourites" element={<FavoritePets />} />
+            <Route path="/myprofile" element={<EditUserProfile />} />
+
             <Route path="/shelter/:shelter_slug" element={<ShelterPage />} />
 
           </Route>

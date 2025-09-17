@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { Formik, Form, Field, useFormikContext } from "formik";
+import { Formik, Form, Field } from "formik";
 import LanguageSelector from "../../common/LanguageSelector";
 import defaultLogo from "../../src/assets/logo-noname.png";
 import { loginSuccess } from "../../src/redux/slices/authSlice";
@@ -10,98 +10,99 @@ import { GoogleMap, Marker } from "@react-google-maps/api";
 import { useAuthFetchJSON } from "../../src/customHooks/useAuthFetchJSON";
 import { useToast } from "../../src/customHooks/useToast";
 import Loader from "../../common/Loader";
+import Geocode from "../../common/Geocode";
 
 const API = import.meta.env.VITE_API_URL;
 
 /* ---------- Helpers ---------- */
 const pickAny = (obj, ...keys) =>
-  keys.reduce((acc, k) => acc ?? obj?.[k], undefined);
-
-const getComp = (acs, type) =>
-  (acs || []).find((c) => (c.types || []).includes(type))?.long_name || "";
-
-const parseAddressComponents = (acs) => ({
-  street: getComp(acs, "route"),
-  street_number: getComp(acs, "street_number"),
-  postal_code: getComp(acs, "postal_code"),
-  city:
-    getComp(acs, "locality") ||
-    getComp(acs, "postal_town") ||
-    getComp(acs, "administrative_area_level_3"),
-  province:
-    getComp(acs, "administrative_area_level_2") ||
-    getComp(acs, "administrative_area_level_1"),
-});
-
-/* ---------- Autocomplete embebido ---------- */
-const InlineAddressAutocomplete = ({
-  label = "Dirección (autocompletar)",
-  countryRestriction = ["es"],
-}) => {
-  const inputRef = useRef(null);
-  const { setFieldValue, values } = useFormikContext();
-
-  useEffect(() => {
-    if (!window.google?.maps?.places || !inputRef.current) return;
-
-    const ac = new window.google.maps.places.Autocomplete(inputRef.current, {
-      fields: ["address_components", "geometry", "formatted_address"],
-      types: ["address"],
-      ...(countryRestriction?.length
-        ? { componentRestrictions: { country: countryRestriction } }
-        : {}),
-    });
-
-    const onChange = () => {
-      const place = ac.getPlace();
-      if (!place?.geometry) return;
-
-      const lat = place.geometry.location.lat();
-      const lng = place.geometry.location.lng();
-      const parsed = parseAddressComponents(place.address_components || []);
-
-      // canónico (snake_case)
-      setFieldValue("full_address", place.formatted_address || "");
-      setFieldValue("street", parsed.street || "");
-      setFieldValue("street_number", parsed.street_number || "");
-      setFieldValue("postal_code", parsed.postal_code || "");
-      setFieldValue("city", parsed.city || "");
-      setFieldValue("province", parsed.province || "");
-      setFieldValue("latitude", lat);
-      setFieldValue("longitude", lng);
-
-      // compat camelCase (registro nuevo)
-      setFieldValue("fullAddress", place.formatted_address || "");
-      setFieldValue("streetNumber", parsed.street_number || "");
-      setFieldValue("postalCode", parsed.postal_code || "");
-    };
-
-    ac.addListener("place_changed", onChange);
-
-    const preventEnter = (e) => e.key === "Enter" && e.preventDefault();
-    inputRef.current.addEventListener("keydown", preventEnter);
-
-    return () => {
-      window.google?.maps?.event?.clearInstanceListeners?.(ac);
-      inputRef.current?.removeEventListener("keydown", preventEnter);
-    };
-  }, [setFieldValue, countryRestriction]);
-
-  return (
-    <div className="mb-3">
-      <label className="form-label fw-semibold">{label}</label>
-      <input
-        ref={inputRef}
-        type="text"
-        className="form-control modern-input"
-        placeholder="Escribe y elige una dirección…"
-        defaultValue={values.full_address || values.fullAddress || ""}
-        autoComplete="off"
-      />
-    </div>
+  keys.reduce(
+    (acc, k) => (acc !== undefined && acc !== null ? acc : obj?.[k]),
+    undefined
   );
+
+// Normaliza strings para comparar (quita acentos, minúsculas)
+const norm = (s = "") =>
+  s
+    .toString()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+
+/** Mapa CP(2 dígitos) -> Provincia (España) */
+const ES_CP_PROVINCES = {
+  "01": "Álava",
+  "02": "Albacete",
+  "03": "Alicante",
+  "04": "Almería",
+  "05": "Ávila",
+  "06": "Badajoz",
+  "07": "Illes Balears",
+  "08": "Barcelona",
+  "09": "Burgos",
+  10: "Cáceres",
+  11: "Cádiz",
+  12: "Castellón",
+  13: "Ciudad Real",
+  14: "Córdoba",
+  15: "A Coruña",
+  16: "Cuenca",
+  17: "Girona",
+  18: "Granada",
+  19: "Guadalajara",
+  20: "Gipuzkoa",
+  21: "Huelva",
+  22: "Huesca",
+  23: "Jaén",
+  24: "León",
+  25: "Lleida",
+  26: "La Rioja",
+  27: "Lugo",
+  28: "Madrid",
+  29: "Málaga",
+  30: "Murcia",
+  31: "Navarra",
+  32: "Ourense",
+  33: "Asturias",
+  34: "Palencia",
+  35: "Las Palmas",
+  36: "Pontevedra",
+  37: "Salamanca",
+  38: "Santa Cruz de Tenerife",
+  39: "Cantabria",
+  40: "Segovia",
+  41: "Sevilla",
+  42: "Soria",
+  43: "Tarragona",
+  44: "Teruel",
+  45: "Toledo",
+  46: "València",
+  47: "Valladolid",
+  48: "Bizkaia",
+  49: "Zamora",
+  50: "Zaragoza",
+  51: "Ceuta",
+  52: "Melilla",
 };
 
+const provinceMatchesPostal = (postalCode, province) => {
+  if (!postalCode || !/^\d{5}$/.test(postalCode)) return true; // si no hay CP, no bloqueamos aquí
+  const prefix = postalCode.slice(0, 2);
+  const expected = ES_CP_PROVINCES[prefix];
+  if (!expected) return true;
+  return norm(province).includes(norm(expected));
+};
+
+// Campos de dirección que se ocultan en edición (los gestiona Geocode)
+const READONLY_ADDRESS_FIELDS = new Set([
+  "street",
+  "street_number",
+  "postal_code",
+  "city",
+  "province",
+]);
+const HIDE_WHEN_EDITING = new Set(["agency_type", "cif", "social_name"]);
 const ProfilePage = () => {
   const showToast = useToast();
   const fetchJSON = useAuthFetchJSON(showToast);
@@ -114,13 +115,13 @@ const ProfilePage = () => {
   const [successMessage, setSuccessMessage] = useState("");
   const [isGeocoding, setIsGeocoding] = useState(false);
   const [geoError, setGeoError] = useState("");
+  const [geocodeStatus, setGeocodeStatus] = useState("idle"); // 'idle' | 'ok' | 'error'
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   useEffect(() => {
     if (userData?.logo && !userData.logo.startsWith("blob:")) {
-      // si backend devuelve path absoluto, ajusta según necesites:
       const url = userData.logo.startsWith("http")
         ? userData.logo
         : `${API}${userData.logo}`;
@@ -144,11 +145,11 @@ const ProfilePage = () => {
   const initialLng = userData?.location?.coordinates?.[0] ?? -3.7038;
 
   const mapContainerStyle = useMemo(
-    () => ({ width: "100%", height: 240, borderRadius: "12px" }),
+    () => ({ width: "100%", height: 500, borderRadius: "12px" }),
     []
   );
 
-  // Campos (nombre canónico + alias para leer)
+  // Campos editables/solo lectura
   const fields = [
     {
       name: "agency_type",
@@ -165,6 +166,7 @@ const ProfilePage = () => {
     },
     { name: "email", alts: ["entityEmail"], label: t("profile.email") },
     { name: "phone", alts: ["entityPhone"], label: t("profile.phone") },
+    // Dirección (rellena Geocode; en edición se ocultan)
     { name: "street", label: t("profile.street"), readOnly: true },
     {
       name: "street_number",
@@ -183,25 +185,137 @@ const ProfilePage = () => {
     { name: "description", label: t("profile.description") },
   ];
 
+  // Iniciales (snake + camel)
   const initialValues = fields.reduce(
     (acc, f) => {
       acc[f.name] = pickAny(userData, f.name, ...(f.alts || [])) ?? "";
       return acc;
     },
     {
-      full_address: pickAny(userData, "full_address", "fullAddress") || "",
-      latitude: userData?.location?.coordinates?.[1] ?? initialLat,
-      longitude: userData?.location?.coordinates?.[0] ?? initialLng,
-      // compat camel
       fullAddress: pickAny(userData, "fullAddress", "full_address") || "",
+      street: pickAny(userData, "street") || "",
       streetNumber: pickAny(userData, "streetNumber", "street_number") || "",
       postalCode: pickAny(userData, "postalCode", "postal_code") || "",
+      city: pickAny(userData, "city") || "",
+      province: pickAny(userData, "province") || "",
+      provinceCode: pickAny(userData, "provinceCode") || "",
+      latitude: userData?.location?.coordinates?.[1] ?? initialLat,
+      longitude: userData?.location?.coordinates?.[0] ?? initialLng,
+      full_address: pickAny(userData, "full_address", "fullAddress") || "",
+      street_number: pickAny(userData, "street_number", "streetNumber") || "",
+      postal_code: pickAny(userData, "postal_code", "postalCode") || "",
+      placeId: pickAny(userData, "placeId") || "",
     }
   );
 
+  // Si ya hay dirección/coords válidas al cargar, la damos por verificada
+  useEffect(() => {
+    const lat = Number(initialValues.latitude);
+    const lng = Number(initialValues.longitude);
+    const hasMinAddress =
+      !!initialValues.street &&
+      !!initialValues.city &&
+      !!initialValues.province;
+    if (
+      Number.isFinite(lat) &&
+      lat >= -90 &&
+      lat <= 90 &&
+      Number.isFinite(lng) &&
+      lng >= -180 &&
+      lng <= 180 &&
+      hasMinAddress
+    ) {
+      setGeocodeStatus("ok");
+    } else {
+      setGeocodeStatus("idle");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userData?._id]);
+
+  // Validación estricta antes de enviar
+  const validate = (values) => {
+    const errors = {};
+    const lat = Number(values.latitude);
+    const lng = Number(values.longitude);
+
+    if (geocodeStatus !== "ok") {
+      errors.fullAddress =
+        t("profile.errors.address_not_verified") ||
+        "La dirección no está verificada.";
+    }
+
+    if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
+      errors.latitude =
+        t("profile.errors.required_coords_lat") || "Latitud inválida.";
+    }
+    if (!Number.isFinite(lng) || lng < -180 || lng > 180) {
+      errors.longitude =
+        t("profile.errors.required_coords_lng") || "Longitud inválida.";
+    }
+
+    if (!values.street?.trim())
+      errors.street =
+        t("register.errors.required_street") || "Calle requerida.";
+    if (!values.city?.trim())
+      errors.city = t("register.errors.required_city") || "Ciudad requerida.";
+    if (!values.province?.trim())
+      errors.province =
+        t("register.errors.required_province") || "Provincia requerida.";
+
+    if (values.postalCode && !/^\d{5}$/.test(values.postalCode)) {
+      errors.postalCode =
+        t("register.errors.invalid_postal") || "Código postal inválido.";
+    }
+
+    // Coherencia CP ↔ Provincia (España)
+    if (
+      values.postalCode &&
+      values.province &&
+      !provinceMatchesPostal(values.postalCode, values.province)
+    ) {
+      const msg =
+        t("profile.errors.postal_province_mismatch") ||
+        "El código postal no corresponde con la provincia seleccionada.";
+      errors.province = msg;
+      errors.postalCode = errors.postalCode || msg;
+    }
+
+    return errors;
+  };
+  const buildAddressString = ({
+    street,
+    streetNumber,
+    postalCode,
+    city,
+    province,
+  }) => {
+    const line1 = [street, streetNumber].filter(Boolean).join(" ");
+    const line2 = [postalCode, city].filter(Boolean).join(" ");
+    return [line1, line2, province, "España"].filter(Boolean).join(", ");
+  };
+  const mirrorAddressFields = (vals, setFieldValue) => {
+    const pairs = [
+      ["street", "street"],
+      ["streetNumber", "street_number"],
+      ["postalCode", "postal_code"],
+      ["city", "city"],
+      ["province", "province"],
+      ["fullAddress", "full_address"],
+      ["provinceCode", "province_code"],
+    ];
+
+    for (const [camel, snake] of pairs) {
+      const vCamel = vals[camel] ?? "";
+      const vSnake = vals[snake] ?? "";
+
+      if (vCamel && vCamel !== vSnake) setFieldValue(snake, vCamel);
+      if (vSnake && vSnake !== vCamel) setFieldValue(camel, vSnake);
+    }
+  };
+
   return (
-    <div className="container py-4 py-md-5">
-      {/* Header responsive */}
+    <div className="py-4 py-md-5">
+      {/* Header */}
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div className="flex-grow-1">
           <h2 className="page-title m-0">{t("profile.title")}</h2>
@@ -211,7 +325,7 @@ const ProfilePage = () => {
         </div>
         {!isEditing && (
           <button
-            className="btn btn-primary btn-modern w-100 w-md-auto mt-2 mt-md-0"
+            className="btn btn-primary btn-modern w-md-auto mt-2 mt-md-0"
             onClick={() => setIsEditing(true)}
           >
             <i className="fas fa-edit me-2"></i> {t("profile.edit")}
@@ -219,347 +333,177 @@ const ProfilePage = () => {
         )}
       </div>
 
-      {/* Card principal */}
-      <div className="card border-0 shadow-modern rounded-4 overflow-hidden">
-        {/* Cabecera con avatar */}
-        <div className="card-header bg-gradient-soft py-3">
-          <div className="d-flex align-items-center gap-3 flex-wrap">
-            <div className="avatar-wrap mx-auto mx-md-0">
-              <img
-                src={preview || defaultLogo}
-                alt="Logo"
-                className="rounded-3 border object-fit-contain"
-                style={{ width: 56, height: 56, background: "#fff" }}
-              />
-            </div>
-            <div className="flex-grow-1 text-center text-md-start min-w-0">
-              <div className="fw-semibold text-truncate">
-                {userData?.name || t("profile.title")}
-              </div>
-              <div className="text-muted small text-truncate">
-                {userData?.email || "-"} · {userData?.phone || "-"}
-              </div>
-            </div>
-          </div>
-        </div>
+      <Formik
+        enableReinitialize
+        initialValues={initialValues}
+        validate={validate}
+        onSubmit={async (values, { setSubmitting }) => {
+          try {
+            // 1) Espejo camel <-> snake
+            mirrorAddressFields(values, (k, v) => (values[k] = v));
 
-        <div className="card-body p-3 p-md-4">
-          {successMessage && (
-            <div className="alert alert-success modern-alert" role="alert">
-              {successMessage}
-            </div>
-          )}
+            // 2) Normaliza strings
+            const normStr = (s) =>
+              typeof s === "string" ? s.replace(/\s+/g, " ").trim() : s;
+            [
+              "street",
+              "street_number",
+              "postal_code",
+              "city",
+              "province",
+              "full_address",
+              "province_code",
+            ].forEach((k) => {
+              values[k] = normStr(values[k] ?? "");
+            });
+            values.latitude = Number(values.latitude);
+            values.longitude = Number(values.longitude);
 
-          <Formik
-            enableReinitialize
-            initialValues={initialValues}
-            onSubmit={async (values) => {
-              try {
-                // Payload robusto: envía canónico + compat camelCase
-                const payload = {
-                  // canónicos
-                  agency_type: values.agency_type || values.destination || "",
-                  name: values.name || values.companyName || "",
-                  social_name: values.social_name || values.socialReason || "",
-                  email: values.email || values.entityEmail || "",
-                  phone: values.phone || values.entityPhone || "",
-                  description: values.description || "",
+            // 3) Recompón SIEMPRE el full_address desde los snake actuales
+            const line1 = [values.street, values.street_number]
+              .filter(Boolean)
+              .join(" ");
+            const line2 = [values.postal_code, values.city]
+              .filter(Boolean)
+              .join(" ");
+            values.full_address = [line1, line2, values.province, "España"]
+              .filter(Boolean)
+              .join(", ");
 
-                  street: values.street || "",
-                  street_number:
-                    values.street_number || values.streetNumber || "",
-                  postal_code: values.postal_code || values.postalCode || "",
-                  city: values.city || "",
-                  province: values.province || "",
-                  full_address: values.full_address || values.fullAddress || "",
-                  latitude: values.latitude,
-                  longitude: values.longitude,
+            // 4) Payload solo snake
+            const payload = {
+              agency_type: values.agency_type || values.destination || "",
+              name: values.name || values.companyName || "",
+              social_name: values.social_name || values.socialReason || "",
+              email: values.email || values.entityEmail || "",
+              phone: values.phone || values.entityPhone || "",
+              description: values.description || "",
 
-                  // compat camel (mientras unificas backend)
-                  destination: values.agency_type || values.destination || "",
-                  companyName: values.name || values.companyName || "",
-                  socialReason: values.social_name || values.socialReason || "",
-                  entityEmail: values.email || values.entityEmail || "",
-                  entityPhone: values.phone || values.entityPhone || "",
-                  fullAddress: values.full_address || values.fullAddress || "",
-                  streetNumber:
-                    values.street_number || values.streetNumber || "",
-                  postalCode: values.postal_code || values.postalCode || "",
-                };
+              street: values.street,
+              street_number: values.street_number,
+              postal_code: values.postal_code,
+              city: values.city,
+              province: values.province,
+              province_code: values.province_code || values.provinceCode || "",
+              country: "ES",
+              placeId: values.placeId || "",
+              full_address: values.full_address,
 
-                const res = await fetchJSON(
-                  `${API}/entity/update/${userData._id}`,
-                  {
-                    method: "PUT",
-                    body: payload, // useAuthFetchJSON serializa JSON
-                  }
-                );
+              latitude: values.latitude,
+              longitude: values.longitude,
+            };
 
-                const newToken =
-                  res?.token ||
-                  res?.token_refresh ||
-                  localStorage.getItem("token");
-                if (newToken) localStorage.setItem("token", newToken);
+            let options;
+            if (logo) {
+              const fd = new FormData();
+              fd.append("logo", logo);
+              Object.entries(payload).forEach(([k, v]) =>
+                fd.append(k, String(v ?? ""))
+              );
+              options = { method: "PUT", body: fd, isFormData: true };
+            } else {
+              options = { method: "PUT", body: payload };
+            }
 
-                if (res?.data) {
-                  localStorage.setItem("authData", JSON.stringify(res.data));
-                  dispatch(
-                    loginSuccess({
-                      entity: res.data,
-                      token: newToken,
-                    })
-                  );
-                }
+            const res = await fetchJSON(
+              `${API}/entity/update/${userData._id}`,
+              options
+            );
+            // --- REFRESH STORAGE + STORE ---
+            const newToken =
+              res?.token || res?.token_refresh || localStorage.getItem("token");
 
-                setIsEditing(false);
-                setSuccessMessage(
-                  t("profile.saved_ok") ||
-                    "Los cambios se han guardado correctamente."
-                );
-                setTimeout(() => setSuccessMessage(""), 1500);
-              } catch (err) {
-                console.error("Error en la actualización:", err);
-                alert(
-                  t("profile.save_error") ||
-                    "Hubo un error al guardar los datos."
-                );
-              }
-            }}
-          >
-            {({ values, setFieldValue }) => {
-              const center = {
-                lat: Number(values.latitude) || initialLat,
-                lng: Number(values.longitude) || initialLng,
-              };
+            if (newToken) localStorage.setItem("token", newToken);
 
-              return (
-                <Form>
-                  <div className="row g-4">
-                    {/* Columna izquierda */}
-                    <div className="col-12 col-lg-8">
-                      <div className="card section-card">
-                        <div className="card-body">
-                          <h5 className="section-title d-flex align-items-center gap-2">
-                            <i className="fa fa-building text-primary"></i>
-                            {t("profile.org_data", "Datos de la entidad")}
-                          </h5>
+            // Guarda la entidad actualizada en localStorage
+            if (res?.data) {
+              localStorage.setItem("authData", JSON.stringify(res.data));
 
-                          <div className="row g-3">
-                            {fields.map((field) => (
-                              <div
-                                key={field.name}
-                                className={`col-12 ${
-                                  field.name === "description"
-                                    ? ""
-                                    : "col-md-6 col-xxl-4"
-                                }`}
-                              >
-                                <label className="form-label small text-muted mb-1">
-                                  {field.label}
-                                </label>
+              // Actualiza Redux para que userData se regenere (y los initialValues futuros también)
+              dispatch(
+                loginSuccess({
+                  entity: res.data,
+                  token: newToken,
+                })
+              );
 
-                                {isEditing ? (
-                                  field.name === "description" ? (
-                                    <Field
-                                      as="textarea"
-                                      name="description"
-                                      className="form-control form-control-sm modern-input"
-                                      rows={4}
-                                      placeholder={
-                                        t("profile.description_placeholder") ||
-                                        "Escribe una descripción de tu organización"
-                                      }
-                                      style={{
-                                        resize: "vertical",
-                                        minHeight: 100,
-                                        maxHeight: 300,
-                                      }}
-                                    />
-                                  ) : (
-                                    <Field
-                                      name={field.name}
-                                      className="form-control form-control-sm modern-input"
-                                      readOnly={field.readOnly}
-                                      disabled={field.readOnly}
-                                      title={
-                                        field.readOnly
-                                          ? t("profile.readonly_hint") ||
-                                            "Este campo no puede editarse"
-                                          : undefined
-                                      }
-                                    />
-                                  )
-                                ) : field.name === "description" ? (
-                                  <div
-                                    className="read-cell"
-                                    style={{
-                                      whiteSpace: "pre-wrap",
-                                      wordBreak: "break-word",
-                                      overflowWrap: "break-word",
-                                      lineHeight: 1.5,
-                                    }}
-                                  >
-                                    {values.description || "-"}
-                                  </div>
-                                ) : (
-                                  <div className="read-cell">
-                                    {values[field.name] || "-"}
-                                  </div>
-                                )}
-                              </div>
-                            ))}
-                          </div>
+              // Actualiza la previsualización del logo si cambió
+              const newLogo = res.data.logo;
+              const nextPreview = newLogo
+                ? newLogo.startsWith("http")
+                  ? newLogo
+                  : `${API}${newLogo}`
+                : null;
+              setPreview(nextPreview);
+            }
 
-                          {/* Autocomplete */}
-                          {isEditing && (
-                            <div className="mt-3">
-                              <InlineAddressAutocomplete
-                                label={
-                                  t("profile.address_autocomplete") ||
-                                  "Dirección (autocompletar)"
-                                }
-                              />
-                            </div>
-                          )}
-                        </div>
-                      </div>
+            // Feedback UI
+            setIsEditing(false);
+            setSuccessMessage(
+              t("profile.saved_ok") ||
+                "Los cambios se han guardado correctamente."
+            );
+            setTimeout(() => setSuccessMessage(""), 1500);
+            if (res?.data) {
+              resetForm({
+                values: {
+                  ...values,
+                  // refleja siempre desde res.data (snake/camel donde toque)
+                  full_address: res.data.full_address || "",
+                  street: res.data.street || "",
+                  street_number: res.data.street_number || "",
+                  postal_code: res.data.postal_code || "",
+                  city: res.data.city || "",
+                  province: res.data.province || "",
+                  province_code: res.data.province_code || "",
+                  latitude:
+                    res.data?.location?.coordinates?.[1] ?? values.latitude,
+                  longitude:
+                    res.data?.location?.coordinates?.[0] ?? values.longitude,
+                  // compat camel
+                  fullAddress: res.data.full_address || "",
+                  streetNumber: res.data.street_number || "",
+                  postalCode: res.data.postal_code || "",
+                  provinceCode: res.data.province_code || "",
+                  placeId: res.data.placeId || "",
+                },
+              });
+            }
+          } catch (e) {
+            console.error(e);
+          } finally {
+            setSubmitting(false);
+          }
+        }}
+      >
+        {({ values, resetForm, setFieldValue, errors }) => {
+          const center = {
+            lat: Number(values.latitude) || initialLat,
+            lng: Number(values.longitude) || initialLng,
+          };
 
-                      {/* Ubicación */}
-                      <div className="card  mt-3 p-0">
-                        <div className="card-body">
-                          <h5 className="section-title d-flex align-items-center gap-2">
-                            <i className="fa fa-location-dot text-primary"></i>
-                            {t("profile.location") || "Ubicación"}
-                          </h5>
-
-                          <div className="map-shell">
-                            <GoogleMap
-                              mapContainerStyle={mapContainerStyle}
-                              center={center}
-                              zoom={14}
-                              options={{
-                                disableDefaultUI: true,
-                                zoomControl: true,
-                                draggable: false, // No se puede arrastrar
-                                scrollwheel: false, // No zoom con la rueda del ratón
-                                disableDoubleClickZoom: true, // No zoom al hacer doble clic
-                              }}
-                            >
-                              <Marker position={center} draggable={false} />
-                            </GoogleMap>
-                          </div>
-
-                          <small className="text-muted d-block mt-2">
-                            {isGeocoding ? (
-                              <>
-                                <span className="spinner-border spinner-border-sm me-2" />
-                                {t("profile.geocoding") ||
-                                  "Actualizando dirección…"}
-                              </>
-                            ) : (
-                              values.full_address ||
-                              values.fullAddress ||
-                              `${values.street || ""} ${
-                                values.street_number ||
-                                values.streetNumber ||
-                                ""
-                              }, ${
-                                values.postal_code || values.postalCode || ""
-                              } ${values.city || ""}`
-                            )}
-                          </small>
-
-                          {geoError && (
-                            <div className="alert alert-warning py-2 mt-2 mb-0">
-                              {geoError}
-                            </div>
-                          )}
-
-                          {/* Hidden fields canónicos */}
-                          <Field type="hidden" name="full_address" />
-                          <Field type="hidden" name="latitude" />
-                          <Field type="hidden" name="longitude" />
-                          {/* Compat camel */}
-                          <Field type="hidden" name="fullAddress" />
-                          <Field type="hidden" name="streetNumber" />
-                          <Field type="hidden" name="postalCode" />
-                        </div>
-                      </div>
-
-                      {/* Botonera */}
-                      {isEditing && (
-                        <div className="d-flex flex-column flex-md-row gap-2 mt-3">
-                          <button
-                            type="submit"
-                            className="btn btn-primary w-100 w-md-auto"
-                          >
-                            <i className="fa fa-save me-2"></i>
-                            {t("profile.save_changes")}
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-outline-secondary w-100 w-md-auto"
-                            onClick={() => {
-                              setIsEditing(false);
-                              setFieldValue(
-                                "latitude",
-                                userData?.location?.coordinates?.[1] ??
-                                  initialLat
-                              );
-                              setFieldValue(
-                                "longitude",
-                                userData?.location?.coordinates?.[0] ??
-                                  initialLng
-                              );
-                              setFieldValue(
-                                "full_address",
-                                pickAny(
-                                  userData,
-                                  "full_address",
-                                  "fullAddress"
-                                ) || ""
-                              );
-                              setFieldValue("street", userData.street || "");
-                              setFieldValue(
-                                "street_number",
-                                pickAny(
-                                  userData,
-                                  "street_number",
-                                  "streetNumber"
-                                ) || ""
-                              );
-                              setFieldValue(
-                                "postal_code",
-                                pickAny(
-                                  userData,
-                                  "postal_code",
-                                  "postalCode"
-                                ) || ""
-                              );
-                              setFieldValue("city", userData.city || "");
-                              setFieldValue(
-                                "province",
-                                userData.province || ""
-                              );
-                              setFieldValue(
-                                "description",
-                                userData.description || ""
-                              );
-                            }}
-                          >
-                            {t("profile.cancel")}
-                          </button>
+          return (
+            <Form>
+              <div className="row g-4">
+                {/* IZQUIERDA: Datos + Logo */}
+                <div className="col-12 col-lg-8">
+                  <div className="card border-0 shadow-modern rounded-4 overflow-hidden">
+                    <div className="card-body p-3 p-md-4">
+                      {successMessage && (
+                        <div
+                          className="alert alert-success modern-alert"
+                          role="alert"
+                        >
+                          {successMessage}
                         </div>
                       )}
-                    </div>
 
-                    {/* Columna derecha: Logo */}
-                    <div className="col-12 col-lg-4">
-                      <div className="card section-card h-100">
-                        <div className="card-body d-flex flex-column">
-                          <h5 className="section-title d-flex align-items-center gap-2">
+                      <div className="row g-4">
+                        {/* Logo */}
+                        <div className="col-12 col-md-4">
+                          <h5 className="section-title d-flex align-items-center gap-2 mb-3">
                             <i className="fa fa-image text-primary"></i>
-                            {t("profile.logo_label") || "Organization Logo"}
+                            {t("profile.logo_label") || "Logo representativo"}
                           </h5>
 
                           {isEditing ? (
@@ -567,7 +511,7 @@ const ProfilePage = () => {
                               <label
                                 htmlFor="logoInput"
                                 className="dropzone border rounded-3 d-flex align-items-center justify-content-center text-center p-4"
-                                style={{ cursor: "pointer" }}
+                                style={{ cursor: "pointer", minHeight: 140 }}
                               >
                                 <div>
                                   <i className="fa fa-upload fa-lg mb-2 text-primary"></i>
@@ -608,8 +552,8 @@ const ProfilePage = () => {
                                 <img
                                   src={preview}
                                   alt="Preview"
-                                  className="img-thumbnail mt-3 shadow-sm mx-auto"
-                                  style={{ maxWidth: 220, maxHeight: 220 }}
+                                  className="img-thumbnail mt-3 shadow-sm mx-auto d-block"
+                                  style={{ maxWidth: 240, maxHeight: 240 }}
                                 />
                               )}
                             </>
@@ -619,25 +563,301 @@ const ProfilePage = () => {
                                 src={preview || defaultLogo}
                                 alt="Logo"
                                 className="img-thumbnail mt-2 shadow-sm"
-                                style={{ maxWidth: 220, maxHeight: 220 }}
+                                style={{ maxWidth: 240, maxHeight: 240 }}
                               />
                             </div>
                           )}
                         </div>
+
+                        {/* Campos */}
+                        <div className="col-12 col-md-8">
+                          <h5 className="section-title d-flex align-items-center gap-2 mb-3">
+                            <i className="fa fa-building text-primary"></i>
+                            {t("profile.org_data", "Datos de la entidad")}
+                          </h5>
+
+                          <div className="row g-3">
+                            {fields.map((field) => {
+                              // Ocultar dirección en edición (se gestiona con Geocode)
+                              if (
+                                isEditing &&
+                                (READONLY_ADDRESS_FIELDS.has(field.name) ||
+                                  HIDE_WHEN_EDITING.has(field.name))
+                              ) {
+                                return null;
+                              }
+
+                              return (
+                                <div
+                                  key={field.name}
+                                  className={`col-12 ${
+                                    field.name === "description"
+                                      ? ""
+                                      : "col-sm-6"
+                                  }`}
+                                >
+                                  <label className="form-label small text-muted mb-1">
+                                    {field.label}
+                                  </label>
+
+                                  {isEditing ? (
+                                    field.name === "description" ? (
+                                      <Field
+                                        as="textarea"
+                                        name="description"
+                                        className="form-control form-control-sm modern-input"
+                                        rows={4}
+                                        placeholder={
+                                          t(
+                                            "profile.description_placeholder"
+                                          ) ||
+                                          "Escribe una descripción de tu organización"
+                                        }
+                                        style={{
+                                          resize: "vertical",
+                                          minHeight: 100,
+                                          maxHeight: 300,
+                                        }}
+                                      />
+                                    ) : (
+                                      <Field
+                                        name={field.name}
+                                        className="form-control form-control-sm modern-input"
+                                        readOnly={field.readOnly}
+                                        title={
+                                          field.readOnly
+                                            ? t("profile.readonly_hint") ||
+                                              "Este campo no puede editarse"
+                                            : undefined
+                                        }
+                                      />
+                                    )
+                                  ) : field.name === "description" ? (
+                                    <div
+                                      className="read-cell"
+                                      style={{
+                                        whiteSpace: "pre-wrap",
+                                        wordBreak: "break-word",
+                                        overflowWrap: "break-word",
+                                        lineHeight: 1.5,
+                                      }}
+                                    >
+                                      {values.description || "-"}
+                                    </div>
+                                  ) : (
+                                    <div className="read-cell">
+                                      {values[field.name] || "-"}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          {/* Geocode visible sólo en edición */}
+                          {isEditing && (
+                            <div className="mt-3">
+                              <Geocode
+                                country="ES"
+                                label={
+                                  t("register.address_autocomplete") ||
+                                  "Dirección (autocompletar)"
+                                }
+                                onStart={() => {
+                                  setIsGeocoding(true);
+                                  setGeoError("");
+                                  setGeocodeStatus("idle");
+                                }}
+                                onError={(msg) => {
+                                  setIsGeocoding(false);
+                                  setGeoError(
+                                    msg ||
+                                      t("profile.geocode_error") ||
+                                      "No se pudo validar la dirección."
+                                  );
+                                  setGeocodeStatus("error");
+                                }}
+                                onDone={() => {
+                                  setIsGeocoding(false);
+                                  setTimeout(() => {
+                                    mirrorAddressFields(values, setFieldValue);
+
+                                    // 👇 Forzamos coherencia streetNumber -> street_number
+                                    if (
+                                      values.streetNumber &&
+                                      !values.street_number
+                                    ) {
+                                      setFieldValue(
+                                        "street_number",
+                                        values.streetNumber
+                                      );
+                                    }
+                                    if (
+                                      values.street_number &&
+                                      !values.streetNumber
+                                    ) {
+                                      setFieldValue(
+                                        "streetNumber",
+                                        values.street_number
+                                      );
+                                    }
+
+                                    // CP vs provincia
+                                    const postal =
+                                      values.postalCode ||
+                                      values.postal_code ||
+                                      "";
+                                    const prov = values.province || "";
+                                    const ok = provinceMatchesPostal(
+                                      postal,
+                                      prov
+                                    );
+
+                                    if (!ok) {
+                                      setGeoError(
+                                        t(
+                                          "profile.errors.postal_province_mismatch"
+                                        ) ||
+                                          "El código postal no corresponde con la provincia seleccionada."
+                                      );
+                                      setGeocodeStatus("error");
+                                    } else {
+                                      setGeoError("");
+                                      setGeocodeStatus("ok");
+                                    }
+                                  }, 0);
+                                }}
+                              />
+                              {(geoError || geocodeStatus === "error") && (
+                                <div className="text-danger small mt-2">
+                                  {geoError ||
+                                    t("profile.errors.address_not_verified") ||
+                                    "La dirección no está verificada."}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </div>
+
+                      {/* Acciones */}
+                      {isEditing && (
+                        <div className="d-flex flex-column flex-md-row gap-2 mt-3">
+                          <button
+                            type="submit"
+                            className="btn btn-primary w-100 w-md-auto"
+                          >
+                            <i className="fa fa-save me-2"></i>
+                            {t("profile.save_changes")}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-outline-secondary w-100 w-md-auto"
+                            onClick={() => {
+                              setIsEditing(false);
+                              setGeoError("");
+                              setGeocodeStatus("idle");
+                              // restaurar valores iniciales
+                              resetForm({
+                                values: {
+                                  ...initialValues,
+                                  latitude:
+                                    userData?.location?.coordinates?.[1] ??
+                                    initialLat,
+                                  longitude:
+                                    userData?.location?.coordinates?.[0] ??
+                                    initialLng,
+                                },
+                              });
+                            }}
+                          >
+                            {t("profile.cancel")}
+                          </button>
+                        </div>
+                      )}
+
+                      {/* Hidden fields */}
+                      <Field type="hidden" name="fullAddress" />
+                      <Field type="hidden" name="street" />
+                      <Field type="hidden" name="streetNumber" />
+                      <Field type="hidden" name="postalCode" />
+                      <Field type="hidden" name="city" />
+                      <Field type="hidden" name="province" />
+                      <Field type="hidden" name="provinceCode" />
+                      <Field type="hidden" name="latitude" />
+                      <Field type="hidden" name="longitude" />
+                      <Field type="hidden" name="placeId" />
+                      {/* Compat (snake) */}
+                      <Field type="hidden" name="full_address" />
+                      <Field type="hidden" name="street_number" />
+                      <Field type="hidden" name="postal_code" />
                     </div>
                   </div>
+                </div>
 
-                  {/* Idiomas */}
-                  <div className="mt-4">
-                    <LanguageSelector />
+                {/* DERECHA: Mapa */}
+                <div className="col-12 col-lg-4">
+                  <div className="card border-0 shadow-modern rounded-4 overflow-hidden h-100">
+                    <div className="card-body p-3 p-md-4">
+                      <h5 className="section-title d-flex align-items-center gap-2 mb-3">
+                        <i className="fa fa-location-dot text-primary"></i>
+                        {t("profile.location") || "Ubicación"}
+                      </h5>
+
+                      <div className="map-shell">
+                        <GoogleMap
+                          mapContainerStyle={mapContainerStyle}
+                          center={center}
+                          zoom={14}
+                          options={{
+                            disableDefaultUI: true,
+                            zoomControl: true,
+                            draggable: false,
+                            scrollwheel: false,
+                            disableDoubleClickZoom: true,
+                            gestureHandling: "none",
+                          }}
+                        >
+                          <Marker position={center} draggable={false} />
+                        </GoogleMap>
+                      </div>
+
+                      <small className="text-muted d-block mt-2">
+                        {isGeocoding ? (
+                          <>
+                            <span className="spinner-border spinner-border-sm me-2" />
+                            {t("profile.geocoding") ||
+                              "Actualizando dirección…"}
+                          </>
+                        ) : (
+                          values.fullAddress ||
+                          values.full_address ||
+                          `${values.street || ""} ${
+                            values.streetNumber || values.street_number || ""
+                          }, ${values.postalCode || values.postal_code || ""} ${
+                            values.city || ""
+                          }`
+                        )}
+                      </small>
+
+                      {geoError && (
+                        <div className="alert alert-warning py-2 mt-2 mb-0">
+                          {geoError}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </Form>
-              );
-            }}
-          </Formik>
-        </div>
-      </div>
+                </div>
+              </div>
+
+              {/* Idiomas */}
+              <div className="mt-4">
+                <LanguageSelector />
+              </div>
+            </Form>
+          );
+        }}
+      </Formik>
     </div>
   );
 };

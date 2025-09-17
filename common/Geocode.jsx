@@ -115,7 +115,7 @@ export default function AddressManual() {
           <ErrorMessage name="postalCode" component="div" className="invalid-feedback d-block" />
         </div>
 
-        <ProvinceMunicipalitySelect/>
+     
         <div className="col-md-2 d-flex align-items-center">
           <button type="button" className="btn btn-outline-primary w-100" onClick={handleGeocode} disabled={loading}>
             {loading ? "Validando…" : "Validar dirección"}

@@ -65,9 +65,14 @@ const Navbar = ({ onLoginClick, onRegisterClick }) => {
                   </Dropdown.Item>
                 )}
                 {userData.role === "user" && (
+                  <>
                   <Dropdown.Item onClick={() => handleRedirect("/favourites")}>
                     ❤️{t("dropdown.favourites")}
-                  </Dropdown.Item>
+                  </Dropdown.Item>    
+                   <Dropdown.Item onClick={() => handleRedirect("/myprofile")}>
+                     👤{t("dropdown.myprofile")}
+                  </Dropdown.Item>  
+                  </>              
                 )}
                 <Dropdown.Divider />
                 <Dropdown.Item onClick={handleLogout}>
