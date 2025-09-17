@@ -262,10 +262,13 @@ const ProfilePage = () => {
       errors.province =
         t("register.errors.required_province") || "Provincia requerida.";
 
-    if (values.postalCode && !/^\d{5}$/.test(values.postalCode)) {
-      errors.postalCode =
-        t("register.errors.invalid_postal") || "Código postal inválido.";
-    }
+    if (!values.postalCode?.trim()) {
+  errors.postalCode =
+    t("register.errors.required_postal") || "Código postal requerido.";
+} else if (!/^\d{5}$/.test(values.postalCode)) {
+  errors.postalCode =
+    t("register.errors.invalid_postal") || "Código postal inválido.";
+}
 
     // Coherencia CP ↔ Provincia (España)
     if (

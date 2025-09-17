@@ -53,7 +53,7 @@ const PrivateLayout = () => {
         >
           <div className="dropdown ms-auto">
             <button
-              className="btn btn-outline-primary dropdown-toggle"
+              className="btn btn-warning dropdown-toggle"
               type="button"
               id="userDropdown"
               data-bs-toggle="dropdown"

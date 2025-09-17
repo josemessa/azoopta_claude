@@ -98,7 +98,7 @@
       "required_province": "Province is required",
       "invalid_address": "Invalid address. Please select one of the suggested options",
       "email_in_use": "Email is already in use",
-
+      "required_postal": "Postal code is required",
       "required_coords_lat": "Please select a location on the map",
       "required_coords_lng": "Please select a location on the map",
       "name_length": "Name must be at least 4 characters long",

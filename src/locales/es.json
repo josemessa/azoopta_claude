@@ -96,6 +96,7 @@
       "invalid_credentials": "Credenciales inválidas",
       "required_street": "La calle es obligatoria",
       "required_city": "La ciudad es obligatoria",
+      "required_postal": "El codigo postal es obligatorio",
       "required_province": "La provincia es obligatoria",
       "required_coords_lat": "La latitud es obligatoria",
       "required_coords_lng": "La longitud es obligatoria",
