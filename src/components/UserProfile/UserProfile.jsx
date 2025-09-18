@@ -31,7 +31,12 @@ const EditUserProfile = ({ userFromProps }) => {
   const [avatar, setAvatar] = useState(null);
   const [preview, setPreview] = useState(null);
   const [successMessage, setSuccessMessage] = useState("");
-
+const [counts, setCounts] = useState({
+  favourites_count: 0,
+  requests_count: 0,
+  requests_breakdown: null, // opcional
+});
+const [loadingCounts, setLoadingCounts] = useState(false);
   useEffect(() => {
     if (!user) return;
     const url = user?.avatar
@@ -51,6 +56,30 @@ const EditUserProfile = ({ userFromProps }) => {
       />
     );
   }
+useEffect(() => {
+  let abort = false;
+  (async () => {
+    if (!user?._id) return;
+    try {
+      setLoadingCounts(true);
+      const res = await fetchJSON(`${API}/user/me/overview`, { method: "GET" });
+      if (!abort && res?.data) {
+        setCounts({
+          favourites_count: res.data.favourites_count ?? 0,
+          requests_count: res.data.requests_count ?? 0,
+          requests_breakdown: res.data.requests_breakdown ?? null,
+        });
+      }
+    } catch (e) {
+      console.error(e);
+      // opcional: toast
+      showToast?.("No se pudieron cargar tus conteos.", { type: "warning" });
+    } finally {
+      !abort && setLoadingCounts(false);
+    }
+  })();
+  return () => { abort = true; };
+}, [user?._id]);
 
   // Campos visibles/editables
   const fields = [
@@ -397,43 +426,46 @@ const EditUserProfile = ({ userFromProps }) => {
                           : "-"}
                       </li>
 
-                      <li className="mb-2">
-                        <strong>
-                          {t("user.favourites_count", "Favoritos")}:
-                        </strong>{" "}
-                        {Array.isArray(user?.favorites)
-                          ? user.favorites.length
-                          : 0}
-                        <div className="mt-1">
-                          <button
-                            type="button"
-                            className="btn btn-outline-primary btn-sm"
-                            onClick={() => navigate("/favourites")}
-                          >
-                            <i className="fa fa-heart me-1" />
-                            {t("user.view_favourites", "Ver mis favoritos")}
-                          </button>
-                        </div>
-                      </li>
+                     <li className="mb-2">
+  <strong>{t("user.favourites_count", "Favoritos")}:</strong>{" "}
+  {loadingCounts ? "…" : counts.favourites_count}
+  <div className="mt-1">
+    <button
+      type="button"
+      className="btn btn-outline-primary btn-sm"
+      onClick={() => navigate("/favourites")}
+    >
+      <i className="fa fa-heart me-1" />
+      {t("user.view_favourites", "Ver mis favoritos")}
+    </button>
+  </div>
+</li>
 
-                      <li className="mb-2">
-                        <strong>
-                          {t("user.requests_count", "Solicitudes")}:
-                        </strong>{" "}
-                        {Array.isArray(user?.requests)
-                          ? user.requests.length
-                          : 0}
-                        <div className="mt-1">
-                          <button
-                            type="button"
-                            className="btn btn-outline-success btn-sm"
-                            onClick={() => navigate("/myrequests")}
-                          >
-                            <i className="fa fa-envelope-open me-1" />
-                            {t("user.view_requests", "Ver mis solicitudes")}
-                          </button>
-                        </div>
-                      </li>
+<li className="mb-2">
+  <strong>{t("user.requests_count", "Solicitudes")}:</strong>{" "}
+  {loadingCounts ? "…" : counts.requests_count}
+  {/* Opcional: desglose por estado */}
+  {counts.requests_breakdown && (
+    <div className="mt-2">
+      {Object.entries(counts.requests_breakdown).map(([status, n]) => (
+        <span key={status} className="badge bg-light text-dark me-2">
+          {status}: {n}
+        </span>
+      ))}
+    </div>
+  )}
+  <div className="mt-1">
+    <button
+      type="button"
+      className="btn btn-outline-success btn-sm"
+      onClick={() => navigate("/myrequests")}
+    >
+      <i className="fa fa-envelope-open me-1" />
+      {t("user.view_requests", "Ver mis solicitudes")}
+    </button>
+  </div>
+</li>
+
                     </ul>
                   </div>
                 </div>
