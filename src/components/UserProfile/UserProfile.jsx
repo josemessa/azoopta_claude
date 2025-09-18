@@ -1,30 +1,29 @@
 // components/UserProfile/EditUserProfile.jsx
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { Formik, Form, Field } from "formik";
 import { loginSuccess } from "../../redux/slices/authSlice";
 import { useAuthFetchJSON } from "../../customHooks/useAuthFetchJSON";
 import { useToast } from "../../customHooks/useToast";
-import defaultAvatar from "../../assets/logo-noname.png"; // cámbialo por tu avatar por defecto
+import defaultAvatar from "../../assets/logo-noname.png";
 import Loader from "../../common/Loader";
+import { useNavigate } from "react-router-dom";
 
 const API = import.meta.env.VITE_API_URL;
 
-// Helpers
+// Helper para coger el valor de varias keys posibles
 const pickAny = (obj, ...keys) =>
-  keys.reduce(
-    (acc, k) => (acc !== undefined && acc !== null ? acc : obj?.[k]),
-    undefined
-  );
+  keys.reduce((acc, k) => (acc !== undefined && acc !== null ? acc : obj?.[k]), undefined);
 
 const EditUserProfile = ({ userFromProps }) => {
   const showToast = useToast();
   const fetchJSON = useAuthFetchJSON(showToast);
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
-  // Si te llega por Redux:
+  // Si viene desde Redux
   const { userData: authUser } = useSelector((s) => s.auth || {});
   const user = userFromProps || authUser;
 
@@ -35,7 +34,6 @@ const EditUserProfile = ({ userFromProps }) => {
 
   useEffect(() => {
     if (!user) return;
-    // Si tu backend guarda la URL del avatar en user.avatar
     const url = user?.avatar
       ? user.avatar.startsWith("http")
         ? user.avatar
@@ -54,7 +52,7 @@ const EditUserProfile = ({ userFromProps }) => {
     );
   }
 
-  // Campos del usuario
+  // Campos visibles/editables
   const fields = [
     { name: "firstName", label: t("user.firstName", "Nombre") },
     { name: "lastName", label: t("user.lastName", "Apellidos") },
@@ -65,7 +63,6 @@ const EditUserProfile = ({ userFromProps }) => {
     { name: "city", label: t("user.city", "Ciudad") },
     { name: "province", label: t("user.province", "Provincia") },
     { name: "country", label: t("user.country", "País") },
-    // Contraseña NUEVA opcional (jamás mostrar la hash actual)
   ];
 
   const initialValues = {
@@ -78,15 +75,12 @@ const EditUserProfile = ({ userFromProps }) => {
     city: user?.city || "",
     province: user?.province || "",
     country: user?.country || "ES",
-    newPassword: "",
   };
 
   const validate = (values) => {
     const errors = {};
-    if (!values.firstName?.trim())
-      errors.firstName = t("errors.required", "Campo requerido");
-    if (!values.lastName?.trim())
-      errors.lastName = t("errors.required", "Campo requerido");
+    if (!values.firstName?.trim()) errors.firstName = t("errors.required", "Campo requerido");
+    if (!values.lastName?.trim()) errors.lastName = t("errors.required", "Campo requerido");
 
     if (!values.email?.trim()) {
       errors.email = t("errors.required", "Campo requerido");
@@ -95,20 +89,12 @@ const EditUserProfile = ({ userFromProps }) => {
     }
 
     if (values.postalCode && !/^\d{5}$/.test(values.postalCode)) {
-      errors.postalCode = t(
-        "register.errors.invalid_postal",
-        "Código postal inválido"
-      );
-    }
-
-    if (values.newPassword && values.newPassword.length < 6) {
-      errors.newPassword = t("errors.min_length", "Mínimo 6 caracteres");
+      errors.postalCode = t("register.errors.invalid_postal", "Código postal inválido");
     }
 
     return errors;
   };
 
-  // Estilo tarjeta
   const cardStyle = "card border-0 shadow-modern rounded-4 overflow-hidden";
 
   return (
@@ -132,36 +118,26 @@ const EditUserProfile = ({ userFromProps }) => {
           </button>
         )}
       </div>
+
       <Formik
         enableReinitialize
         initialValues={initialValues}
         validate={validate}
         onSubmit={async (values, { setSubmitting, resetForm }) => {
           try {
-            // 1) Si hay avatar nuevo, súbelo primero (FormData)
+            // 1) Subida de avatar (si hay nuevo)
             let avatarPath = null;
             if (avatar) {
               const fd = new FormData();
               fd.append("file", avatar);
-              // Ajusta esta URL a tu backend:
-              // p.ej. POST /users/:id/avatar  => devuelve { path: "/uploads/avatars/xxx.png" }
-              const up = await fetch(`${API}/users/${user._id}/avatar`, {
+              const upRes = await fetchJSON(`${API}/user/${user._id}/avatar`, {
                 method: "POST",
-                headers: {
-                  Authorization: `Bearer ${
-                    localStorage.getItem("token") || ""
-                  }`,
-                },
                 body: fd,
               });
-              const upRes = await up.json();
-              if (!up.ok) {
-                throw new Error(upRes?.message || "No se pudo subir el avatar");
-              }
               avatarPath = upRes?.path || upRes?.url || null;
             }
 
-            // 2) Payload de actualización (JSON)
+            // 2) Payload de actualización
             const payload = {
               firstName: values.firstName,
               lastName: values.lastName,
@@ -172,12 +148,10 @@ const EditUserProfile = ({ userFromProps }) => {
               city: values.city,
               province: values.province,
               country: values.country,
-              ...(values.newPassword ? { password: values.newPassword } : {}), // solo si cambia
               ...(avatarPath ? { avatar: avatarPath } : {}),
             };
 
-            // Ajusta esta URL a tu backend:
-            const res = await fetchJSON(`${API}/users/update/${user._id}`, {
+            const res = await fetchJSON(`${API}/user/update/${user._id}`, {
               method: "PUT",
               body: payload,
             });
@@ -187,40 +161,33 @@ const EditUserProfile = ({ userFromProps }) => {
             if (newToken) localStorage.setItem("token", newToken);
 
             if (res?.data) {
-              // Actualiza Redux (si manejas el user dentro de auth)
               localStorage.setItem("authData", JSON.stringify(res.data));
               dispatch(
                 loginSuccess({
-                  entity: res.data, // o { user: res.data } según tu slice
+                  entity: res.data,
                   token: newToken,
                 })
               );
             }
 
             setIsEditing(false);
-            setSuccessMessage(
-              t("profile.saved_ok", "Cambios guardados correctamente.")
-            );
+            setSuccessMessage(t("profile.saved_ok", "Cambios guardados correctamente."));
             setTimeout(() => setSuccessMessage(""), 1500);
             setAvatar(null);
             if (avatarPath)
               setPreview(
-                avatarPath.startsWith("http")
-                  ? avatarPath
-                  : `${API}${avatarPath}`
+                avatarPath.startsWith("http") ? avatarPath : `${API}${avatarPath}`
               );
-            resetForm({ values: { ...values, newPassword: "" } });
+            resetForm({ values });
           } catch (err) {
             console.error(err);
-            alert(
-              t("profile.save_error", "Hubo un error al guardar los datos.")
-            );
+            alert(t("profile.save_error", "Hubo un error al guardar los datos."));
           } finally {
             setSubmitting(false);
           }
         }}
       >
-        {({ values, errors, touched, isSubmitting, resetForm }) => (
+        {({ values, errors, touched, isSubmitting }) => (
           <Form>
             <div className="row g-4">
               {/* IZQUIERDA: Avatar + Datos */}
@@ -228,10 +195,7 @@ const EditUserProfile = ({ userFromProps }) => {
                 <div className={`${cardStyle}`}>
                   <div className="card-body p-3 p-md-4">
                     {successMessage && (
-                      <div
-                        className="alert alert-success modern-alert"
-                        role="alert"
-                      >
+                      <div className="alert alert-success modern-alert" role="alert">
                         {successMessage}
                       </div>
                     )}
@@ -342,9 +306,7 @@ const EditUserProfile = ({ userFromProps }) => {
                             <div
                               key={field.name}
                               className={`col-12 ${
-                                ["street", "newPassword"].includes(field.name)
-                                  ? ""
-                                  : "col-sm-6"
+                                field.name === "street" ? "" : "col-sm-6"
                               }`}
                             >
                               <label className="form-label small text-muted mb-1">
@@ -363,9 +325,7 @@ const EditUserProfile = ({ userFromProps }) => {
                                 />
                               ) : (
                                 <div className="read-cell">
-                                  {field.name === "newPassword"
-                                    ? "••••••"
-                                    : values[field.name] || "-"}
+                                  {values[field.name] || "-"}
                                 </div>
                               )}
 
@@ -418,7 +378,7 @@ const EditUserProfile = ({ userFromProps }) => {
                 </div>
               </div>
 
-              {/* DERECHA: Info de registro (solo lectura) */}
+              {/* DERECHA: Info de registro */}
               <div className="col-12 col-lg-4">
                 <div className={`${cardStyle} h-100`}>
                   <div className="card-body p-3 p-md-4">
@@ -427,12 +387,7 @@ const EditUserProfile = ({ userFromProps }) => {
                       {t("user.meta", "Información de la cuenta")}
                     </h5>
                     <ul className="list-unstyled small m-0">
-                      <li className="mb-2">
-                        <strong>{t("user.role", "Rol")}:</strong>{" "}
-                        <span className="badge bg-secondary">
-                          {user?.role || "user"}
-                        </span>
-                      </li>
+                      
                       <li className="mb-2">
                         <strong>{t("user.registeredAt", "Registrado")}:</strong>{" "}
                         {user?.registeredAt
@@ -472,7 +427,7 @@ const EditUserProfile = ({ userFromProps }) => {
                           <button
                             type="button"
                             className="btn btn-outline-success btn-sm"
-                            onClick={() => navigate("/requests")}
+                            onClick={() => navigate("/myrequests")}
                           >
                             <i className="fa fa-envelope-open me-1" />
                             {t("user.view_requests", "Ver mis solicitudes")}
