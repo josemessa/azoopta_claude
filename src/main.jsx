@@ -10,7 +10,7 @@ import "./styles/custom.scss";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import "flag-icon-css/css/flag-icons.min.css";
-import ToastHost from "../common/ToastHost.jsx";
+import ToastHost from "../src/common/ToastHost.jsx";
 import InstallBanner from './InstallBanner'
 import './pwa-banner.css'
 if ("serviceWorker" in navigator) {
