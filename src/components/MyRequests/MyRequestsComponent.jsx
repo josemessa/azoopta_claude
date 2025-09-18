@@ -1,268 +1,390 @@
-import React, { useEffect, useState } from "react";
-import {
-  Form,
-  Card,
-  Button,
-  Pagination,
-  Badge,
-  ButtonGroup,
-  ToggleButton,
-  Row,
-  Col,
-} from "react-bootstrap";
+import React, { useState, useEffect, useMemo } from "react";
+import { Button, Modal, Form, Badge, Row, Col } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation } from "react-router-dom";
-import { BsGrid3X3GapFill, BsListUl } from "react-icons/bs";
-import { useSelector } from "react-redux";
 import notfound from "../../assets/notfound.png";
 import { useAuthFetchJSON } from "../../customHooks/useAuthFetchJSON";
-import { useToast } from "../../customHooks/useToast";
-import FavIcon from "../../common/FavIcon";
 import Loader from "../../common/Loader";
 
 const API = import.meta.env.VITE_API_URL;
 
-// Estados del modelo
-const STATUS = Object.freeze({
-  DRAFT: 0,
-  AVAILABLE: 1,
-  RESERVED: 2,
-  ADOPTED: 3,
-  MEDICAL: 4,
-});
+/* ------------------------------ helpers ------------------------------ */
+const petImg = (img) =>
+  !img
+    ? "https://via.placeholder.com/120x80?text=AZOOPTA"
+    : /^https?:\/\//i.test(img)
+    ? img
+    : `${API}/uploads/animals/${img}`;
 
-// Helpers
-const labelByLang = (obj, lang) =>
-  lang === "en"
-    ? obj?.name_en || obj?.name_es || "Desconocido"
-    : obj?.name_es || obj?.name_en || "Unknown";
-
-const fmtYears = (n, lang = "es") => {
-  if (n == null) return "";
-  const v = Number(n);
-  return lang === "en"
-    ? v === 1
-      ? `${v} year`
-      : `${v} years`
-    : v === 1
-    ? `${v} año`
-    : `${v} años`;
+const logoUrl = (logo) => {
+  if (!logo) return "/images/no-logo.png";
+  if (/^https?:\/\//i.test(logo)) return logo;
+  return `${API}${logo.startsWith("/") ? "" : "/"}${logo}`;
 };
 
-const cap1 = (s, locale = "es-ES") => {
-  if (!s) return "";
-  const str = String(s).trim();
-  return str.charAt(0).toLocaleUpperCase(locale) + str.slice(1);
+const labelFrom = (obj, lang = "es") => {
+  if (!obj) return "-";
+  if (typeof obj === "string") return obj; // si es ID, luego lo resolvemos con speciesMap
+  if (lang?.startsWith("en")) return obj.name_en || obj.name_es || "-";
+  return obj.name_es || obj.name_en || "-";
 };
 
-const MyRequests = () => {
-  const showToast = useToast();
-  const fetchJSON = useAuthFetchJSON(showToast);
-  const { t } = useTranslation();
-  const location = useLocation();
-  const lang = useSelector((state) => state.language.lang);
-
-  // responsive: grid en móvil siempre
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== "undefined"
-      ? window.matchMedia("(max-width: 767.98px)").matches
-      : false
+// extrae el _id de especie desde distintas formas
+const getSpeciesIdFromPet = (pet) =>
+  String(
+    pet?.species_id?._id ??
+      pet?.species?._id ??
+      pet?.species_id ??
+      pet?.speciesId ??
+      pet?.type_id ??
+      ""
   );
-  const [view, setView] = useState("list");
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mql = window.matchMedia("(max-width: 767.98px)");
-    const onChange = (e) => setIsMobile(e.matches);
-    if (mql.addEventListener) mql.addEventListener("change", onChange);
-    else mql.addListener(onChange);
-    return () => {
-      if (mql.removeEventListener) mql.removeEventListener("change", onChange);
-      else mql.removeListener(onChange);
-    };
-  }, []);
-  const effectiveView = isMobile ? "grid" : view;
 
-  // Datos y filtros
-  const [requests, setRequests] = useState([]);
-  const [speciesOpts, setSpeciesOpts] = useState([]);
+/* ----------------------------- component ----------------------------- */
+const MyRequests = () => {
+  const fetchJSON = useAuthFetchJSON();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language || "es";
+
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
+  const [requests, setRequests] = useState([]);
 
-  const [filtros, setFiltros] = useState({
-    status: "",
-    species: "",
-  });
+  // catálogo de especies para mostrar NOMBRES (no IDs)
+  const [speciesCat, setSpeciesCat] = useState([]);
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const itemsPerPage = 10;
+  // filtros
+  const [filterStatus, setFilterStatus] = useState("");
+  const [filterSpecies, setFilterSpecies] = useState("all");
+  const [sortBy, setSortBy] = useState("NEWEST");
 
-  // carga species
+  // móvil: colapsables por id
+  const [expandedMob, setExpandedMob] = useState({});
+
+  // modal opcional
+  const [showModal, setShowModal] = useState(false);
+  const [selectedShelter, setSelectedShelter] = useState(null);
+
+  // cargar catálogo de especies (para pintar nombres)
   useEffect(() => {
     (async () => {
       try {
         const res = await fetchJSON(`${API}/species?active=true`);
         const data = Array.isArray(res) ? res : res?.data || [];
-        setSpeciesOpts(data);
+        setSpeciesCat(data);
       } catch (e) {
         console.error("Error cargando species:", e);
+        setSpeciesCat([]);
       }
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const buildQuery = () => {
-    const params = new URLSearchParams();
-    if (filtros.status) params.append("status", filtros.status);
-    if (filtros.species) params.append("species_id", filtros.species);
-    params.append("page", currentPage);
-    params.append("limit", itemsPerPage);
-    return params.toString();
-  };
+  // map id -> nombre por idioma
+  const speciesMap = useMemo(() => {
+    const map = new Map();
+    for (const s of speciesCat) {
+      const id = String(s?._id || "");
+      if (!id) continue;
+      map.set(id, labelFrom(s, lang));
+    }
+    return map;
+  }, [speciesCat, lang]);
 
-  // carga solicitudes
+  // opciones del selector (desde catálogo)
+  const speciesOptions = useMemo(() => {
+    return (speciesCat || [])
+      .filter((s) => s?._id)
+      .map((s) => ({ value: String(s._id), label: labelFrom(s, lang) }));
+  }, [speciesCat, lang]);
+
+  // cargar solicitudes
   useEffect(() => {
+    let cancel = false;
     (async () => {
       try {
         setLoading(true);
-        const qs = buildQuery();
-        const res = await fetchJSON(`${API}/adoptions/myrequests?${qs}`);
-        const data = res.data || res;
-        setRequests(data);
-        setTotalPages(res.pagination?.pages || 1);
         setErr("");
+        const res = await fetchJSON(`${API}/adoptions/myrequests`);
+        if (!cancel) setRequests(res?.data || []);
       } catch (e) {
         console.error(e);
-        setErr("No se pudieron cargar las solicitudes");
+        if (!cancel) setErr(t("requests.load_error", "Error cargando solicitudes"));
       } finally {
-        setLoading(false);
+        if (!cancel) setLoading(false);
       }
     })();
-  }, [filtros, currentPage]);
+    return () => { cancel = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [t]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFiltros((prev) => ({ ...prev, [name]: value }));
-    setCurrentPage(1);
+  // nombre de especie a mostrar para una request
+  const speciesNameOfRequest = (r) => {
+    const pet = r?.pet;
+    const id = getSpeciesIdFromPet(pet);
+    if (id && speciesMap.has(id)) return speciesMap.get(id);
+    // fallback si la request trae objeto en línea
+    return (
+      labelFrom(pet?.species, lang) ||
+      labelFrom(pet?.species_id, lang) ||
+      pet?.type ||
+      "-"
+    );
   };
 
-  const firstImageUrl = (animal) => {
-    const first = animal.images?.[0];
-    if (!first) return "https://via.placeholder.com/300x200?text=AZOOPTA";
-    if (/^https?:\/\//i.test(first)) return first;
-    return `${API}/uploads/animals/${first}`;
-  };
+  // Aplicar filtros/orden (cliente)
+  const filtered = useMemo(() => {
+    let list = Array.isArray(requests) ? [...requests] : [];
+
+    if (filterStatus) {
+      list = list.filter(
+        (r) => String(r.status || "").toLowerCase() === filterStatus.toLowerCase()
+      );
+    }
+
+    if (filterSpecies !== "all") {
+      list = list.filter((r) => getSpeciesIdFromPet(r?.pet) === filterSpecies);
+    }
+
+    list.sort((a, b) => {
+      const da = +new Date(a.createdAt);
+      const db = +new Date(b.createdAt);
+      return sortBy === "OLDEST" ? da - db : db - da;
+    });
+    return list;
+  }, [requests, filterStatus, filterSpecies, sortBy]);
+
+  if (loading) return <Loader show={true} text={t("loading", "Cargando…")} />;
+  if (err) return <div className="alert alert-danger mt-3">{err}</div>;
 
   return (
-    <div className="container-fluid px-0 p-xl-2">
-      {/* filtros */}
-      <div className="bg-primary text-white border rounded-3 p-3">
-        <Row className="g-2 align-items-end">
-          <Col xs={6} md={3}>
-            <Form.Label className="mb-1">{t("filters.status")}</Form.Label>
-            <Form.Select
-              name="status"
-              value={filtros.status}
-              onChange={handleChange}
-            >
-              <option value="">{t("filters.all")}</option>
-              <option value="attended">Attended</option>
-              <option value="viewed">Viewed</option>
-              <option value="pending">Pending</option>
-            </Form.Select>
-          </Col>
-          <Col xs={6} md={3}>
-            <Form.Label className="mb-1">{t("filters.type")}</Form.Label>
-            <Form.Select
-              name="species"
-              value={filtros.species}
-              onChange={handleChange}
-            >
-              <option value="">{t("filters.all")}</option>
-              {speciesOpts.map((s) => (
-                <option key={s._id} value={s._id}>
-                  {labelByLang(s, lang)}
-                </option>
-              ))}
-            </Form.Select>
-          </Col>
-        </Row>
+    <div className="py-4">
+      <h2 className="page-title text-center mb-3">
+        {t("requests.my_requests", "Mis solicitudes de adopción")}
+      </h2>
+
+      {/* Filtros */}
+      <div className="d-flex flex-wrap gap-2 mb-3 justify-content-center">
+        <Form.Select
+          value={filterStatus}
+          onChange={(e) => setFilterStatus(e.target.value)}
+          className="w-auto"
+        >
+          <option value="">{t("filters.all_status", "Todos los estados")}</option>
+          <option value="new">{t("request.status.new", "Nuevos")}</option>
+          <option value="viewed">{t("request.status.viewed", "Vistos")}</option>
+          <option value="in_progress">{t("request.status.in_progress", "En proceso")}</option>
+          <option value="attended">{t("request.status.attended", "Atendidos")}</option>
+          <option value="rejected">{t("request.status.rejected", "Rechazados")}</option>
+        </Form.Select>
+
+        <Form.Select
+          value={filterSpecies}
+          onChange={(e) => setFilterSpecies(e.target.value)}
+          className="w-auto"
+        >
+          <option value="all">{t("filters.all_types", "Todos los tipos")}</option>
+          {speciesOptions.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </Form.Select>
+
+        <Form.Select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+          className="w-auto"
+        >
+          <option value="NEWEST">{t("filters.date_desc", "Más recientes")}</option>
+          <option value="OLDEST">{t("filters.date_asc", "Más antiguos")}</option>
+        </Form.Select>
       </div>
 
-      {/* resultados */}
-      <div className="row g-3 mt-3">
-        {loading ? (
-          <Loader show={true} logo="/icon512.png" text={t("profile.loading")} />
-        ) : err ? (
-          <div className="alert alert-danger">{err}</div>
-        ) : requests.length === 0 ? (
-          <div className="col-12 text-center py-5">
-            <img src={notfound} alt="No results" className="mb-3" />
-            <h5 className="text-muted">{t("filters.noResults")}</h5>
-          </div>
-        ) : effectiveView === "list" ? (
-          requests.map((req) => (
-            <div key={req._id} className="col-12">
-              <div className="list-group-item py-3 border rounded-3 shadow-sm">
+      {/* Lista */}
+      {filtered.length === 0 ? (
+        <div className="text-center text-muted py-5">
+          <img src={notfound} alt="No requests" className="mb-3" width={160} />
+          <h5>{t("requests.none", "Aún no has enviado solicitudes.")}</h5>
+        </div>
+      ) : (
+        <div className="list-group">
+          {filtered.map((r) => {
+            const id = r._id;
+            const mobOpen = !!expandedMob[id];
+            const speciesName = speciesNameOfRequest(r);
+
+            return (
+              <div
+                key={id}
+                className="list-group-item py-2 px-2"
+                style={{ borderRadius: 12, marginBottom: 10 }}
+              >
                 <Row className="g-3 align-items-center">
-                  <Col md="auto">
+                  {/* Foto mascota */}
+                  <Col xs="auto">
                     <img
-                      src={firstImageUrl(req.animal_id)}
-                      alt={req.animal_id?.name}
+                      src={petImg(r.pet?.images?.[0])}
+                      alt={r.pet?.name || "pet"}
                       style={{
-                        width: 100,
-                        height: 70,
+                        width: 88,
+                        height: 66,
                         objectFit: "cover",
-                        borderRadius: 8,
+                        borderRadius: 10,
                       }}
                     />
                   </Col>
-                  <Col>
-                    <h5 className="mb-1">{req.animal_id?.name}</h5>
-                    <div className="text-muted small">
-                      {req.message || "-"}
+
+                  {/* Centro */}
+                  <Col className="min-w-0">
+                    <div className="d-flex align-items-center gap-2 flex-wrap">
+                      <h6 className="mb-0 text-truncate" title={r.pet?.name || ""}>
+                        {r.pet?.name || t("pet.unknown", "Mascota")}
+                      </h6>
+                      <small className="text-muted">
+                        <i className="fa-regular fa-calendar-days me-1" />
+                        {new Date(r.createdAt).toLocaleString()}
+                      </small>
+
+                      {speciesName && speciesName !== "-" && (
+                        <Badge bg="secondary" className="ms-1">
+                          {speciesName}
+                        </Badge>
+                      )}
+                    </div>
+                    {r.applicant?.message && (
+                      <div
+                        className="text-muted small text-truncate"
+                        title={r.applicant.message}
+                        style={{ maxWidth: 640 }}
+                      >
+                        {r.applicant.message}
+                      </div>
+                    )}
+                  </Col>
+
+                  {/* Estado */}
+                  <Col xs="auto" className="text-md-end">
+                    <Badge bg="info" className="text-uppercase">
+                      {t(`request.status.${r.status}`, r.status)}
+                    </Badge>
+                  </Col>
+
+                  {/* Refugio (desktop) */}
+                  <Col
+                    md={4}
+                    className="d-none d-md-flex align-items-center justify-content-end gap-2"
+                  >
+                    {r.shelter?.logo && (
+                      <img
+                        src={logoUrl(r.shelter.logo)}
+                        alt="logo"
+                        style={{
+                          height: 80,
+                          width: 80,
+                          objectFit: "contain",
+                          borderRadius: "50%",
+                          background: "#fff",
+                          flexShrink: 0,
+                        }}
+                      />
+                    )}
+                    <div className="small text-muted text-end">
+                      <div className="fw-semibold text-dark">
+                        {r.shelter?.name || "-"}
+                      </div>
+                      <div className="text-truncate">
+                        <a href={`mailto:${r.shelter?.email || ""}`}>
+                          {r.shelter?.email || "-"}
+                        </a>
+                      </div>
+                      <div className="text-truncate">
+                        <a href={`tel:${r.shelter?.phone || ""}`}>
+                          {r.shelter?.phone || "-"}
+                        </a>
+                        {" · "}
+                        {r.shelter?.city || "-"}, {r.shelter?.province || "-"}
+                      </div>
                     </div>
                   </Col>
-                  <Col md="auto">
-                    <Badge bg="info">{req.status}</Badge>
+
+                  {/* Botón móvil para ver refugio */}
+                  <Col xs="auto" className="d-md-none ms-auto">
+                    <Button
+                      size="sm"
+                      variant="outline-primary"
+                      onClick={() =>
+                        setExpandedMob((p) => ({ ...p, [id]: !p[id] }))
+                      }
+                    >
+                      {mobOpen
+                        ? t("shelter.hide_details", "Ocultar refugio")
+                        : t("shelter.show_details", "Ver refugio")}
+                    </Button>
                   </Col>
                 </Row>
-              </div>
-            </div>
-          ))
-        ) : (
-          requests.map((req) => (
-            <div key={req._id} className="col-6 col-md-4 col-lg-3">
-              <Card>
-                <Card.Img
-                  variant="top"
-                  src={firstImageUrl(req.animal_id)}
-                  style={{ height: 160, objectFit: "cover" }}
-                />
-                <Card.Body>
-                  <Card.Title>{req.animal_id?.name}</Card.Title>
-                  <Card.Text>{req.message || "-"}</Card.Text>
-                  <Badge bg="info">{req.status}</Badge>
-                </Card.Body>
-              </Card>
-            </div>
-          ))
-        )}
-      </div>
 
-      {/* paginación */}
-      {!loading && totalPages > 1 && (
-        <Pagination className="justify-content-center mt-4">
-          {[...Array(totalPages)].map((_, idx) => (
-            <Pagination.Item
-              key={idx}
-              active={idx + 1 === currentPage}
-              onClick={() => setCurrentPage(idx + 1)}
-            >
-              {idx + 1}
-            </Pagination.Item>
-          ))}
-        </Pagination>
+                {/* Refugio móvil colapsable */}
+                {mobOpen && (
+                  <div className="d-md-none mt-2 pt-2 border-top">
+                    <div className="d-flex align-items-center gap-2">
+                      {r.shelter?.logo && (
+                        <img
+                          src={logoUrl(r.shelter.logo)}
+                          alt="logo"
+                          style={{
+                            height: 80,
+                            width: 80,
+                            objectFit: "contain",
+                            borderRadius: "50%",
+                            background: "#fff",
+                          }}
+                        />
+                      )}
+                      <div className="small">
+                        <div className="fw-semibold">{r.shelter?.name || "-"}</div>
+                        <div>
+                          <strong>{t("shelter.email", "Email")}:</strong>{" "}
+                          <a href={`mailto:${r.shelter?.email || ""}`}>
+                            {r.shelter?.email || "-"}
+                          </a>
+                        </div>
+                        <div>
+                          <strong>{t("shelter.phone", "Teléfono")}:</strong>{" "}
+                          <a href={`tel:${r.shelter?.phone || ""}`}>
+                            {r.shelter?.phone || "-"}
+                          </a>
+                        </div>
+                        <div>
+                          <strong>{t("shelter.city", "Ciudad")}:</strong>{" "}
+                          {r.shelter?.city || "-"} ·{" "}
+                          <strong>{t("shelter.province", "Provincia")}:</strong>{" "}
+                          {r.shelter?.province || "-"}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
       )}
+
+      {/* Modal opcional */}
+      <Modal show={showModal} onHide={() => setShowModal(false)} centered>
+        <Modal.Header closeButton>
+          <Modal.Title className="d-flex align-items-center gap-2">
+            {selectedShelter?.logo && (
+              <img
+                src={logoUrl(selectedShelter.logo)}
+                alt="logo"
+                style={{ height: 32, width: 32, objectFit: "contain", borderRadius: "50%" }}
+              />
+            )}
+            {selectedShelter?.name}
+          </Modal.Title>
+        </Modal.Header>
+      </Modal>
     </div>
   );
 };
