@@ -1,28 +1,39 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { VitePWA } from "vite-plugin-pwa";
+// vite.config.js
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: "autoUpdate",
-      injectRegister: "auto",
-      devOptions: { enabled: false },         // ⬅️ clave
+      // Usaremos TU service worker y TU manifest externo
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.js',
+      injectRegister: 'auto',
+
+      // 👉 muy importante si usas manifest.webmanifest propio
+      // el plugin NO generará manifest (evita conflictos)
+      manifest: false,
+
+      // sube el límite por si se cuela algo grande (no debería romper)
       workbox: {
-        // No interceptar nada de Vite/HMR
-        navigateFallbackDenylist: [
-          /__vite_ping/,
-          /@vite/,
-          /@react-refresh/,
-          /node_modules/,
-          /src\//,
-        ],
+        maximumFileSizeToCacheInBytes: 50 * 1024 * 1024,
+        // opcional: limita qué entra al precache por patrones
+        // (con injectManifest, lo principal lo controlas desde sw.js)
+        globPatterns: ['**/*.{css,html,ico,png,svg,webp,woff2}'],
       },
     }),
   ],
-  resolve: {
-    // Por si acaso, evita duplicados de React
-    dedupe: ["react", "react-dom", "react-router-dom"],
+  build: {
+    // (Opcional) split básico para evitar un único mega-bundle
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ['react', 'react-dom'],
+        },
+      },
+    },
   },
-});
+})
