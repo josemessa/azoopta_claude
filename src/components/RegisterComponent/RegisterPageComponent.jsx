@@ -10,6 +10,7 @@ import { isValidPhoneNumber } from "react-phone-number-input";
 import AddressSection from "../../common/AddressSection";
 import { GoogleMap, Marker } from "@react-google-maps/api";
 import ReCAPTCHA from "react-google-recaptcha";
+
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 const API = import.meta.env.VITE_API_URL;
 
@@ -25,16 +26,16 @@ const norm = (s = "") =>
   s.toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
 const ES_CP_PROVINCES = {
-  "01": "Álava", "02": "Albacete", "03": "Alicante", "04": "Almería", "05": "Ávila",
-  "06": "Badajoz", "07": "Illes Balears", "08": "Barcelona", "09": "Burgos", "10": "Cáceres",
-  "11": "Cádiz", "12": "Castellón", "13": "Ciudad Real", "14": "Córdoba", "15": "A Coruña",
-  "16": "Cuenca", "17": "Girona", "18": "Granada", "19": "Guadalajara", "20": "Gipuzkoa",
-  "21": "Huelva", "22": "Huesca", "23": "Jaén", "24": "León", "25": "Lleida", "26": "La Rioja",
-  "27": "Lugo", "28": "Madrid", "29": "Málaga", "30": "Murcia", "31": "Navarra", "32": "Ourense",
-  "33": "Asturias", "34": "Palencia", "35": "Las Palmas", "36": "Pontevedra", "37": "Salamanca",
-  "38": "Santa Cruz de Tenerife", "39": "Cantabria", "40": "Segovia", "41": "Sevilla",
-  "42": "Soria", "43": "Tarragona", "44": "Teruel", "45": "Toledo", "46": "València",
-  "47": "Valladolid", "48": "Bizkaia", "49": "Zamora", "50": "Zaragoza", "51": "Ceuta", "52": "Melilla",
+  "01": "Álava","02": "Albacete","03": "Alicante","04": "Almería","05": "Ávila",
+  "06": "Badajoz","07": "Illes Balears","08": "Barcelona","09": "Burgos","10": "Cáceres",
+  "11": "Cádiz","12": "Castellón","13": "Ciudad Real","14": "Córdoba","15": "A Coruña",
+  "16": "Cuenca","17": "Girona","18": "Granada","19": "Guadalajara","20": "Gipuzkoa",
+  "21": "Huelva","22": "Huesca","23": "Jaén","24": "León","25": "Lleida","26": "La Rioja",
+  "27": "Lugo","28": "Madrid","29": "Málaga","30": "Murcia","31": "Navarra","32": "Ourense",
+  "33": "Asturias","34": "Palencia","35": "Las Palmas","36": "Pontevedra","37": "Salamanca",
+  "38": "Santa Cruz de Tenerife","39": "Cantabria","40": "Segovia","41": "Sevilla",
+  "42": "Soria","43": "Tarragona","44": "Teruel","45": "Toledo","46": "València",
+  "47": "Valladolid","48": "Bizkaia","49": "Zamora","50": "Zaragoza","51": "Ceuta","52": "Melilla",
 };
 
 const provinceMatchesPostal = (postalCode, province) => {
@@ -204,7 +205,10 @@ const RegisterPageComponent = () => {
   };
 
   return (
-    <section className="d-flex justify-content-center align-items-center position-relative" style={{ minHeight: "100vh" }}>
+    <section
+      className="d-flex justify-content-center align-items-start position-relative"
+      style={{ minHeight: "100vh", paddingTop: 24 }}
+    >
       <div
         style={{
           backgroundImage: "url('/back.jpg')",
@@ -221,13 +225,19 @@ const RegisterPageComponent = () => {
           zIndex: 1,
         }}
       />
-      <div style={{ zIndex: 2, width: "100%", maxWidth: "960px" }}>
-        <div className="card shadow-sm rounded-4 px-4 py-3" style={{ width: "100%", maxWidth: "960px" }}>
+      <div style={{ zIndex: 2, width: "100%", maxWidth: "760px" }}>
+        <div className="card shadow-sm rounded-4 p-3" style={{ width: "100%", maxWidth: "760px" }}>
           {successMessage ? (
             <div className="alert alert-success text-center">{successMessage}</div>
           ) : (
-            <Formik initialValues={initialValuesForm} validationSchema={registerSchema} validate={validate} onSubmit={onSubmit} autoComplete="off">
-              {({ values, setFieldValue })=> {
+            <Formik
+              initialValues={initialValuesForm}
+              validationSchema={registerSchema}
+              validate={validate}
+              onSubmit={onSubmit}
+              autoComplete="off"
+            >
+              {({ values, setFieldValue }) => {
                 const hasCoords =
                   Number.isFinite(Number(values.latitude)) &&
                   Number.isFinite(Number(values.longitude));
@@ -236,27 +246,27 @@ const RegisterPageComponent = () => {
                   ? { lat: Number(values.latitude), lng: Number(values.longitude) }
                   : { lat: 40.4168, lng: -3.7038 }; // fallback
 
-                const mapContainerStyle = { width: "100%", height: 280, borderRadius: "12px" };
+                const mapContainerStyle = { width: "100%", height: 200, borderRadius: "12px" };
 
                 return (
                   <Form noValidate>
                     {/* Cabecera */}
-                    <div className="text-center mb-3">
+                    <div className="text-center mb-2">
                       <div className="d-flex justify-content-center align-items-center gap-2">
-                        <h2 className="fw-bold mb-0">
+                        <h4 className="fw-bold mb-0">
                           {t("register.welcome")} <span className="text-primary">Azoopta</span>
-                        </h2>
+                        </h4>
                       </div>
                       <small className="text-muted">{t("register.description")}</small>
                     </div>
 
                     {/* Tipo de entidad */}
-                    <div className="row g-2 mb-2">
+                    <div className="row g-1 mb-2">
                       <div className="col-md-4 offset-md-4">
-                        <div className="mt-3 mb-2">
+                        <div className="mt-2 mb-1">
                           <label className="form-label fw-semibold text-uppercase text-primary">{t("register.entity_data")}</label>
                         </div>
-                        <Field name="destination" as="select" className="form-select">
+                        <Field name="destination" as="select" className="form-select form-select-sm">
                           <option value="">{t("register.select")}</option>
                           <option value="association">{t("register.options.association")}</option>
                           <option value="foundation">{t("register.options.foundation")}</option>
@@ -268,23 +278,23 @@ const RegisterPageComponent = () => {
                     </div>
 
                     {/* Datos de la entidad */}
-                    <div className="row g-2 mb-2">
+                    <div className="row g-1 mb-2">
                       <div className="col-md-8">
                         <label className="form-label">{t("register.entity_name")}</label>
-                        <Field name="companyName" type="text" className="form-control" />
+                        <Field name="companyName" type="text" className="form-control form-control-sm" />
                         <ErrorMessage name="companyName" component={ErrorComponent} />
                       </div>
                       <div className="col-md-4">
                         <label className="form-label">{t("register.social_reason")}</label>
-                        <Field name="socialReason" type="text" className="form-control" />
+                        <Field name="socialReason" type="text" className="form-control form-control-sm" />
                         <ErrorMessage name="socialReason" component={ErrorComponent} />
                       </div>
                     </div>
 
-                    <div className="row g-2 mb-2">
+                    <div className="row g-1 mb-2">
                       <div className="col-md-4">
                         <label className="form-label">{t("register.cif")}</label>
-                        <Field name="cif" type="text" className="form-control" />
+                        <Field name="cif" type="text" className="form-control form-control-sm" />
                         <ErrorMessage name="cif" component={ErrorComponent} />
                       </div>
                       <div className="col-md-4">
@@ -292,7 +302,7 @@ const RegisterPageComponent = () => {
                       </div>
                       <div className="col-md-4">
                         <label className="form-label">{t("register.entity_email")}</label>
-                        <Field name="entityEmail" type="email" className="form-control" />
+                        <Field name="entityEmail" type="email" className="form-control form-control-sm" />
                         <ErrorMessage name="entityEmail" component={ErrorComponent} />
                       </div>
                     </div>
@@ -307,9 +317,9 @@ const RegisterPageComponent = () => {
 
                     {/* Mapa SOLO cuando geocodeStatus === 'ok' */}
                     {geocodeStatus === "ok" && hasCoords && (
-                      <div className="card border-0 shadow-sm rounded-4 mt-3">
-                        <div className="card-body p-3">
-                          <div className="mb-2 fw-semibold">{t("profile.location") || "Ubicación"}</div>
+                      <div className="card border-0 shadow-sm rounded-4 mt-2">
+                        <div className="card-body p-2">
+                          <div className="mb-1 fw-semibold">{t("profile.location") || "Ubicación"}</div>
                           <GoogleMap
                             mapContainerStyle={mapContainerStyle}
                             center={center}
@@ -343,23 +353,23 @@ const RegisterPageComponent = () => {
                     <Field type="hidden" name="placeId" />
 
                     {/* Responsable */}
-                    <div className="mt-3 mb-2">
+                    <div className="mt-2 mb-1">
                       <label className="form-label fw-semibold text-uppercase text-primary">{t("register.manager_data")}</label>
                     </div>
-                    <div className="row g-2 mb-2">
+                    <div className="row g-1 mb-2">
                       <div className="col-md-3">
                         <label className="form-label">{t("register.manager_name")}</label>
-                        <Field name="managerName" type="text" className="form-control" />
+                        <Field name="managerName" type="text" className="form-control form-control-sm" />
                         <ErrorMessage name="managerName" component={ErrorComponent} />
                       </div>
                       <div className="col-md-3">
                         <label className="form-label">{t("register.manager_surname")}</label>
-                        <Field name="managerSurname" type="text" className="form-control" />
+                        <Field name="managerSurname" type="text" className="form-control form-control-sm" />
                         <ErrorMessage name="managerSurname" component={ErrorComponent} />
                       </div>
                       <div className="col-md-3">
                         <label className="form-label">{t("register.manager_email")}</label>
-                        <Field name="managerEmail" type="email" className="form-control" />
+                        <Field name="managerEmail" type="email" className="form-control form-control-sm" />
                         <ErrorMessage name="managerEmail" component={ErrorComponent} />
                       </div>
                       <div className="col-md-3">
@@ -371,29 +381,28 @@ const RegisterPageComponent = () => {
                     <div className="my-2">
                       <PasswordFields />
                     </div>
+
                     {/* reCAPTCHA */}
-                    <div className="my-3 d-flex justify-content-center">
+                    <div className="my-2 d-flex justify-content-center">
                       <ReCAPTCHA
                         sitekey={RECAPTCHA_SITE_KEY}
-                        onChange={(token) => {
-                          // setea el campo de Formik
-                          setFieldValue("recaptchaToken", token || "");
-                        }}
-                        onExpired={() => {
-                          // Si expira, limpia el valor
-                           setFieldValue("recaptchaToken", "");
-                        }}
+                        onChange={(token) => setFieldValue("recaptchaToken", token || "")}
+                        onExpired={() => setFieldValue("recaptchaToken", "")}
                       />
                     </div>
                     <ErrorMessage name="recaptchaToken" component={ErrorComponent} />
 
                     {/* Submit */}
-                    <div className="d-flex justify-content-center align-items-center gap-5">
+                    <div className="d-flex justify-content-center align-items-center gap-4">
                       <button
                         type="submit"
-                        className="btn btn-secondary text-white px-4"
+                        className="btn btn-secondary text-white px-4 py-1"
                         disabled={geocodeStatus !== "ok"}
-                        title={geocodeStatus !== "ok" ? (t("profile.errors.address_not_verified") || "Valida la dirección para continuar") : ""}
+                        title={
+                          geocodeStatus !== "ok"
+                            ? (t("profile.errors.address_not_verified") || "Valida la dirección para continuar")
+                            : ""
+                        }
                       >
                         {t("register.submit")}
                       </button>
