@@ -14,11 +14,12 @@ import InstallBanner from "./InstallBanner";
 import "./pwa-banner.css";
 
 // ---- PWA: sólo en producción ----
+// ---- PWA: sólo en producción ----
 async function setupServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
 
   if (import.meta.env.DEV) {
-    // En dev: desregistrar y limpiar caches para evitar conflictos con HMR
+    // Limpieza en desarrollo
     try {
       const regs = await navigator.serviceWorker.getRegistrations();
       await Promise.all(regs.map(r => r.unregister()));
@@ -32,9 +33,16 @@ async function setupServiceWorker() {
     return;
   }
 
-  
+  // En producción: registrar el SW manual de public/sw.js
+  try {
+    await navigator.serviceWorker.register('/sw.js');
+    console.log('[SW] registrado');
+  } catch (e) {
+    console.warn('[SW] registro fallido:', e);
+  }
 }
 setupServiceWorker();
+
 
 // Modo standalone (añade clase para estilos PWA instalados)
 const isStandalone =
