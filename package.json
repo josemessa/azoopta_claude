@@ -42,6 +42,7 @@
     "router": "^2.2.0",
     "sass": "^1.86.3",
     "sortablejs": "^1.15.6",
+    "vite-plugin-pwa": "^1.0.3",
     "yup": "^1.6.1"
   },
   "devDependencies": {
