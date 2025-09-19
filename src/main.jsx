@@ -32,19 +32,7 @@ async function setupServiceWorker() {
     return;
   }
 
-  // Producción: registrar con el helper del plugin PWA
-  // Requiere vite-plugin-pwa con `injectRegister: 'auto'` o 'script'
-  try {
-    const { registerSW } = await import("virtual:pwa-register");
-    registerSW({
-      immediate: true,               // toma control asap
-      onNeedRefresh() { /* opcional: mostrar toast para recargar */ },
-      onOfflineReady() { /* opcional: avisar listo offline */ },
-    });
-  } catch (e) {
-    // Si no usas vite-plugin-pwa, quita esto y usa la variante manual de abajo.
-    console.warn("[PWA] virtual:pwa-register no disponible:", e);
-  }
+  
 }
 setupServiceWorker();
 
