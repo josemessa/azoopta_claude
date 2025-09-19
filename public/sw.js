@@ -3,17 +3,12 @@ import { precacheAndRoute } from 'workbox-precaching'
 import { registerRoute } from 'workbox-routing'
 import { NetworkFirst, StaleWhileRevalidate, CacheFirst } from 'workbox-strategies'
 
-// ⚡ Esto lo inyecta vite-plugin-pwa en el build
-// Precache solo los assets pequeños (filtra aquí si hace falta)
-precacheAndRoute(self.__WB_MANIFEST, {
-  // Ejemplo: ignorar los mega-bundles de index-xxxx.js
-  // Si quieres ser más agresivo, cambia la regex
-  ignoreURLParametersMatching: [/index-.*\.js$/],
-})
+// ⚡ Vite inyecta aquí los assets válidos (sin los JS gordos)
+precacheAndRoute(self.__WB_MANIFEST)
 
 // --- RUNTIME CACHING ---
 
-// JS runtime (para bundles grandes)
+// JS grandes (chunks)
 registerRoute(
   ({ request }) => request.destination === 'script',
   new NetworkFirst({
@@ -22,7 +17,7 @@ registerRoute(
   })
 )
 
-// CSS runtime
+// CSS
 registerRoute(
   ({ request }) => request.destination === 'style',
   new StaleWhileRevalidate({
@@ -30,20 +25,12 @@ registerRoute(
   })
 )
 
-// Imágenes runtime
+// Imágenes
 registerRoute(
   ({ request }) => request.destination === 'image',
   new CacheFirst({
     cacheName: 'img-runtime',
     matchOptions: { ignoreVary: true },
-    plugins: [
-      {
-        cacheWillUpdate: async ({ response }) => {
-          // Cachea solo respuestas válidas
-          return response && response.status === 200 ? response : null
-        },
-      },
-    ],
   })
 )
 
