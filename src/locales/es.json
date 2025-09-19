@@ -114,7 +114,8 @@
       "invalid_cif": "Formato inválido. Ej: B12345678",
       "invalid_postal": "Código postal inválido",
       "max_chars": "Máximo 60 caracteres",
-      "phone_format": "Introduce un número de teléfono válido de España"
+      "phone_format": "Introduce un número de teléfono válido de España",
+      "captcha": "Por favor, confirma que no eres un robot marcando el captcha."
     }
   },
   "logout": {
@@ -449,7 +450,8 @@
       "full_name": "Indica tu nombre completo",
       "email": "Email no válido",
       "phone": "Indica un teléfono de contacto",
-      "agree": "Debes aceptar la política de privacidad"
+      "agree": "Debes aceptar la política de privacidad",
+      "captcha": "Por favor, confirma que no eres un robot marcando el captcha."
     }
   }
 }

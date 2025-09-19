@@ -9,7 +9,8 @@ import PhoneInputField from "../../common/PhoneInput";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import AddressSection from "../../common/AddressSection";
 import { GoogleMap, Marker } from "@react-google-maps/api";
-
+import ReCAPTCHA from "react-google-recaptcha";
+const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 const API = import.meta.env.VITE_API_URL;
 
 const focusFirstError = (errors) => {
@@ -24,16 +25,16 @@ const norm = (s = "") =>
   s.toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
 const ES_CP_PROVINCES = {
-  "01": "Álava","02": "Albacete","03": "Alicante","04": "Almería","05": "Ávila",
-  "06": "Badajoz","07": "Illes Balears","08": "Barcelona","09": "Burgos","10": "Cáceres",
-  "11": "Cádiz","12": "Castellón","13": "Ciudad Real","14": "Córdoba","15": "A Coruña",
-  "16": "Cuenca","17": "Girona","18": "Granada","19": "Guadalajara","20": "Gipuzkoa",
-  "21": "Huelva","22": "Huesca","23": "Jaén","24": "León","25": "Lleida","26": "La Rioja",
-  "27": "Lugo","28": "Madrid","29": "Málaga","30": "Murcia","31": "Navarra","32": "Ourense",
-  "33": "Asturias","34": "Palencia","35": "Las Palmas","36": "Pontevedra","37": "Salamanca",
-  "38": "Santa Cruz de Tenerife","39": "Cantabria","40": "Segovia","41": "Sevilla",
-  "42": "Soria","43": "Tarragona","44": "Teruel","45": "Toledo","46": "València",
-  "47": "Valladolid","48": "Bizkaia","49": "Zamora","50": "Zaragoza","51": "Ceuta","52": "Melilla",
+  "01": "Álava", "02": "Albacete", "03": "Alicante", "04": "Almería", "05": "Ávila",
+  "06": "Badajoz", "07": "Illes Balears", "08": "Barcelona", "09": "Burgos", "10": "Cáceres",
+  "11": "Cádiz", "12": "Castellón", "13": "Ciudad Real", "14": "Córdoba", "15": "A Coruña",
+  "16": "Cuenca", "17": "Girona", "18": "Granada", "19": "Guadalajara", "20": "Gipuzkoa",
+  "21": "Huelva", "22": "Huesca", "23": "Jaén", "24": "León", "25": "Lleida", "26": "La Rioja",
+  "27": "Lugo", "28": "Madrid", "29": "Málaga", "30": "Murcia", "31": "Navarra", "32": "Ourense",
+  "33": "Asturias", "34": "Palencia", "35": "Las Palmas", "36": "Pontevedra", "37": "Salamanca",
+  "38": "Santa Cruz de Tenerife", "39": "Cantabria", "40": "Segovia", "41": "Sevilla",
+  "42": "Soria", "43": "Tarragona", "44": "Teruel", "45": "Toledo", "46": "València",
+  "47": "Valladolid", "48": "Bizkaia", "49": "Zamora", "50": "Zaragoza", "51": "Ceuta", "52": "Melilla",
 };
 
 const provinceMatchesPostal = (postalCode, province) => {
@@ -78,6 +79,7 @@ const RegisterPageComponent = () => {
     managerSurname: "",
     managerEmail: "",
     managerPhone: "",
+    recaptchaToken: "",
   };
 
   const onSubmit = async (values, { setSubmitting, setErrors }) => {
@@ -122,6 +124,7 @@ const RegisterPageComponent = () => {
         manager_surname: values.managerSurname,
         manager_email: values.managerEmail,
         manager_phone: values.managerPhone,
+        recaptcha_token: values.recaptchaToken,
       };
 
       const response = await fetch(`${API}/entity/register`, {
@@ -161,6 +164,9 @@ const RegisterPageComponent = () => {
     entityPhone: Yup.string()
       .required(t("register.errors.required"))
       .test("valid-phone", t("register.errors.phone_format"), (v) => isValidPhoneNumber(v || "")),
+    recaptchaToken: Yup.string().required(
+      t("register.errors.captcha") || "Por favor, verifica que no eres un robot."
+    ),
     street: Yup.string().required(t("register.errors.required_street")),
     streetNumber: Yup.string().nullable(),
     postalCode: Yup.string().nullable().test("cp", t("register.errors.invalid_postal"), (v) => !v || /^\d{5}$/.test(v)),
@@ -221,7 +227,7 @@ const RegisterPageComponent = () => {
             <div className="alert alert-success text-center">{successMessage}</div>
           ) : (
             <Formik initialValues={initialValuesForm} validationSchema={registerSchema} validate={validate} onSubmit={onSubmit} autoComplete="off">
-              {({ values }) => {
+              {({ values, setFieldValue })=> {
                 const hasCoords =
                   Number.isFinite(Number(values.latitude)) &&
                   Number.isFinite(Number(values.longitude));
@@ -365,6 +371,21 @@ const RegisterPageComponent = () => {
                     <div className="my-2">
                       <PasswordFields />
                     </div>
+                    {/* reCAPTCHA */}
+                    <div className="my-3 d-flex justify-content-center">
+                      <ReCAPTCHA
+                        sitekey={RECAPTCHA_SITE_KEY}
+                        onChange={(token) => {
+                          // setea el campo de Formik
+                          setFieldValue("recaptchaToken", token || "");
+                        }}
+                        onExpired={() => {
+                          // Si expira, limpia el valor
+                           setFieldValue("recaptchaToken", "");
+                        }}
+                      />
+                    </div>
+                    <ErrorMessage name="recaptchaToken" component={ErrorComponent} />
 
                     {/* Submit */}
                     <div className="d-flex justify-content-center align-items-center gap-5">

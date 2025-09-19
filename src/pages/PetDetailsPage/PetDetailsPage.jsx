@@ -17,9 +17,11 @@ import { GoogleMap, Marker, useLoadScript } from "@react-google-maps/api";
 import customMarkerIcon from "../../assets/marker.png";
 import FavIcon from "../../common/FavIcon";
 import Loader from "../../common/Loader";
+import ReCAPTCHA from "react-google-recaptcha";
 
 const API = import.meta.env.VITE_API_URL;
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 
 // === Configuración Google Maps ===
 const mapContainerStyle = { width: "100%", height: "100%" };
@@ -220,6 +222,8 @@ const PetDetails = () => {
   const [adoptErrors, setAdoptErrors] = useState({});
   const [adoptGeneralError, setAdoptGeneralError] = useState("");
   const [adoptSuccess, setAdoptSuccess] = useState("");
+  const [recaptchaToken, setRecaptchaToken] = useState("");
+  const [captchaError, setCaptchaError] = useState("");
   const [adoptStats, setAdoptStats] = useState({
     total: null,
     byStatus: null,
@@ -260,9 +264,9 @@ const PetDetails = () => {
 
         const extraRoleHeaders = isEntity
           ? {
-              "x-client-role": "entity",
-              "x-shelter-id": String(userShelterId || ""),
-            }
+            "x-client-role": "entity",
+            "x-shelter-id": String(userShelterId || ""),
+          }
           : {};
 
         const url = `${API}/animals/${id}${isEntity ? "?as=entity" : ""}`;
@@ -397,6 +401,8 @@ const PetDetails = () => {
     setAdoptErrors({});
     setAdoptGeneralError("");
     setAdoptSuccess("");
+    setRecaptchaToken("");
+    setCaptchaError("");
     setShowAdoptModal(true);
   };
 
@@ -406,6 +412,8 @@ const PetDetails = () => {
     setAdoptErrors({});
     setAdoptGeneralError("");
     setAdoptSuccess("");
+    setRecaptchaToken("");
+    setCaptchaError("");
   };
 
   const validateAdopt = (f) => {
@@ -429,6 +437,14 @@ const PetDetails = () => {
     setAdoptGeneralError("");
     setAdoptSuccess("");
     if (Object.keys(errs).length) return;
+    if (!isAuthenticated) {
+      if (!recaptchaToken) {
+        setCaptchaError(t("adopt.errors.captcha") || "Por favor, marca el CAPTCHA.");
+        return;
+      }
+      setCaptchaError("");
+    }
+
 
     try {
       setSending(true);
@@ -440,7 +456,8 @@ const PetDetails = () => {
         phone: adoptForm.phone,
         message: adoptForm.message,
         lang,
-        agree: adoptForm.agree, // 👈 OBLIGATORIO para tu backend
+        agree: adoptForm.agree,
+        recaptcha_token: isAuthenticated ? undefined : recaptchaToken, // solo si no está logueado // 👈 OBLIGATORIO para tu backend
       };
 
       const res = await fetch(`${API}/adoptions/requests`, {
@@ -466,7 +483,7 @@ const PetDetails = () => {
         } else {
           setAdoptGeneralError(
             t("adopt.error") ||
-              "No se pudo enviar la solicitud. Inténtalo de nuevo."
+            "No se pudo enviar la solicitud. Inténtalo de nuevo."
           );
         }
         setSending(false);
@@ -475,7 +492,7 @@ const PetDetails = () => {
 
       setAdoptSuccess(
         t("adopt.success") ||
-          "Solicitud enviada. El refugio se pondrá en contacto contigo."
+        "Solicitud enviada. El refugio se pondrá en contacto contigo."
       );
       setSending(false);
       setTimeout(() => {
@@ -485,7 +502,7 @@ const PetDetails = () => {
       console.error(e);
       setAdoptGeneralError(
         t("adopt.error") ||
-          "No se pudo enviar la solicitud. Inténtalo de nuevo."
+        "No se pudo enviar la solicitud. Inténtalo de nuevo."
       );
       setSending(false);
     }
@@ -597,11 +614,10 @@ const PetDetails = () => {
                   src={url}
                   alt={`Thumb ${index + 1}`}
                   onClick={() => setCurrentImageIndex(index)}
-                  className={`rounded border ${
-                    index === currentImageIndex
-                      ? "border-primary"
-                      : "border-light"
-                  }`}
+                  className={`rounded border ${index === currentImageIndex
+                    ? "border-primary"
+                    : "border-light"
+                    }`}
                   style={{
                     height: "70px",
                     width: "100px",
@@ -779,9 +795,8 @@ const PetDetails = () => {
                         {t("pet.vaccinated")}
                       </div>
                       <span
-                        className={`badge ${
-                          vaccinated ? "bg-success" : "bg-secondary"
-                        }`}
+                        className={`badge ${vaccinated ? "bg-success" : "bg-secondary"
+                          }`}
                       >
                         {vaccinated ? t("general.yes") : t("general.no")}
                       </span>
@@ -793,9 +808,8 @@ const PetDetails = () => {
                         {t("pet.neutered")}
                       </div>
                       <span
-                        className={`badge ${
-                          neutered ? "bg-success" : "bg-secondary"
-                        }`}
+                        className={`badge ${neutered ? "bg-success" : "bg-secondary"
+                          }`}
                       >
                         {neutered ? t("general.yes") : t("general.no")}
                       </span>
@@ -808,9 +822,8 @@ const PetDetails = () => {
                       </div>
                       <div className="text-end">
                         <span
-                          className={`badge ${
-                            microchip ? "bg-success" : "bg-secondary"
-                          }`}
+                          className={`badge ${microchip ? "bg-success" : "bg-secondary"
+                            }`}
                         >
                           {microchip ? t("general.yes") : t("general.no")}
                         </span>
@@ -854,15 +867,14 @@ const PetDetails = () => {
                         {t("pet.dogFriendly")}
                       </div>
                       <span
-                        className={`badge ${
-                          dog_friendly ? "bg-success" : "bg-secondary"
-                        }`}
+                        className={`badge ${dog_friendly ? "bg-success" : "bg-secondary"
+                          }`}
                       >
                         {dog_friendly === null
                           ? "-"
                           : dog_friendly
-                          ? t("general.yes")
-                          : t("general.no")}
+                            ? t("general.yes")
+                            : t("general.no")}
                       </span>
                     </li>
 
@@ -872,15 +884,14 @@ const PetDetails = () => {
                         {t("pet.catFriendly")}
                       </div>
                       <span
-                        className={`badge ${
-                          cat_friendly ? "bg-success" : "bg-secondary"
-                        }`}
+                        className={`badge ${cat_friendly ? "bg-success" : "bg-secondary"
+                          }`}
                       >
                         {cat_friendly === null
                           ? "-"
                           : cat_friendly
-                          ? t("general.yes")
-                          : t("general.no")}
+                            ? t("general.yes")
+                            : t("general.no")}
                       </span>
                     </li>
 
@@ -1013,6 +1024,7 @@ const PetDetails = () => {
               {adoptSuccess}
             </Alert>
           )}
+          
 
           <div className="mb-3">
             <label className="form-label">
@@ -1020,9 +1032,8 @@ const PetDetails = () => {
             </label>
             <input
               type="text"
-              className={`form-control ${
-                adoptErrors.full_name ? "is-invalid" : ""
-              }`}
+              className={`form-control ${adoptErrors.full_name ? "is-invalid" : ""
+                }`}
               value={adoptForm.full_name}
               onChange={onFieldChange("full_name")}
               placeholder={t("adopt.full_name_ph") || "Tu nombre y apellidos"}
@@ -1038,9 +1049,8 @@ const PetDetails = () => {
             <label className="form-label">Email</label>
             <input
               type="email"
-              className={`form-control ${
-                adoptErrors.email ? "is-invalid" : ""
-              }`}
+              className={`form-control ${adoptErrors.email ? "is-invalid" : ""
+                }`}
               value={adoptForm.email}
               onChange={onFieldChange("email")}
               placeholder="tucorreo@ejemplo.com"
@@ -1056,9 +1066,8 @@ const PetDetails = () => {
             </label>
             <input
               type="tel"
-              className={`form-control ${
-                adoptErrors.phone ? "is-invalid" : ""
-              }`}
+              className={`form-control ${adoptErrors.phone ? "is-invalid" : ""
+                }`}
               value={adoptForm.phone}
               onChange={onFieldChange("phone")}
               placeholder={t("adopt.phone_ph") || "+34 600 000 000"}
@@ -1090,9 +1099,8 @@ const PetDetails = () => {
 
           <div className="form-check mb-2">
             <input
-              className={`form-check-input ${
-                adoptErrors.agree ? "is-invalid" : ""
-              }`}
+              className={`form-check-input ${adoptErrors.agree ? "is-invalid" : ""
+                }`}
               type="checkbox"
               id="adoptAgree"
               checked={adoptForm.agree}
@@ -1105,6 +1113,20 @@ const PetDetails = () => {
               <div className="text-danger small mt-1">{adoptErrors.agree}</div>
             )}
           </div>
+
+          {!isAuthenticated && (
+            <div className="mb-3">
+              <ReCAPTCHA
+                sitekey={RECAPTCHA_SITE_KEY}
+                onChange={(token) => {
+                  setRecaptchaToken(token || "");
+                  setCaptchaError("");
+                }}
+                onExpired={() => setRecaptchaToken("")}
+              />
+              {captchaError && <div className="text-danger small mt-1">{captchaError}</div>}
+            </div>
+          )}
         </Modal.Body>
         <Modal.Footer>
           <Button
@@ -1117,7 +1139,7 @@ const PetDetails = () => {
           <Button
             variant="primary"
             onClick={sendAdoptionRequest}
-            disabled={sending}
+           disabled={sending }
           >
             {sending && (
               <Spinner animation="border" size="sm" className="me-2" />

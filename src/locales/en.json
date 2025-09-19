@@ -113,7 +113,8 @@
       "max_chars": "Maximum 60 characters",
       "invalid_postal": "Invalid postal code",
       "invalid_credentials": "Invalid credentials",
-      "server_error": "Server error"
+      "server_error": "Server error",
+      "captcha": "Please verify that you are not a robot."
     }
   },
   "filters": {
@@ -407,8 +408,8 @@
     "myprofile": "My account",
     "myrequests": "My requests"
   },
-  "requests":{
-"my_requests" : "My adoption requests"
+  "requests": {
+    "my_requests": "My adoption requests"
   },
   "favorites": {
     "title": "My Favorites",
@@ -444,7 +445,8 @@
       "full_name": "Please enter your full name",
       "email": "Invalid email",
       "phone": "Please enter a contact phone number",
-      "agree": "You must accept the privacy policy"
+      "agree": "You must accept the privacy policy",
+      "captcha": "Please tick the captcha box to confirm you are not a robot."
     }
   }
 }

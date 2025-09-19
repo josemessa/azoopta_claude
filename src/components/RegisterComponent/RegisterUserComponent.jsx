@@ -9,7 +9,10 @@ import PasswordFields from "../../common/PasswordFields";
 import ErrorComponent from "../ErrorComponent/ErrorComponent";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import ProvinceMunicipalitySelect from "../../common/ProvinceMunicipalitySelect";
+import ReCAPTCHA from "react-google-recaptcha";
+
 const API = import.meta.env.VITE_API_URL;
+const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 
 const RegisterUserComponent = () => {
   const { t } = useTranslation();
@@ -19,57 +22,7 @@ const RegisterUserComponent = () => {
   const [cities, setCities] = useState([]);
   const [successMessage, setSuccessMessage] = React.useState("");
   const europeanCountryCodes = [
-    "AL",
-    "AD",
-    "AM",
-    "AT",
-    "AZ",
-    "BY",
-    "BE",
-    "BA",
-    "BG",
-    "HR",
-    "CY",
-    "CZ",
-    "DK",
-    "EE",
-    "FI",
-    "FR",
-    "GE",
-    "DE",
-    "GR",
-    "HU",
-    "IS",
-    "IE",
-    "IT",
-    "KZ",
-    "XK",
-    "LV",
-    "LI",
-    "LT",
-    "LU",
-    "MT",
-    "MD",
-    "MC",
-    "ME",
-    "NL",
-    "MK",
-    "NO",
-    "PL",
-    "PT",
-    "RO",
-    "RU",
-    "SM",
-    "RS",
-    "SK",
-    "SI",
-    "ES",
-    "SE",
-    "CH",
-    "TR",
-    "UA",
-    "GB",
-    "VA",
+    "AL","AD","AM","AT","AZ","BY","BE","BA","BG","HR","CY","CZ","DK","EE","FI","FR","GE","DE","GR","HU","IS","IE","IT","KZ","XK","LV","LI","LT","LU","MT","MD","MC","ME","NL","MK","NO","PL","PT","RO","RU","SM","RS","SK","SI","ES","SE","CH","TR","UA","GB","VA",
   ];
 
   useEffect(() => {
@@ -96,6 +49,8 @@ const RegisterUserComponent = () => {
     province: "",
     city: "",
     password: "",
+    confirmPassword: "",
+    recaptchaToken: "", // 👈 nuevo
   };
 
   const registerSchema = Yup.object({
@@ -122,13 +77,15 @@ const RegisterUserComponent = () => {
         /^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}$/,
         t("register.errors.password_weak")
       ),
-
     confirmPassword: Yup.string()
       .oneOf(
         [Yup.ref("password"), null],
         t("register.errors.password_mismatch")
       )
       .required(t("register.errors.required")),
+    recaptchaToken: Yup.string().required(
+      t("register.errors.captcha") || "Please verify that you are not a robot."
+    ),
   });
 
   const onSubmit = async (values, { setSubmitting, setErrors }) => {
@@ -136,7 +93,10 @@ const RegisterUserComponent = () => {
       const response = await fetch(`${API}/user/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({
+          ...values,
+          recaptcha_token: values.recaptchaToken, // 👈 enviar al backend
+        }),
       });
 
       const data = await response.json();
@@ -157,6 +117,7 @@ const RegisterUserComponent = () => {
       setSubmitting(false);
     }
   };
+
   const handleCountryChange = (e, setFieldValue) => {
     const countryCode = e.target.value;
     setFieldValue("country", countryCode);
@@ -206,183 +167,198 @@ const RegisterUserComponent = () => {
               validationSchema={registerSchema}
               onSubmit={onSubmit}
             >
-              <Form>
-                <div className="text-center mb-3">
-                  <h2 className="fw-bold mb-0">
-                    {t("register.welcome")}{" "}
-                    <span className="text-primary">Azoopta</span>
-                  </h2>
-                  <small className="text-muted">
-                    {t("register.description_user")}
-                  </small>
-                </div>
+              {({ setFieldValue }) => (
+                <Form>
+                  <div className="text-center mb-3">
+                    <h2 className="fw-bold mb-0">
+                      {t("register.welcome")}{" "}
+                      <span className="text-primary">Azoopta</span>
+                    </h2>
+                    <small className="text-muted">
+                      {t("register.description_user")}
+                    </small>
+                  </div>
 
-                <div className="row g-2 mb-2">
-                  <div className="col-md-6">
-                    <label className="form-label">{t("register.name")}</label>
-                    <Field
-                      name="firstName"
-                      type="text"
-                      className="form-control"
-                    />
-                    <ErrorMessage name="firstName" component={ErrorComponent} />
+                  <div className="row g-2 mb-2">
+                    <div className="col-md-6">
+                      <label className="form-label">{t("register.name")}</label>
+                      <Field
+                        name="firstName"
+                        type="text"
+                        className="form-control"
+                      />
+                      <ErrorMessage name="firstName" component={ErrorComponent} />
+                    </div>
+                    <div className="col-md-6">
+                      <label className="form-label">
+                        {t("register.surname")}
+                      </label>
+                      <Field
+                        name="lastName"
+                        type="text"
+                        className="form-control"
+                      />
+                      <ErrorMessage name="lastName" component={ErrorComponent} />
+                    </div>
                   </div>
-                  <div className="col-md-6">
-                    <label className="form-label">
-                      {t("register.surname")}
-                    </label>
-                    <Field
-                      name="lastName"
-                      type="text"
-                      className="form-control"
-                    />
-                    <ErrorMessage name="lastName" component={ErrorComponent} />
-                  </div>
-                </div>
 
-                <div className="row g-2 mb-2">
-                  <div className="col-md-6">
-                    <label className="form-label">{t("register.email")}</label>
-                    <Field name="email" type="email" className="form-control" />
-                    <ErrorMessage name="email" component={ErrorComponent} />
+                  <div className="row g-2 mb-2">
+                    <div className="col-md-6">
+                      <label className="form-label">{t("register.email")}</label>
+                      <Field name="email" type="email" className="form-control" />
+                      <ErrorMessage name="email" component={ErrorComponent} />
+                    </div>
+                    <div className="col-md-6">
+                      <PhoneInputField name="phone" label={t("register.phone")} />
+                    </div>
                   </div>
-                  <div className="col-md-6">
-                    <PhoneInputField name="phone" label={t("register.phone")} />
-                  </div>
-                </div>
 
-                <div className="row g-2 mb-2">
-                  <div className="col-md-10">
-                    <label className="form-label">
-                      {t("register.address")}
-                    </label>
-                    <Field name="street" type="text" className="form-control" />
-                    <ErrorMessage name="street" component={ErrorComponent} />
-                  </div>
-                  <div className="col-md-2">
-                    <label className="form-label">
-                      {t("register.postal_code")}
-                    </label>
-                    <Field
-                      name="postalCode"
-                      type="text"
-                      className="form-control"
-                    />
-                    <ErrorMessage
-                      name="postalCode"
-                      component={ErrorComponent}
-                    />
-                  </div>
-                  <Field name="country">
-                    {({ field, form }) => (
-                      <div className="col-md-4">
-                        <label className="form-label">
-                          {t("register.country")}
-                        </label>
-                        <select
-                          {...field}
-                          className="form-select"
-                          onChange={(e) => {
-                            handleCountryChange(e, form.setFieldValue);
-                          }}
-                        >
-                          <option value="">{t("register.select")}</option>
-                          {countries.map((c) => (
-                            <option key={c.isoCode} value={c.isoCode}>
-                              {c.name}
-                            </option>
-                          ))}
-                        </select>
-                        <ErrorMessage
-                          name="country"
-                          component={ErrorComponent}
-                        />
-                      </div>
-                    )}
-                  </Field>
+                  <div className="row g-2 mb-2">
+                    <div className="col-md-10">
+                      <label className="form-label">
+                        {t("register.address")}
+                      </label>
+                      <Field name="street" type="text" className="form-control" />
+                      <ErrorMessage name="street" component={ErrorComponent} />
+                    </div>
+                    <div className="col-md-2">
+                      <label className="form-label">
+                        {t("register.postal_code")}
+                      </label>
+                      <Field
+                        name="postalCode"
+                        type="text"
+                        className="form-control"
+                      />
+                      <ErrorMessage
+                        name="postalCode"
+                        component={ErrorComponent}
+                      />
+                    </div>
 
-                  {/* Mostrar ProvinceMunicipalitySelect si el país es España, si no los otros campos */}
-                  <Field>
-                    {({ form }) =>
-                      form.values.country === "ES" ? (
-                        <ProvinceMunicipalitySelect colSize="col-md-4" />
-                      ) : (
-                        <>
-                          <Field name="province">
-                            {({ field, form }) => (
-                              <div className="col-md-4">
-                                <label className="form-label">
-                                  {t("register.caprovince")}
-                                </label>
-                                <select
-                                  {...field}
-                                  className="form-select"
-                                  onChange={(e) =>
-                                    handleStateChange(
-                                      e,
-                                      form.setFieldValue,
-                                      form.values.country
-                                    )
-                                  }
-                                >
-                                  <option value="">
-                                    {t("register.select")}
-                                  </option>
-                                  {states.map((s) => (
-                                    <option key={s.isoCode} value={s.isoCode}>
-                                      {s.name}
+                    <Field name="country">
+                      {({ field, form }) => (
+                        <div className="col-md-4">
+                          <label className="form-label">
+                            {t("register.country")}
+                          </label>
+                          <select
+                            {...field}
+                            className="form-select"
+                            onChange={(e) => {
+                              handleCountryChange(e, form.setFieldValue);
+                            }}
+                          >
+                            <option value="">{t("register.select")}</option>
+                            {countries.map((c) => (
+                              <option key={c.isoCode} value={c.isoCode}>
+                                {c.name}
+                              </option>
+                            ))}
+                          </select>
+                          <ErrorMessage
+                            name="country"
+                            component={ErrorComponent}
+                          />
+                        </div>
+                      )}
+                    </Field>
+
+                    {/* Mostrar ProvinceMunicipalitySelect si el país es España, si no los otros campos */}
+                    <Field>
+                      {({ form }) =>
+                        form.values.country === "ES" ? (
+                          <ProvinceMunicipalitySelect colSize="col-md-4" />
+                        ) : (
+                          <>
+                            <Field name="province">
+                              {({ field, form }) => (
+                                <div className="col-md-4">
+                                  <label className="form-label">
+                                    {t("register.caprovince")}
+                                  </label>
+                                  <select
+                                    {...field}
+                                    className="form-select"
+                                    onChange={(e) =>
+                                      handleStateChange(
+                                        e,
+                                        form.setFieldValue,
+                                        form.values.country
+                                      )
+                                    }
+                                  >
+                                    <option value="">
+                                      {t("register.select")}
                                     </option>
-                                  ))}
-                                </select>
-                                <ErrorMessage
-                                  name="province"
-                                  component={ErrorComponent}
-                                />
-                              </div>
-                            )}
-                          </Field>
+                                    {states.map((s) => (
+                                      <option key={s.isoCode} value={s.isoCode}>
+                                        {s.name}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  <ErrorMessage
+                                    name="province"
+                                    component={ErrorComponent}
+                                  />
+                                </div>
+                              )}
+                            </Field>
 
-                          <Field name="city">
-                            {({ field }) => (
-                              <div className="col-md-4">
-                                <label className="form-label">
-                                  {t("register.city")}
-                                </label>
-                                <select {...field} className="form-select">
-                                  <option value="">
-                                    {t("register.select")}
-                                  </option>
-                                  {cities.map((c) => (
-                                    <option key={c.name} value={c.name}>
-                                      {c.name}
+                            <Field name="city">
+                              {({ field }) => (
+                                <div className="col-md-4">
+                                  <label className="form-label">
+                                    {t("register.city")}
+                                  </label>
+                                  <select {...field} className="form-select">
+                                    <option value="">
+                                      {t("register.select")}
                                     </option>
-                                  ))}
-                                </select>
-                                <ErrorMessage
-                                  name="city"
-                                  component={ErrorComponent}
-                                />
-                              </div>
-                            )}
-                          </Field>
-                        </>
-                      )
-                    }
-                  </Field>
-                </div>
+                                    {cities.map((c) => (
+                                      <option key={c.name} value={c.name}>
+                                        {c.name}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  <ErrorMessage
+                                    name="city"
+                                    component={ErrorComponent}
+                                  />
+                                </div>
+                              )}
+                            </Field>
+                          </>
+                        )
+                      }
+                    </Field>
+                  </div>
 
-                <PasswordFields />
+                  <PasswordFields />
 
-                <div className="d-flex justify-content-center align-items-center gap-5 mt-3">
-                  <button
-                    type="submit"
-                    className="btn btn-secondary text-white px-4"
-                  >
-                    {t("register.submit")}
-                  </button>
-                  <a href="/">{t("back.home")}</a>
-                </div>
-              </Form>
+                  {/* reCAPTCHA */}
+                  <div className="my-3 d-flex justify-content-center">
+                    <ReCAPTCHA
+                      sitekey={RECAPTCHA_SITE_KEY}
+                      onChange={(token) =>
+                        setFieldValue("recaptchaToken", token || "")
+                      }
+                      onExpired={() => setFieldValue("recaptchaToken", "")}
+                    />
+                  </div>
+                  <ErrorMessage name="recaptchaToken" component={ErrorComponent} />
+
+                  <div className="d-flex justify-content-center align-items-center gap-5 mt-3">
+                    <button
+                      type="submit"
+                      className="btn btn-secondary text-white px-4"
+                    >
+                      {t("register.submit")}
+                    </button>
+                    <a href="/">{t("back.home")}</a>
+                  </div>
+                </Form>
+              )}
             </Formik>
           )}
         </div>
