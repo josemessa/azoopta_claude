@@ -9,7 +9,7 @@ export default defineConfig({
     VitePWA({
       // Usaremos TU service worker y TU manifest externo
       strategies: 'injectManifest',
-      srcDir: 'src',
+      srcDir: 'public',
       filename: 'sw.js',
       injectRegister: 'auto',
 
