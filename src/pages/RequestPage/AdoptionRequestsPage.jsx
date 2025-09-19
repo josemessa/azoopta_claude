@@ -683,14 +683,13 @@ const AdoptionRequestsPage = () => {
                     src={getApplicantAvatar(current.applicant)}
                     alt={current?.applicant?.full_name || "avatar"}
                     className="rounded-circle"
-                    style={{ width: 100, height: 100, objectFit: "cover" }}
+                    style={{ width: 180, height: 180, objectFit: "cover" }}
                   />
                 ) : (
                   <div
                     className="rounded-circle"
                     style={{
-                      width: 100,
-                      height: 100,
+                    
                       backgroundColor: "transparent",
                     }}
                   />
