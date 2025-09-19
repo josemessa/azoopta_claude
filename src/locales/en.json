@@ -404,7 +404,11 @@
     "adminprofile": "Admin Profile",
     "adminpanel": "Management Panel",
     "favourites": "My favorites",
-    "myprofile": "My account"
+    "myprofile": "My account",
+    "myrequests": "My requests"
+  },
+  "requests":{
+"my_requests" : "My adoption requests"
   },
   "favorites": {
     "title": "My Favorites",

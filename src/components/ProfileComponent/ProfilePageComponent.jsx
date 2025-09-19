@@ -319,7 +319,6 @@ const ProfilePage = () => {
   return (
     <div className="py-4 py-md-5">
       {/* Header */}
-      hola
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div className="flex-grow-1">
           <h2 className="page-title m-0">{t("profile.title")}</h2>

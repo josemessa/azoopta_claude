@@ -72,6 +72,9 @@ const Navbar = ({ onLoginClick, onRegisterClick }) => {
                    <Dropdown.Item onClick={() => handleRedirect("/myprofile")}>
                      👤{t("dropdown.myprofile")}
                   </Dropdown.Item>  
+                   <Dropdown.Item onClick={() => handleRedirect("/myrequests")}>
+                      📩{t("dropdown.myrequests")}
+                  </Dropdown.Item>  
                   </>              
                 )}
                 <Dropdown.Divider />

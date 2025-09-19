@@ -31,12 +31,12 @@ const EditUserProfile = ({ userFromProps }) => {
   const [avatar, setAvatar] = useState(null);
   const [preview, setPreview] = useState(null);
   const [successMessage, setSuccessMessage] = useState("");
-const [counts, setCounts] = useState({
-  favourites_count: 0,
-  requests_count: 0,
-  requests_breakdown: null, // opcional
-});
-const [loadingCounts, setLoadingCounts] = useState(false);
+  const [counts, setCounts] = useState({
+    favourites_count: 0,
+    requests_count: 0,
+    requests_breakdown: null, // opcional
+  });
+  const [loadingCounts, setLoadingCounts] = useState(false);
   useEffect(() => {
     if (!user) return;
     const url = user?.avatar
@@ -56,30 +56,30 @@ const [loadingCounts, setLoadingCounts] = useState(false);
       />
     );
   }
-useEffect(() => {
-  let abort = false;
-  (async () => {
-    if (!user?._id) return;
-    try {
-      setLoadingCounts(true);
-      const res = await fetchJSON(`${API}/user/me/overview`, { method: "GET" });
-      if (!abort && res?.data) {
-        setCounts({
-          favourites_count: res.data.favourites_count ?? 0,
-          requests_count: res.data.requests_count ?? 0,
-          requests_breakdown: res.data.requests_breakdown ?? null,
-        });
+  useEffect(() => {
+    let abort = false;
+    (async () => {
+      if (!user?._id) return;
+      try {
+        setLoadingCounts(true);
+        const res = await fetchJSON(`${API}/user/me/overview`, { method: "GET" });
+        if (!abort && res?.data) {
+          setCounts({
+            favourites_count: res.data.favourites_count ?? 0,
+            requests_count: res.data.requests_count ?? 0,
+            requests_breakdown: res.data.requests_breakdown ?? null,
+          });
+        }
+      } catch (e) {
+        console.error(e);
+        // opcional: toast
+        showToast?.("No se pudieron cargar tus conteos.", { type: "warning" });
+      } finally {
+        !abort && setLoadingCounts(false);
       }
-    } catch (e) {
-      console.error(e);
-      // opcional: toast
-      showToast?.("No se pudieron cargar tus conteos.", { type: "warning" });
-    } finally {
-      !abort && setLoadingCounts(false);
-    }
-  })();
-  return () => { abort = true; };
-}, [user?._id]);
+    })();
+    return () => { abort = true; };
+  }, [user?._id]);
 
   // Campos visibles/editables
   const fields = [
@@ -334,9 +334,8 @@ useEffect(() => {
                           {fields.map((field) => (
                             <div
                               key={field.name}
-                              className={`col-12 ${
-                                field.name === "street" ? "" : "col-sm-6"
-                              }`}
+                              className={`col-12 ${field.name === "street" ? "" : "col-sm-6"
+                                }`}
                             >
                               <label className="form-label small text-muted mb-1">
                                 {field.label}
@@ -346,11 +345,10 @@ useEffect(() => {
                                 <Field
                                   name={field.name}
                                   type={field.type || "text"}
-                                  className={`form-control form-control-sm modern-input ${
-                                    errors[field.name] && touched[field.name]
+                                  className={`form-control form-control-sm modern-input ${errors[field.name] && touched[field.name]
                                       ? "is-invalid"
                                       : ""
-                                  }`}
+                                    }`}
                                 />
                               ) : (
                                 <div className="read-cell">
@@ -416,55 +414,66 @@ useEffect(() => {
                       {t("user.meta", "Información de la cuenta")}
                     </h5>
                     <ul className="list-unstyled small m-0">
-                      
+
                       <li className="mb-2">
                         <strong>{t("user.registeredAt", "Registrado")}:</strong>{" "}
                         {user?.registeredAt
                           ? new Date(
-                              user.registeredAt.$date || user.registeredAt
-                            ).toLocaleString()
+                            user.registeredAt.$date || user.registeredAt
+                          ).toLocaleString()
                           : "-"}
                       </li>
 
-                     <li className="mb-2">
-  <strong>{t("user.favourites_count", "Favoritos")}:</strong>{" "}
-  {loadingCounts ? "…" : counts.favourites_count}
-  <div className="mt-1">
-    <button
-      type="button"
-      className="btn btn-outline-primary btn-sm"
-      onClick={() => navigate("/favourites")}
-    >
-      <i className="fa fa-heart me-1" />
-      {t("user.view_favourites", "Ver mis favoritos")}
-    </button>
-  </div>
-</li>
-
-<li className="mb-2">
-  <strong>{t("user.requests_count", "Solicitudes")}:</strong>{" "}
-  {loadingCounts ? "…" : counts.requests_count}
-  {/* Opcional: desglose por estado */}
-  {counts.requests_breakdown && (
-    <div className="mt-2">
-      {Object.entries(counts.requests_breakdown).map(([status, n]) => (
-        <span key={status} className="badge bg-light text-dark me-2">
-          {status}: {n}
-        </span>
-      ))}
+                      <ul className="list-unstyled">
+  <li className="mb-3">
+    <div className="d-flex justify-content-between align-items-center p-3 bg-light rounded shadow-sm">
+      <div>
+        <div className="fw-bold">{t("user.favourites_count", "Favoritos")}</div>
+        <div className="fs-5 text-primary">
+          {loadingCounts ? "…" : counts.favourites_count}
+        </div>
+      </div>
+      <button
+        type="button"
+        className="btn btn-outline-primary btn-sm"
+        onClick={() => navigate("/favourites")}
+      >
+        <i className="fa fa-heart me-1" />
+        {t("user.view_favourites", "Ver favoritos")}
+      </button>
     </div>
-  )}
-  <div className="mt-1">
-    <button
-      type="button"
-      className="btn btn-outline-success btn-sm"
-      onClick={() => navigate("/myrequests")}
-    >
-      <i className="fa fa-envelope-open me-1" />
-      {t("user.view_requests", "Ver mis solicitudes")}
-    </button>
-  </div>
-</li>
+  </li>
+
+  <li className="mb-3">
+    <div className="d-flex justify-content-between align-items-center p-3 bg-light rounded shadow-sm">
+      <div>
+        <div className="fw-bold">{t("user.requests_count", "Solicitudes")}</div>
+        <div className="fs-5 text-success">
+          {loadingCounts ? "…" : counts.requests_count}
+        </div>
+        {/* Desglose opcional */}
+        {/* {counts.requests_breakdown && (
+          <div className="mt-1">
+            {Object.entries(counts.requests_breakdown).map(([status, n]) => (
+              <span key={status} className="badge bg-light text-dark me-2">
+                {status}: {n}
+              </span>
+            ))}
+          </div>
+        )} */}
+      </div>
+      <button
+        type="button"
+        className="btn btn-outline-success btn-sm"
+        onClick={() => navigate("/myrequests")}
+      >
+        <i className="fa fa-envelope-open me-1" />
+        {t("dropdown.view_requests", "Ver solicitudes")}
+      </button>
+    </div>
+  </li>
+</ul>
+
 
                     </ul>
                   </div>

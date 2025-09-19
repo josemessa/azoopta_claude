@@ -373,7 +373,11 @@
     "adminprofile": "Perfil de administrador",
     "adminpanel": "Panel de gestión",
     "favourites": "Mis favoritos",
-    "myprofile": "Mi cuenta"
+    "myprofile": "Mi cuenta",
+    "myrequests": "Mis solicitudes" 
+  },
+  "requests":{
+"my_requests" : "Mis solicitudes de adopción"
   },
   "favorites": {
     "title": "Mis favoritos",
