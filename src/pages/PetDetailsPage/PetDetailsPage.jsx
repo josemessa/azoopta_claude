@@ -18,6 +18,8 @@ import customMarkerIcon from "../../assets/marker.png";
 import FavIcon from "../../common/FavIcon";
 import Loader from "../../common/Loader";
 import ReCAPTCHA from "react-google-recaptcha";
+import { useToast } from "../../customHooks/useToast";
+import { useAuthFetchJSON } from "../../customHooks/useAuthFetchJSON";
 
 const API = import.meta.env.VITE_API_URL;
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
@@ -199,17 +201,14 @@ const PetDetails = () => {
   const { t, i18n } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
-
+  const showToast = useToast();
+  const fetchJSON = useAuthFetchJSON(showToast);
   // --- estados
   const [pet, setPet] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showModal, setShowModal] = useState(false);
-  const [favoritePets, setFavoritePets] = useState(() => {
-    const stored = localStorage.getItem("favoritePets");
-    return stored ? JSON.parse(stored) : [];
-  });
   const [showAdoptModal, setShowAdoptModal] = useState(false);
   const [sending, setSending] = useState(false);
   const [adoptForm, setAdoptForm] = useState({
@@ -239,20 +238,37 @@ const PetDetails = () => {
     (userData?.type === "entity" ? userData?._id : undefined) ||
     userData?._id;
 
-  // --- favoritos
-  const isFavorite = useMemo(
-    () => (pet?._id ? favoritePets.includes(pet._id) : false),
-    [favoritePets, pet]
-  );
+  const [favoritePets, setFavoritePets] = useState(() => {
+    const stored = localStorage.getItem("favoritePets");
+    return stored ? JSON.parse(stored) : [];
+  });
+  useEffect(() => {
+    localStorage.setItem("favoritePets", JSON.stringify(favoritePets));
+  }, [favoritePets]);
+  const isFavorite = favoritePets.includes(id);
 
-  const toggleFavorite = (petId) => {
-    setFavoritePets((prev) => {
-      const next = prev.includes(petId)
-        ? prev.filter((x) => x !== petId)
-        : [...prev, petId];
-      localStorage.setItem("favoritePets", JSON.stringify(next));
-      return next;
-    });
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    (async () => {
+      try {
+        const data = await fetchJSON(`${API}/favorites`);
+        const ids = (data?.data || data || []).map((id) => String(id));
+        setFavoritePets(ids);
+      } catch (e) {
+        console.error("Error cargando favoritos:", e);
+      }
+    })();
+  }, [isAuthenticated, token]);
+  // --- favoritos
+  const toggleFavorite = async (id) => {
+    try {
+      await fetchJSON(`${API}/favorites/${id}/toggle`, { method: "POST" });
+      setFavoritePets((prev) =>
+        prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+      );
+    } catch (err) {
+      console.error("Error toggle fav:", err);
+    }
   };
 
   // --- cargar animal
@@ -1024,7 +1040,7 @@ const PetDetails = () => {
               {adoptSuccess}
             </Alert>
           )}
-          
+
 
           <div className="mb-3">
             <label className="form-label">
@@ -1139,7 +1155,7 @@ const PetDetails = () => {
           <Button
             variant="primary"
             onClick={sendAdoptionRequest}
-           disabled={sending }
+            disabled={sending}
           >
             {sending && (
               <Spinner animation="border" size="sm" className="me-2" />
