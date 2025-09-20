@@ -22,29 +22,6 @@ import ReCAPTCHA from "react-google-recaptcha";
 const API = import.meta.env.VITE_API_URL;
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
-const FAVORITES_KEY = "favoritePets";
-const normalizeId = (v) => {
-  if (!v) return "";
-  if (typeof v === "object") {
-    if (v.$oid) return String(v.$oid);
-    if (v._id) return String(v._id);
-  }
-  return String(v);
-};
-
-const loadFavorites = () => {
-  try {
-    const raw = localStorage.getItem(FAVORITES_KEY);
-    const arr = raw ? JSON.parse(raw) : [];
-    return Array.isArray(arr) ? arr.map(normalizeId) : [];
-  } catch {
-    return [];
-  }
-};
-
-const saveFavorites = (arr) => {
-  localStorage.setItem(FAVORITES_KEY, JSON.stringify(arr.map(normalizeId)));
-};
 
 // === Configuración Google Maps ===
 const mapContainerStyle = { width: "100%", height: "100%" };
@@ -233,7 +210,6 @@ const PetDetails = () => {
     const stored = localStorage.getItem("favoritePets");
     return stored ? JSON.parse(stored) : [];
   });
-  
   const [showAdoptModal, setShowAdoptModal] = useState(false);
   const [sending, setSending] = useState(false);
   const [adoptForm, setAdoptForm] = useState({
@@ -262,52 +238,22 @@ const PetDetails = () => {
     userData?.shelter_id ||
     (userData?.type === "entity" ? userData?._id : undefined) ||
     userData?._id;
-useEffect(() => {
-    saveFavorites(favoritePets);
-  }, [favoritePets]);
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    (async () => {
-      try {
-        const res = await fetch(`${API}/favorites`, {
-          headers: { "Content-Type": "application/json", ...authHeaders() },
-        });
-        const data = await res.json().catch(() => ({}));
-        const ids = (data?.data || data || []).map((id) => normalizeId(id));
-        setFavoritePets(ids);
-      } catch (e) {
-        console.error("Error cargando favoritos:", e);
-      }
-    })();
-  }, [isAuthenticated, token]);
+
   // --- favoritos
-  // isFavorite robusto (igual lógica que en LandingHome)
-  const isFavorite = useMemo(() => {
-    const pid = normalizeId(pet?._id);
-    return pid ? favoritePets.includes(pid) : false;
-  }, [favoritePets, pet]);
+  const isFavorite = useMemo(
+    () => (pet?._id ? favoritePets.includes(pet._id) : false),
+    [favoritePets, pet]
+  );
 
-  // toggle que pega al backend y actualiza estado local
-  const toggleFavorite = async (pidRaw) => {
-    const pid = normalizeId(pidRaw);
-    if (!pid) return;
-    try {
-      const res = await fetch(`${API}/favorites/${pid}/toggle`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(isAuthenticated ? authHeaders() : {}),
-        },
-      });
-      // opcionalmente leer respuesta, pero no es necesario si solo toggles
-      setFavoritePets((prev) =>
-        prev.includes(pid) ? prev.filter((x) => x !== pid) : [...prev, pid]
-      );
-    } catch (err) {
-      console.error("Error toggle fav:", err);
-    }
+  const toggleFavorite = (petId) => {
+    setFavoritePets((prev) => {
+      const next = prev.includes(petId)
+        ? prev.filter((x) => x !== petId)
+        : [...prev, petId];
+      localStorage.setItem("favoritePets", JSON.stringify(next));
+      return next;
+    });
   };
-
 
   // --- cargar animal
   useEffect(() => {
@@ -562,7 +508,6 @@ useEffect(() => {
     }
   };
 
-
   // Helpers para limpiar error al escribir
   const onFieldChange = (field) => (e) => {
     const value = field === "agree" ? e.target.checked : e.target.value;
@@ -697,14 +642,17 @@ useEffect(() => {
                   type="button"
                   className="ms-1 shadow-sm rounded-circle d-flex align-items-center justify-content-center border-0 bg-white"
                   style={{ width: 36, height: 36, lineHeight: 1, padding: 0 }}
-                  onClick={() => toggleFavorite(_id)}  // 👈 se normaliza dentro
-                  aria-label={isFavorite ? t("filters.removefromfav") : t("filters.addto")}
-                  title={isFavorite ? t("filters.removefromfav") : t("filters.addto")}
+                  onClick={() => toggleFavorite(_id)}
+                  aria-label={
+                    isFavorite ? t("filters.removefromfav") : t("filters.addto")
+                  }
+                  title={
+                    isFavorite ? t("filters.removefromfav") : t("filters.addto")
+                  }
                 >
                   <FavIcon filled={isFavorite} size={18} />
                 </button>
               )}
-
             </Card.Title>
 
             <div className="d-flex flex-wrap justify-content-center gap-2 mb-3">
@@ -1076,7 +1024,7 @@ useEffect(() => {
               {adoptSuccess}
             </Alert>
           )}
-
+          
 
           <div className="mb-3">
             <label className="form-label">
@@ -1191,7 +1139,7 @@ useEffect(() => {
           <Button
             variant="primary"
             onClick={sendAdoptionRequest}
-            disabled={sending}
+           disabled={sending }
           >
             {sending && (
               <Spinner animation="border" size="sm" className="me-2" />
