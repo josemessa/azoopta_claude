@@ -3,7 +3,7 @@ import React, { useMemo, useState } from "react";
 
 export default function TermsShelters({
   title = "Condiciones de Uso para Protectoras",
-  orgName = "Tu Plataforma",
+  orgName = "Azoopta",
   lastUpdated = "20/09/2025",
   onAccept,
   showAccept = true,
