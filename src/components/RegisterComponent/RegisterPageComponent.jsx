@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Formik, Field, Form, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import ErrorComponent from "../ErrorComponent/ErrorComponent";
@@ -12,7 +12,8 @@ import { GoogleMap, Marker } from "@react-google-maps/api";
 import ReCAPTCHA from "react-google-recaptcha";
 import { Modal } from "react-bootstrap";
 import TermsShelters from "../../common/TermsShelters";
-import azooptaLogo from "../../assets/azoopta_con_logo.png"
+import azooptaLogo from "../../assets/azoopta_con_logo.png";
+
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 const API = import.meta.env.VITE_API_URL;
 
@@ -23,7 +24,7 @@ const focusFirstError = (errors) => {
   if (el && typeof el.focus === "function") el.focus();
 };
 
-/* ---------- Utilidades para validar CP↔Provincia (España) ---------- */
+/* ---------- Utilidades CP↔Provincia (España) ---------- */
 const norm = (s = "") =>
   s.toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
@@ -50,14 +51,31 @@ const provinceMatchesPostal = (postalCode, province) => {
 const numTransform = (value, originalValue) =>
   originalValue === "" || originalValue === null ? undefined : value;
 
+/** Muestra el captcha automáticamente cuando el form está listo */
+function AutoShowCaptcha({ geocodeStatus, isValid, values, setFieldValue }) {
+  useEffect(() => {
+    if (
+      geocodeStatus === "ok" &&
+      isValid &&
+      values.acceptedTerms &&
+      !values.recaptchaToken &&
+      !values._showCaptcha
+    ) {
+      setFieldValue("_showCaptcha", true, false);
+    }
+  }, [geocodeStatus, isValid, values.acceptedTerms, values.recaptchaToken, values._showCaptcha, setFieldValue]);
+  return null;
+}
+
 const RegisterPageComponent = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-
+  const recaptchaRef = useRef(null);
   const [geoError, setGeoError] = React.useState("");
   const [showTerms, setShowTerms] = React.useState(false);
   const [geocodeStatus, setGeocodeStatus] = React.useState("idle");
   const [successMessage, setSuccessMessage] = React.useState("");
+  const captchaBoxRef = useRef(null);
 
   const initialValuesForm = {
     destination: "",
@@ -83,82 +101,12 @@ const RegisterPageComponent = () => {
     managerSurname: "",
     managerEmail: "",
     managerPhone: "",
-    recaptchaToken: "",
+    recaptchaToken: "",     // token que enviaremos como recaptcha_token
     acceptedTerms: false,
+    _showCaptcha: false,    // control interno para renderizar el widget
   };
 
-  const onSubmit = async (values, { setSubmitting, setErrors }) => {
-    try {
-      if (geocodeStatus !== "ok") {
-        const errs = {
-          fullAddress: t("profile.errors.address_not_verified") || "La dirección no está verificada.",
-        };
-        setErrors(errs);
-        focusFirstError(errs);
-        return;
-      }
-
-      if (values.postalCode && values.province && !provinceMatchesPostal(values.postalCode, values.province)) {
-        const msg = t("profile.errors.postal_province_mismatch") || "El código postal no corresponde con la provincia seleccionada.";
-        const errs = { postalCode: msg, province: msg };
-        setErrors(errs);
-        focusFirstError(errs);
-        return;
-      }
-
-      const payload = {
-        agency_type: values.destination,
-        name: values.companyName,
-        social_name: values.socialReason,
-        email: values.entityEmail,
-        phone: values.entityPhone,
-        cif: values.cif,
-        full_address: values.fullAddress || "",
-        street: values.street || "",
-        street_number: values.streetNumber || "",
-        postal_code: values.postalCode || "",
-        city: values.city || "",
-        province: values.province || "",
-        province_code: values.provinceCode || null,
-        location: {
-          type: "Point",
-          coordinates: [Number(values.longitude), Number(values.latitude)], // [lng, lat]
-        },
-        password: values.password,
-        manager_name: values.managerName,
-        manager_surname: values.managerSurname,
-        manager_email: values.managerEmail,
-        manager_phone: values.managerPhone,
-        recaptcha_token: values.recaptchaToken,
-        accepted_terms: !!values.acceptedTerms,
-      };
-
-      const response = await fetch(`${API}/entity/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        const field = data.field || "entityEmail";
-        const errs = { [field]: data.message || t("register.errors.invalid_credentials") };
-        setErrors(errs);
-        focusFirstError(errs);
-      } else {
-        setSuccessMessage(t("register.success_message"));
-        setTimeout(() => navigate("/"), 4000);
-      }
-    } catch (error) {
-      const errs = { submit: t("register.errors.generic") || "Ha ocurrido un error." };
-      setErrors(errs);
-      focusFirstError(errs);
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
+  // ¡OJO! Quitamos recaptchaToken de Yup.
   const registerSchema = Yup.object({
     destination: Yup.string().required(t("register.errors.required")),
     companyName: Yup.string().required(t("register.errors.required")),
@@ -170,9 +118,6 @@ const RegisterPageComponent = () => {
     entityPhone: Yup.string()
       .required(t("register.errors.required"))
       .test("valid-phone", t("register.errors.phone_format"), (v) => isValidPhoneNumber(v || "")),
-    recaptchaToken: Yup.string().required(
-      t("register.errors.captcha") || "Por favor, verifica que no eres un robot."
-    ),
     street: Yup.string().required(t("register.errors.required_street")),
     streetNumber: Yup.string().nullable(),
     postalCode: Yup.string().nullable().test("cp", t("register.errors.invalid_postal"), (v) => !v || /^\d{5}$/.test(v)),
@@ -211,6 +156,76 @@ const RegisterPageComponent = () => {
     return errors;
   };
 
+  const onSubmit = async (values, { setSubmitting, setErrors, setFieldValue }) => {
+    try {
+      // Seguridad extra: si no hay token aún, mostramos el captcha y no enviamos
+      if (!values.recaptchaToken) {
+        setFieldValue("_showCaptcha", true, false);
+        setSubmitting(false);
+        setTimeout(() => captchaBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 0);
+        return;
+      }
+
+      const payload = {
+        agency_type: values.destination,
+        name: values.companyName,
+        social_name: values.socialReason,
+        email: values.entityEmail,
+        phone: values.entityPhone,
+        cif: values.cif,
+        full_address: values.fullAddress || "",
+        street: values.street || "",
+        street_number: values.streetNumber || "",
+        postal_code: values.postalCode || "",
+        city: values.city || "",
+        province: values.province || "",
+        province_code: values.provinceCode || null,
+        location: {
+          type: "Point",
+          coordinates: [Number(values.longitude), Number(values.latitude)], // [lng, lat]
+        },
+        password: values.password,
+        manager_name: values.managerName,
+        manager_surname: values.managerSurname,
+        manager_email: values.managerEmail,
+        manager_phone: values.managerPhone,
+        // 👇 tu nombre de siempre:
+        recaptcha_token: values.recaptchaToken,
+        accepted_terms: !!values.acceptedTerms,
+      };
+
+      const response = await fetch(`${API}/entity/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        recaptchaRef.current?.reset();
+        setFieldValue("recaptchaToken", "", false);
+        setFieldValue("_showCaptcha", true, false);
+        const field = data.field || "entityEmail";
+        const errs = { [field]: data.message || t("register.errors.invalid_credentials") };
+        setErrors(errs);
+        focusFirstError(errs);
+      } else {
+        setSuccessMessage(t("register.success_message"));
+        setTimeout(() => navigate("/"), 4000);
+      }
+    } catch (error) {
+      recaptchaRef.current?.reset();
+      setFieldValue("recaptchaToken", "", false);
+      setFieldValue("_showCaptcha", true, false);
+      const errs = { submit: t("register.errors.generic") || "Ha ocurrido un error." };
+      setErrors(errs);
+      focusFirstError(errs);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <section
       className="d-flex justify-content-center align-items-start position-relative"
@@ -243,8 +258,9 @@ const RegisterPageComponent = () => {
               validate={validate}
               onSubmit={onSubmit}
               autoComplete="off"
+              validateOnMount
             >
-              {({ values, setFieldValue }) => {
+              {({ values, setFieldValue, setFieldTouched, isValid, isSubmitting, ...formik }) => {
                 const hasCoords =
                   Number.isFinite(Number(values.latitude)) &&
                   Number.isFinite(Number(values.longitude));
@@ -257,6 +273,14 @@ const RegisterPageComponent = () => {
 
                 return (
                   <Form noValidate>
+                    {/* Auto-mostrar captcha cuando el form esté listo */}
+                    <AutoShowCaptcha
+                      geocodeStatus={geocodeStatus}
+                      isValid={isValid}
+                      values={values}
+                      setFieldValue={setFieldValue}
+                    />
+
                     {/* Cabecera */}
                     <div className="text-center mb-2">
                       <div className="d-flex justify-content-center align-items-center gap-2">
@@ -388,6 +412,7 @@ const RegisterPageComponent = () => {
                     <div className="my-2">
                       <PasswordFields />
                     </div>
+
                     {/* Aceptación de Condiciones */}
                     <div className="form-check my-2 d-flex justify-content-center align-items-center gap-2">
                       <Field
@@ -409,36 +434,53 @@ const RegisterPageComponent = () => {
                         {t("register.terms_title") || "las Condiciones de Uso para Protectoras"}
                       </button>
                     </div>
-                      <ErrorMessage name="acceptedTerms" component={ErrorComponent} />
+                    <ErrorMessage name="acceptedTerms" component={ErrorComponent} />
 
-                    {/* reCAPTCHA */}
-                    <div className="my-2 d-flex justify-content-center">
-                      <ReCAPTCHA
-                        sitekey={RECAPTCHA_SITE_KEY}
-                        onChange={(token) => setFieldValue("recaptchaToken", token || "")}
-                        onExpired={() => setFieldValue("recaptchaToken", "")}
-                      />
-                    </div>
-                    <ErrorMessage name="recaptchaToken" component={ErrorComponent} />
+                    {/* reCAPTCHA: solo cuando el form está listo */}
+                    {values._showCaptcha && (
+                      <div className="my-2 d-flex justify-content-center" ref={captchaBoxRef}>
+                        <ReCAPTCHA
+                          ref={recaptchaRef}
+                          sitekey={RECAPTCHA_SITE_KEY}
+                          onChange={(token) => {
+                            setFieldValue("recaptchaToken", token || "", false);
+                          }}
+                          onExpired={() => {
+                            // si caduca, lo mostramos de nuevo y deshabilitamos el botón
+                            setFieldValue("recaptchaToken", "", false);
+                            setFieldValue("_showCaptcha", true, false);
+                          }}
+                        />
+                      </div>
+                    )}
 
                     {/* Submit */}
                     <div className="d-flex justify-content-center align-items-center gap-4">
                       <button
                         type="submit"
                         className="btn btn-secondary text-white px-4 py-1"
-                        disabled={geocodeStatus !== "ok" || !values.acceptedTerms}
-                        title={
-                          geocodeStatus !== "ok"
-                            ? (t("profile.errors.address_not_verified") || "Valida la dirección para continuar")
-                            : (!values.acceptedTerms
-                              ? (t("register.errors.must_accept_terms") || "Debes aceptar las Condiciones de Uso.")
-                              : "")
-                        }
+                        onClick={(e) => {
+                          e.preventDefault();
+                          // si no aceptó términos o hay errores -> marcar todos los campos como tocados
+                          if (!values.acceptedTerms || !isValid || geocodeStatus !== "ok") {
+                            Object.keys(values).forEach((f) => formik.setFieldTouched(f, true, true));
+                            return;
+                          }
+                          // si no hay token -> mostrar captcha y hacer scroll
+                          if (!values.recaptchaToken) {
+                            setFieldValue("_showCaptcha", true, false);
+                            setTimeout(() => captchaBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 0);
+                            return;
+                          }
+                          // todo correcto -> enviar
+                          formik.submitForm();
+                        }}
                       >
                         {t("register.submit")}
                       </button>
                       <a href="/">{t("back.home")}</a>
                     </div>
+
                     {/* Modal Términos */}
                     <Modal
                       id="terms-modal"
@@ -458,7 +500,6 @@ const RegisterPageComponent = () => {
                         </Modal.Title>
                       </Modal.Header>
                       <Modal.Body>
-                        {/* Reutilizamos tu componente de términos; ocultamos su botón propio */}
                         <TermsShelters
                           orgName="Azoopta"
                           lastUpdated="20/09/2025"
@@ -477,8 +518,6 @@ const RegisterPageComponent = () => {
                           type="button"
                           className="btn btn-primary"
                           onClick={() => {
-                            // Marcar aceptación desde el modal
-                            // Nota: setFieldValue viene del render props de Formik (lo tienes arriba)
                             setFieldValue("acceptedTerms", true);
                             setShowTerms(false);
                           }}
@@ -488,7 +527,6 @@ const RegisterPageComponent = () => {
                       </Modal.Footer>
                     </Modal>
                   </Form>
-
                 );
               }}
             </Formik>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Country, State, City } from "country-state-city";
 import { Formik, Field, Form, ErrorMessage } from "formik";
 import * as Yup from "yup";
@@ -17,6 +17,27 @@ import TermsUsers from "../../common/TermsUsers";
 const API = import.meta.env.VITE_API_URL;
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 
+// Componente auxiliar para mostrar el captcha automáticamente cuando el form está OK
+function AutoShowCaptcha({ values, isValid, setFieldValue }) {
+  useEffect(() => {
+    if (
+      isValid &&
+      values.acceptedTerms &&
+      !values.recaptchaToken &&
+      !values._showCaptcha
+    ) {
+      setFieldValue("_showCaptcha", true, false);
+    }
+  }, [
+    isValid,
+    values.acceptedTerms,
+    values.recaptchaToken,
+    values._showCaptcha,
+    setFieldValue,
+  ]);
+  return null;
+}
+
 const RegisterUserComponent = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -25,9 +46,10 @@ const RegisterUserComponent = () => {
   const [cities, setCities] = useState([]);
   const [successMessage, setSuccessMessage] = useState("");
   const [showTerms, setShowTerms] = useState(false);
-
+  const captchaBoxRef = useRef(null);
+  const recaptchaRef = useRef(null);
   const europeanCountryCodes = [
-    "AL","AD","AM","AT","AZ","BY","BE","BA","BG","HR","CY","CZ","DK","EE","FI","FR","GE","DE","GR","HU","IS","IE","IT","KZ","XK","LV","LI","LT","LU","MT","MD","MC","ME","NL","MK","NO","PL","PT","RO","RU","SM","RS","SK","SI","ES","SE","CH","TR","UA","GB","VA",
+    "AL", "AD", "AM", "AT", "AZ", "BY", "BE", "BA", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "GE", "DE", "GR", "HU", "IS", "IE", "IT", "KZ", "XK", "LV", "LI", "LT", "LU", "MT", "MD", "MC", "ME", "NL", "MK", "NO", "PL", "PT", "RO", "RU", "SM", "RS", "SK", "SI", "ES", "SE", "CH", "TR", "UA", "GB", "VA",
   ];
 
   useEffect(() => {
@@ -54,10 +76,12 @@ const RegisterUserComponent = () => {
     city: "",
     password: "",
     confirmPassword: "",
-    recaptchaToken: "",
+    recaptchaToken: "",      // no se valida con Yup
     acceptedTerms: false,
+    _showCaptcha: false,     // control interno
   };
 
+  // OJO: sin recaptchaToken aquí
   const registerSchema = Yup.object({
     firstName: Yup.string().required(t("register.errors.required")),
     lastName: Yup.string().required(t("register.errors.required")),
@@ -76,18 +100,27 @@ const RegisterUserComponent = () => {
     confirmPassword: Yup.string()
       .oneOf([Yup.ref("password"), null], t("register.errors.password_mismatch"))
       .required(t("register.errors.required")),
-    recaptchaToken: Yup.string().required(t("register.errors.captcha") || "Please verify that you are not a robot."),
     acceptedTerms: Yup.bool().oneOf([true], t("register.errors.must_accept_terms") || "Debes aceptar las Condiciones de Uso."),
   });
 
-  const onSubmit = async (values, { setSubmitting, setErrors }) => {
+  const onSubmit = async (values, { setSubmitting, setErrors, setFieldValue }) => {
     try {
+      // Seguridad extra: no enviar si no hay token (aunque el botón ya lo impide)
+      if (!values.reCAPTCHA && !values.recaptchaToken) {
+        setFieldValue("_showCaptcha", true, false);
+        setSubmitting(false);
+        setTimeout(() => {
+          captchaBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 0);
+        return;
+      }
+
       const response = await fetch(`${API}/user/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...values,
-          recaptcha_token: values.recaptchaToken,
+          recaptcha_token: values.recaptchaToken, // nombre estándar
           accepted_terms: !!values.acceptedTerms,
           accepted_terms_at: values.acceptedTerms ? new Date().toISOString() : null,
         }),
@@ -96,6 +129,9 @@ const RegisterUserComponent = () => {
       const data = await response.json();
 
       if (!response.ok) {
+        recaptchaRef.current?.reset();
+        setFieldValue("recaptchaToken", "", false);
+        setFieldValue("_showCaptcha", true, false);
         setErrors({
           email: data.message || t("register.errors.invalid_credentials"),
         });
@@ -106,6 +142,9 @@ const RegisterUserComponent = () => {
         }, 4000);
       }
     } catch (error) {
+      recaptchaRef.current?.reset();
+      setFieldValue("recaptchaToken", "", false);
+      setFieldValue("_showCaptcha", true, false);
       setErrors({ email: t("register.errors.server_error") || "Error del servidor." });
     } finally {
       setSubmitting(false);
@@ -156,9 +195,21 @@ const RegisterUserComponent = () => {
               {successMessage}
             </div>
           ) : (
-            <Formik initialValues={initialValues} validationSchema={registerSchema} onSubmit={onSubmit}>
-              {({ setFieldValue, values }) => (
+            <Formik
+              initialValues={initialValues}
+              validationSchema={registerSchema}
+              onSubmit={onSubmit}
+              validateOnMount
+            >
+              {({ setFieldValue, values, isValid, isSubmitting, submitForm }) => (
                 <Form>
+                  {/* Muestra el captcha automáticamente cuando el form esté listo */}
+                  <AutoShowCaptcha
+                    values={values}
+                    isValid={isValid}
+                    setFieldValue={setFieldValue}
+                  />
+
                   <div className="text-center mb-3">
                     <h2 className="fw-bold mb-0">
                       {t("register.welcome")} <span className="text-primary">Azoopta</span>
@@ -300,26 +351,45 @@ const RegisterUserComponent = () => {
                   </div>
                   <ErrorMessage name="acceptedTerms" component={ErrorComponent} />
 
-                  {/* reCAPTCHA */}
-                  <div className="my-3 d-flex justify-content-center">
-                    <ReCAPTCHA
-                      sitekey={RECAPTCHA_SITE_KEY}
-                      onChange={(token) => setFieldValue("recaptchaToken", token || "")}
-                      onExpired={() => setFieldValue("recaptchaToken", "")}
-                    />
-                  </div>
-                  <ErrorMessage name="recaptchaToken" component={ErrorComponent} />
+                  {/* reCAPTCHA: aparece automáticamente cuando el form está listo */}
+                  {values._showCaptcha && (
+                    <div className="my-3 d-flex justify-content-center" ref={captchaBoxRef}>
+                      <ReCAPTCHA
+                        ref={recaptchaRef}
+                        sitekey={RECAPTCHA_SITE_KEY}
+                        onChange={(token) => {
+                          // Guardamos token (habilitará el botón)
+                          setFieldValue("recaptchaToken", token || "", false);
+                        }}
+                        onExpired={() => {
+                          // Si caduca, vaciamos y se volverá a mostrar automáticamente
+                          setFieldValue("recaptchaToken", "", false);
+                          setFieldValue("_showCaptcha", true, false);
+                        }}
+                      />
+                    </div>
+                  )}
 
                   <div className="d-flex justify-content-center align-items-center gap-5 mt-3">
                     <button
                       type="submit"
                       className="btn btn-secondary text-white px-4"
-                      disabled={!values.acceptedTerms}
-                      title={
-                        !values.acceptedTerms
-                          ? (t("register.errors.must_accept_terms") || "Debes aceptar las Condiciones de Uso.")
-                          : ""
-                      }
+                      onClick={(e) => {
+                        e.preventDefault();
+                        // si faltan términos o hay errores → marcar touched
+                        if (!values.acceptedTerms || !isValid) {
+                          Object.keys(values).forEach((field) => formik.setFieldTouched(field, true, true));
+                          return;
+                        }
+                        // si no hay token → mostrar captcha
+                        if (!values.recaptchaToken) {
+                          setFieldValue("_showCaptcha", true, false);
+                          setTimeout(() => captchaBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 0);
+                          return;
+                        }
+                        // todo correcto → enviar
+                        submitForm();
+                      }}
                     >
                       {t("register.submit")}
                     </button>
@@ -345,7 +415,6 @@ const RegisterUserComponent = () => {
                       </Modal.Title>
                     </Modal.Header>
                     <Modal.Body>
-                      {/* Reutilizamos el mismo componente de términos */}
                       <TermsUsers orgName="Azoopta" lastUpdated="20/09/2025" showAccept={false} />
                     </Modal.Body>
                     <Modal.Footer>
@@ -360,7 +429,6 @@ const RegisterUserComponent = () => {
                         type="button"
                         className="btn btn-primary"
                         onClick={() => {
-                          // marcar aceptación desde el modal
                           setFieldValue("acceptedTerms", true);
                           setShowTerms(false);
                         }}
