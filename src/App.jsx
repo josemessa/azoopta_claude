@@ -29,6 +29,7 @@ import { useSelector } from "react-redux";
 import ComingSoon from "../src/pages/ComingSoon/ComingSoon";
 import EditUserProfile from "../src/components/UserProfile/UserProfile";
 import MyRequests from "./components/MyRequests/MyRequestsComponent";
+import PrivateRouteModal from "./routes/PrivateRouteModal";
 
 /** Redirección automática solo la primera vez que se entra a "/" por sesión.
  *  - Si userData?.role === "entity" → navega a /dashboard y marca la sesión.
