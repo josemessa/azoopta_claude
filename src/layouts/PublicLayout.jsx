@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Link, Outlet, useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Modal, Button, Form } from "react-bootstrap";
 import { Formik } from "formik";
 import * as Yup from "yup";
@@ -13,6 +13,7 @@ import Navbar from "../common/NavbarPublic";
 import bannerLeft from "../assets/banner_left.png";
 import bannerRight from "../assets/banner_right.png";
 import bannerTop from "../assets/banner.gif";
+
 const API = import.meta.env.VITE_API_URL;
 
 const PublicLayout = () => {
@@ -21,12 +22,22 @@ const PublicLayout = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const [loginMessage, setLoginMessage] = useState("");
 
   const handleCloseLogin = () => setShowLogin(false);
   const handleShowLogin = () => setShowLogin(true);
   const handleShowRegisterType = () => setShowRegisterType(true);
   const handleCloseRegisterType = () => setShowRegisterType(false);
+
+  // 👇 Abrir modal de login si venimos de una ruta privada (state.openLogin)
+  useEffect(() => {
+    if (location.state && location.state.openLogin) {
+      handleShowLogin(); // <- usar el setter local
+      // limpia el state para que no reabra en siguientes navegaciones
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.state, location.pathname, navigate]);
 
   const handleRegisterChoice = (type) => {
     handleCloseRegisterType();
@@ -46,8 +57,6 @@ const PublicLayout = () => {
   });
 
   const onSubmit = async (values, { setSubmitting, setErrors }) => {
-    // o Boolean(bannerRight)
-
     try {
       const response = await fetch(`${API}/auth/login`, {
         method: "POST",
@@ -72,8 +81,7 @@ const PublicLayout = () => {
       localStorage.setItem("token", data.token);
       if (refreshToken) localStorage.setItem("refresh_token", refreshToken);
 
-      // ⬇️ IMPORTANTE: despacha ambos tokens a Redux
-      // ajusta a tu slice: user/entity + token + refreshToken
+      // ⬇️ Despacha a Redux
       dispatch(
         loginSuccess({
           entity: data.data,
@@ -87,9 +95,20 @@ const PublicLayout = () => {
       setTimeout(() => {
         setLoginMessage("");
         handleCloseLogin();
+
+        // 🔁 Redirección inteligente: vuelve a la ruta pendiente si existe
+        const pending = sessionStorage.getItem("nextAfterLogin");
+        sessionStorage.removeItem("nextAfterLogin");
+
         const role = data?.data?.role;
-        if (role === "entity") navigate("/dashboard");
-        else navigate("/");
+
+        if (pending && pending.startsWith("/")) {
+          navigate(pending, { replace: true });
+        } else if (role === "entity") {
+          navigate("/dashboard", { replace: true });
+        } else {
+          navigate("/", { replace: true });
+        }
       }, 1500);
     } catch (error) {
       console.error("Error al iniciar sesión:", error);
@@ -98,8 +117,10 @@ const PublicLayout = () => {
       setSubmitting(false);
     }
   };
+
   const showLeftAd = true; // o Boolean(bannerLeft)
   const showRightAd = false;
+
   return (
     <div className="d-flex flex-column min-vh-100">
       {/* Navbar sticky */}
@@ -119,7 +140,6 @@ const PublicLayout = () => {
       />
 
       {/* Cuerpo con 3 columnas: publi izq / centro (Outlet) / publi der */}
-
       <div className="flex-grow-1">
         <div className="container-fluid py-2 px-0 px-lg-3 py-lg-4">
           <div className="row justify-content-center g-0">
@@ -134,7 +154,6 @@ const PublicLayout = () => {
 
             {/* Centro */}
             <div className="col-12 col-lg mx-auto">
-              {/* ancho máximo para lectura cómoda y centrado */}
               <div className="mx-3">
                 <Outlet />
               </div>
@@ -221,10 +240,7 @@ const PublicLayout = () => {
 
                   <div className="text-center mt-3 mb-4">
                     {t("login.forgotPassword")}{" "}
-                    <Link
-                      to="/forgot-password"
-                      className="text-decoration-none"
-                    >
+                    <Link to="/forgot-password" className="text-decoration-none">
                       {t("login.forgotPasswordLink")}
                     </Link>
                   </div>

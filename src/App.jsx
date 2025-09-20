@@ -98,7 +98,11 @@ function App() {
             <Route path="/bylocation" element={<AnimalsByAreaPage />} />
             <Route path="/favourites" element={<FavoritePets />} />
             <Route path="/myprofile" element={<EditUserProfile />} />
-            <Route path="/myrequests" element={<MyRequests />} />
+            <Route path="/myrequests" element={
+              <PrivateRouteModal>
+                <MyRequests />
+              </PrivateRouteModal>
+            } />
 
             <Route path="/shelter/:shelter_slug" element={<ShelterPage />} />
 
@@ -110,7 +114,7 @@ function App() {
 
           {/* Rutas privadas: el layout es independiente, y cada página va protegida */}
           <Route element={<PrivateLayout />}>
-                      <Route path="/comingsoon" element={<ComingSoon />} />
+            <Route path="/comingsoon" element={<ComingSoon />} />
 
             <Route
               path="/profile"
