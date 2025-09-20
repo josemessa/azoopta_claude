@@ -1,6 +1,6 @@
 // Sobrescribe los colores ANTES de importar Bootstrap
-$primary: #21156b;     // Verde para Azoopta
-$secondary: #3dc0c2;   // Morado como acento
+$primary: #21156b;     // Azul para Azoopta
+$secondary: #3dc0c2;   // botones aguamarina como acento
 @import "bootstrap/scss/bootstrap";
 /* Asegúrate de importar los estilos de Leaflet */
 @import "leaflet/dist/leaflet.css";
