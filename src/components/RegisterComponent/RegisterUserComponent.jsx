@@ -10,6 +10,9 @@ import ErrorComponent from "../ErrorComponent/ErrorComponent";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import ProvinceMunicipalitySelect from "../../common/ProvinceMunicipalitySelect";
 import ReCAPTCHA from "react-google-recaptcha";
+import { Modal } from "react-bootstrap";
+import azooptaLogo from "../../assets/azoopta_con_logo.png";
+import TermsUsers from "../../common/TermsUsers";
 
 const API = import.meta.env.VITE_API_URL;
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
@@ -20,7 +23,9 @@ const RegisterUserComponent = () => {
   const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
-  const [successMessage, setSuccessMessage] = React.useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+  const [showTerms, setShowTerms] = useState(false);
+
   const europeanCountryCodes = [
     "AL","AD","AM","AT","AZ","BY","BE","BA","BG","HR","CY","CZ","DK","EE","FI","FR","GE","DE","GR","HU","IS","IE","IT","KZ","XK","LV","LI","LT","LU","MT","MD","MC","ME","NL","MK","NO","PL","PT","RO","RU","SM","RS","SK","SI","ES","SE","CH","TR","UA","GB","VA",
   ];
@@ -30,11 +35,10 @@ const RegisterUserComponent = () => {
     const europeanCountries = allCountries
       .filter((c) => europeanCountryCodes.includes(c.isoCode))
       .sort((a, b) => {
-        if (a.isoCode === "ES") return -1; // España primero
+        if (a.isoCode === "ES") return -1;
         if (b.isoCode === "ES") return 1;
-        return a.name.localeCompare(b.name); // luego orden alfabético
+        return a.name.localeCompare(b.name);
       });
-
     setCountries(europeanCountries);
   }, []);
 
@@ -50,42 +54,30 @@ const RegisterUserComponent = () => {
     city: "",
     password: "",
     confirmPassword: "",
-    recaptchaToken: "", // 👈 nuevo
+    recaptchaToken: "",
+    acceptedTerms: false,
   };
 
   const registerSchema = Yup.object({
     firstName: Yup.string().required(t("register.errors.required")),
     lastName: Yup.string().required(t("register.errors.required")),
-    email: Yup.string()
-      .required(t("register.errors.required"))
-      .email(t("register.errors.email")),
+    email: Yup.string().required(t("register.errors.required")).email(t("register.errors.email")),
     phone: Yup.string()
       .required(t("register.errors.required"))
-      .test("is-valid-phone", t("register.errors.phone_format"), (value) =>
-        isValidPhoneNumber(value || "")
-      ),
+      .test("is-valid-phone", t("register.errors.phone_format"), (value) => isValidPhoneNumber(value || "")),
     street: Yup.string().required(t("register.errors.required")),
-    postalCode: Yup.string()
-      .required(t("register.errors.required"))
-      .matches(/^\d{5}$/, t("register.errors.invalid_postal")),
+    postalCode: Yup.string().required(t("register.errors.required")).matches(/^\d{5}$/, t("register.errors.invalid_postal")),
     country: Yup.string().required(t("register.errors.required")),
     province: Yup.string().required(t("register.errors.required")),
     city: Yup.string().required(t("register.errors.required")),
     password: Yup.string()
       .required(t("register.errors.required"))
-      .matches(
-        /^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}$/,
-        t("register.errors.password_weak")
-      ),
+      .matches(/^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}$/, t("register.errors.password_weak")),
     confirmPassword: Yup.string()
-      .oneOf(
-        [Yup.ref("password"), null],
-        t("register.errors.password_mismatch")
-      )
+      .oneOf([Yup.ref("password"), null], t("register.errors.password_mismatch"))
       .required(t("register.errors.required")),
-    recaptchaToken: Yup.string().required(
-      t("register.errors.captcha") || "Please verify that you are not a robot."
-    ),
+    recaptchaToken: Yup.string().required(t("register.errors.captcha") || "Please verify that you are not a robot."),
+    acceptedTerms: Yup.bool().oneOf([true], t("register.errors.must_accept_terms") || "Debes aceptar las Condiciones de Uso."),
   });
 
   const onSubmit = async (values, { setSubmitting, setErrors }) => {
@@ -95,7 +87,9 @@ const RegisterUserComponent = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...values,
-          recaptcha_token: values.recaptchaToken, // 👈 enviar al backend
+          recaptcha_token: values.recaptchaToken,
+          accepted_terms: !!values.acceptedTerms,
+          accepted_terms_at: values.acceptedTerms ? new Date().toISOString() : null,
         }),
       });
 
@@ -112,7 +106,7 @@ const RegisterUserComponent = () => {
         }, 4000);
       }
     } catch (error) {
-      setErrors({ email: t("register.errors.server_error") });
+      setErrors({ email: t("register.errors.server_error") || "Error del servidor." });
     } finally {
       setSubmitting(false);
     }
@@ -153,7 +147,7 @@ const RegisterUserComponent = () => {
           height: "100%",
           zIndex: 1,
         }}
-      ></div>
+      />
 
       <div style={{ zIndex: 2, width: "100%", maxWidth: "720px" }}>
         <div className="card shadow-sm rounded-4 px-4 py-3">
@@ -162,42 +156,25 @@ const RegisterUserComponent = () => {
               {successMessage}
             </div>
           ) : (
-            <Formik
-              initialValues={initialValues}
-              validationSchema={registerSchema}
-              onSubmit={onSubmit}
-            >
-              {({ setFieldValue }) => (
+            <Formik initialValues={initialValues} validationSchema={registerSchema} onSubmit={onSubmit}>
+              {({ setFieldValue, values }) => (
                 <Form>
                   <div className="text-center mb-3">
                     <h2 className="fw-bold mb-0">
-                      {t("register.welcome")}{" "}
-                      <span className="text-primary">Azoopta</span>
+                      {t("register.welcome")} <span className="text-primary">Azoopta</span>
                     </h2>
-                    <small className="text-muted">
-                      {t("register.description_user")}
-                    </small>
+                    <small className="text-muted">{t("register.description_user")}</small>
                   </div>
 
                   <div className="row g-2 mb-2">
                     <div className="col-md-6">
                       <label className="form-label">{t("register.name")}</label>
-                      <Field
-                        name="firstName"
-                        type="text"
-                        className="form-control"
-                      />
+                      <Field name="firstName" type="text" className="form-control" />
                       <ErrorMessage name="firstName" component={ErrorComponent} />
                     </div>
                     <div className="col-md-6">
-                      <label className="form-label">
-                        {t("register.surname")}
-                      </label>
-                      <Field
-                        name="lastName"
-                        type="text"
-                        className="form-control"
-                      />
+                      <label className="form-label">{t("register.surname")}</label>
+                      <Field name="lastName" type="text" className="form-control" />
                       <ErrorMessage name="lastName" component={ErrorComponent} />
                     </div>
                   </div>
@@ -215,39 +192,24 @@ const RegisterUserComponent = () => {
 
                   <div className="row g-2 mb-2">
                     <div className="col-md-10">
-                      <label className="form-label">
-                        {t("register.address")}
-                      </label>
+                      <label className="form-label">{t("register.address")}</label>
                       <Field name="street" type="text" className="form-control" />
                       <ErrorMessage name="street" component={ErrorComponent} />
                     </div>
                     <div className="col-md-2">
-                      <label className="form-label">
-                        {t("register.postal_code")}
-                      </label>
-                      <Field
-                        name="postalCode"
-                        type="text"
-                        className="form-control"
-                      />
-                      <ErrorMessage
-                        name="postalCode"
-                        component={ErrorComponent}
-                      />
+                      <label className="form-label">{t("register.postal_code")}</label>
+                      <Field name="postalCode" type="text" className="form-control" />
+                      <ErrorMessage name="postalCode" component={ErrorComponent} />
                     </div>
 
                     <Field name="country">
                       {({ field, form }) => (
                         <div className="col-md-4">
-                          <label className="form-label">
-                            {t("register.country")}
-                          </label>
+                          <label className="form-label">{t("register.country")}</label>
                           <select
                             {...field}
                             className="form-select"
-                            onChange={(e) => {
-                              handleCountryChange(e, form.setFieldValue);
-                            }}
+                            onChange={(e) => handleCountryChange(e, form.setFieldValue)}
                           >
                             <option value="">{t("register.select")}</option>
                             {countries.map((c) => (
@@ -256,15 +218,12 @@ const RegisterUserComponent = () => {
                               </option>
                             ))}
                           </select>
-                          <ErrorMessage
-                            name="country"
-                            component={ErrorComponent}
-                          />
+                          <ErrorMessage name="country" component={ErrorComponent} />
                         </div>
                       )}
                     </Field>
 
-                    {/* Mostrar ProvinceMunicipalitySelect si el país es España, si no los otros campos */}
+                    {/* España: selector propio; otros países: states/cities dinámicos */}
                     <Field>
                       {({ form }) =>
                         form.values.country === "ES" ? (
@@ -274,33 +233,22 @@ const RegisterUserComponent = () => {
                             <Field name="province">
                               {({ field, form }) => (
                                 <div className="col-md-4">
-                                  <label className="form-label">
-                                    {t("register.caprovince")}
-                                  </label>
+                                  <label className="form-label">{t("register.caprovince")}</label>
                                   <select
                                     {...field}
                                     className="form-select"
                                     onChange={(e) =>
-                                      handleStateChange(
-                                        e,
-                                        form.setFieldValue,
-                                        form.values.country
-                                      )
+                                      handleStateChange(e, form.setFieldValue, form.values.country)
                                     }
                                   >
-                                    <option value="">
-                                      {t("register.select")}
-                                    </option>
+                                    <option value="">{t("register.select")}</option>
                                     {states.map((s) => (
                                       <option key={s.isoCode} value={s.isoCode}>
                                         {s.name}
                                       </option>
                                     ))}
                                   </select>
-                                  <ErrorMessage
-                                    name="province"
-                                    component={ErrorComponent}
-                                  />
+                                  <ErrorMessage name="province" component={ErrorComponent} />
                                 </div>
                               )}
                             </Field>
@@ -308,23 +256,16 @@ const RegisterUserComponent = () => {
                             <Field name="city">
                               {({ field }) => (
                                 <div className="col-md-4">
-                                  <label className="form-label">
-                                    {t("register.city")}
-                                  </label>
+                                  <label className="form-label">{t("register.city")}</label>
                                   <select {...field} className="form-select">
-                                    <option value="">
-                                      {t("register.select")}
-                                    </option>
+                                    <option value="">{t("register.select")}</option>
                                     {cities.map((c) => (
                                       <option key={c.name} value={c.name}>
                                         {c.name}
                                       </option>
                                     ))}
                                   </select>
-                                  <ErrorMessage
-                                    name="city"
-                                    component={ErrorComponent}
-                                  />
+                                  <ErrorMessage name="city" component={ErrorComponent} />
                                 </div>
                               )}
                             </Field>
@@ -336,13 +277,34 @@ const RegisterUserComponent = () => {
 
                   <PasswordFields />
 
+                  {/* Aceptación de Condiciones (checkbox + modal) */}
+                  <div className="form-check my-2 d-flex justify-content-center align-items-center gap-2">
+                    <Field
+                      id="acceptedTerms"
+                      name="acceptedTerms"
+                      type="checkbox"
+                      className="form-check-input"
+                    />
+                    <label className="form-check-label mb-0" htmlFor="acceptedTerms">
+                      {t("register.i_accept") || "He leído y acepto"}
+                    </label>
+                    <button
+                      type="button"
+                      className="btn btn-link p-0 align-baseline"
+                      onClick={() => setShowTerms(true)}
+                      aria-controls="terms-modal"
+                      aria-expanded={showTerms ? "true" : "false"}
+                    >
+                      {t("register.terms_title") || "las Condiciones de Uso para Protectoras"}
+                    </button>
+                  </div>
+                  <ErrorMessage name="acceptedTerms" component={ErrorComponent} />
+
                   {/* reCAPTCHA */}
                   <div className="my-3 d-flex justify-content-center">
                     <ReCAPTCHA
                       sitekey={RECAPTCHA_SITE_KEY}
-                      onChange={(token) =>
-                        setFieldValue("recaptchaToken", token || "")
-                      }
+                      onChange={(token) => setFieldValue("recaptchaToken", token || "")}
                       onExpired={() => setFieldValue("recaptchaToken", "")}
                     />
                   </div>
@@ -352,11 +314,61 @@ const RegisterUserComponent = () => {
                     <button
                       type="submit"
                       className="btn btn-secondary text-white px-4"
+                      disabled={!values.acceptedTerms}
+                      title={
+                        !values.acceptedTerms
+                          ? (t("register.errors.must_accept_terms") || "Debes aceptar las Condiciones de Uso.")
+                          : ""
+                      }
                     >
                       {t("register.submit")}
                     </button>
                     <a href="/">{t("back.home")}</a>
                   </div>
+
+                  {/* Modal Términos */}
+                  <Modal
+                    id="terms-modal"
+                    show={showTerms}
+                    onHide={() => setShowTerms(false)}
+                    size="lg"
+                    centered
+                    scrollable
+                  >
+                    <Modal.Header closeButton>
+                      <Modal.Title>
+                        <img
+                          src={azooptaLogo}
+                          alt="Azoopta"
+                          style={{ height: "40px", width: "auto" }}
+                        />
+                      </Modal.Title>
+                    </Modal.Header>
+                    <Modal.Body>
+                      {/* Reutilizamos el mismo componente de términos */}
+                      <TermsUsers orgName="Azoopta" lastUpdated="20/09/2025" showAccept={false} />
+                    </Modal.Body>
+                    <Modal.Footer>
+                      <button
+                        type="button"
+                        className="btn btn-outline-secondary"
+                        onClick={() => setShowTerms(false)}
+                      >
+                        {t("common.close") || "Cerrar"}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={() => {
+                          // marcar aceptación desde el modal
+                          setFieldValue("acceptedTerms", true);
+                          setShowTerms(false);
+                        }}
+                      >
+                        {t("register.accept_terms") || "Acepto las condiciones"}
+                      </button>
+                    </Modal.Footer>
+                  </Modal>
                 </Form>
               )}
             </Formik>
