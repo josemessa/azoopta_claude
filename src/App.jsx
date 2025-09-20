@@ -128,9 +128,11 @@ function App() {
             <Route
               path="/dashboard"
               element={
+                <PrivateRouteModal>
                 <PrivateRoute>
                   <Dashboard />
                 </PrivateRoute>
+                </PrivateRouteModal>
               }
             />
             <Route
