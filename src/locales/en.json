@@ -12,7 +12,8 @@
     "unknown": "Unknown",
     "registered_user": "Registered",
     "unregistered_user": "Not registered",
-    "close": "Close"
+    "close": "Close",
+    "working": "Wait a moment"
   },
   "login": {
     "success": "Login successfull. Welcome!",
@@ -124,7 +125,7 @@
     }
   },
   "filters": {
-    "reset": "Reset filters",
+    "clear": "Reset filters",
     "available": "By availability",
     "byavailable": "Availability",
     "onlyAvailable": "Only available animals",

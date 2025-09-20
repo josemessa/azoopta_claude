@@ -13,7 +13,8 @@
     "no_assigned": "Sin asignar",
     "registered_user": "Registrado",
     "unregistered_user": "No registrado",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "working": "Espere un instante"
   },
   "login": {
     "success": "Login correcto. Bienvenido!",
@@ -204,7 +205,7 @@
     "activity": "Seleccione nivel"
   },
   "filters": {
-    "reset": "Borrar filtros",
+    "clear": "Borrar filtros",
     "available": "Por disponibilidad",
     "onlyAvailable": "Solo animales disponibles",
     "onlyUnavailable": "Solo animales ya adoptados",
