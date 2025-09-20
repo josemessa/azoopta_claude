@@ -10,7 +10,9 @@ import { isValidPhoneNumber } from "react-phone-number-input";
 import AddressSection from "../../common/AddressSection";
 import { GoogleMap, Marker } from "@react-google-maps/api";
 import ReCAPTCHA from "react-google-recaptcha";
-
+import { Modal } from "react-bootstrap";
+import TermsShelters from "../../common/TermsShelters";
+import azooptaLogo from "../../assets/azoopta_con_logo.png"
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 const API = import.meta.env.VITE_API_URL;
 
@@ -26,16 +28,16 @@ const norm = (s = "") =>
   s.toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
 const ES_CP_PROVINCES = {
-  "01": "Álava","02": "Albacete","03": "Alicante","04": "Almería","05": "Ávila",
-  "06": "Badajoz","07": "Illes Balears","08": "Barcelona","09": "Burgos","10": "Cáceres",
-  "11": "Cádiz","12": "Castellón","13": "Ciudad Real","14": "Córdoba","15": "A Coruña",
-  "16": "Cuenca","17": "Girona","18": "Granada","19": "Guadalajara","20": "Gipuzkoa",
-  "21": "Huelva","22": "Huesca","23": "Jaén","24": "León","25": "Lleida","26": "La Rioja",
-  "27": "Lugo","28": "Madrid","29": "Málaga","30": "Murcia","31": "Navarra","32": "Ourense",
-  "33": "Asturias","34": "Palencia","35": "Las Palmas","36": "Pontevedra","37": "Salamanca",
-  "38": "Santa Cruz de Tenerife","39": "Cantabria","40": "Segovia","41": "Sevilla",
-  "42": "Soria","43": "Tarragona","44": "Teruel","45": "Toledo","46": "València",
-  "47": "Valladolid","48": "Bizkaia","49": "Zamora","50": "Zaragoza","51": "Ceuta","52": "Melilla",
+  "01": "Álava", "02": "Albacete", "03": "Alicante", "04": "Almería", "05": "Ávila",
+  "06": "Badajoz", "07": "Illes Balears", "08": "Barcelona", "09": "Burgos", "10": "Cáceres",
+  "11": "Cádiz", "12": "Castellón", "13": "Ciudad Real", "14": "Córdoba", "15": "A Coruña",
+  "16": "Cuenca", "17": "Girona", "18": "Granada", "19": "Guadalajara", "20": "Gipuzkoa",
+  "21": "Huelva", "22": "Huesca", "23": "Jaén", "24": "León", "25": "Lleida", "26": "La Rioja",
+  "27": "Lugo", "28": "Madrid", "29": "Málaga", "30": "Murcia", "31": "Navarra", "32": "Ourense",
+  "33": "Asturias", "34": "Palencia", "35": "Las Palmas", "36": "Pontevedra", "37": "Salamanca",
+  "38": "Santa Cruz de Tenerife", "39": "Cantabria", "40": "Segovia", "41": "Sevilla",
+  "42": "Soria", "43": "Tarragona", "44": "Teruel", "45": "Toledo", "46": "València",
+  "47": "Valladolid", "48": "Bizkaia", "49": "Zamora", "50": "Zaragoza", "51": "Ceuta", "52": "Melilla",
 };
 
 const provinceMatchesPostal = (postalCode, province) => {
@@ -53,6 +55,7 @@ const RegisterPageComponent = () => {
   const navigate = useNavigate();
 
   const [geoError, setGeoError] = React.useState("");
+  const [showTerms, setShowTerms] = React.useState(false);
   const [geocodeStatus, setGeocodeStatus] = React.useState("idle");
   const [successMessage, setSuccessMessage] = React.useState("");
 
@@ -81,6 +84,7 @@ const RegisterPageComponent = () => {
     managerEmail: "",
     managerPhone: "",
     recaptchaToken: "",
+    acceptedTerms: false,
   };
 
   const onSubmit = async (values, { setSubmitting, setErrors }) => {
@@ -126,6 +130,7 @@ const RegisterPageComponent = () => {
         manager_email: values.managerEmail,
         manager_phone: values.managerPhone,
         recaptcha_token: values.recaptchaToken,
+        accepted_terms: !!values.acceptedTerms,
       };
 
       const response = await fetch(`${API}/entity/register`, {
@@ -183,6 +188,8 @@ const RegisterPageComponent = () => {
     managerPhone: Yup.string()
       .required(t("register.errors.required"))
       .test("valid-phone", t("register.errors.phone_format"), (v) => isValidPhoneNumber(v || "")),
+    acceptedTerms: Yup.bool()
+      .oneOf([true], t("register.errors.must_accept_terms") || "Debes aceptar las Condiciones de Uso."),
   });
 
   const validate = (values) => {
@@ -381,6 +388,28 @@ const RegisterPageComponent = () => {
                     <div className="my-2">
                       <PasswordFields />
                     </div>
+                    {/* Aceptación de Condiciones */}
+                    <div className="form-check my-2 d-flex justify-content-center align-items-center gap-2">
+                      <Field
+                        id="acceptedTerms"
+                        name="acceptedTerms"
+                        type="checkbox"
+                        className="form-check-input"
+                      />
+                      <label className="form-check-label mb-0" htmlFor="acceptedTerms">
+                        {t("register.i_accept") || "He leído y acepto"}
+                      </label>
+                      <button
+                        type="button"
+                        className="btn btn-link p-0 align-baseline"
+                        onClick={() => setShowTerms(true)}
+                        aria-controls="terms-modal"
+                        aria-expanded={showTerms ? "true" : "false"}
+                      >
+                        {t("register.terms_title") || "las Condiciones de Uso para Protectoras"}
+                      </button>
+                    </div>
+                      <ErrorMessage name="acceptedTerms" component={ErrorComponent} />
 
                     {/* reCAPTCHA */}
                     <div className="my-2 d-flex justify-content-center">
@@ -397,18 +426,69 @@ const RegisterPageComponent = () => {
                       <button
                         type="submit"
                         className="btn btn-secondary text-white px-4 py-1"
-                        disabled={geocodeStatus !== "ok"}
+                        disabled={geocodeStatus !== "ok" || !values.acceptedTerms}
                         title={
                           geocodeStatus !== "ok"
                             ? (t("profile.errors.address_not_verified") || "Valida la dirección para continuar")
-                            : ""
+                            : (!values.acceptedTerms
+                              ? (t("register.errors.must_accept_terms") || "Debes aceptar las Condiciones de Uso.")
+                              : "")
                         }
                       >
                         {t("register.submit")}
                       </button>
                       <a href="/">{t("back.home")}</a>
                     </div>
+                    {/* Modal Términos */}
+                    <Modal
+                      id="terms-modal"
+                      show={showTerms}
+                      onHide={() => setShowTerms(false)}
+                      size="lg"
+                      centered
+                      scrollable
+                    >
+                      <Modal.Header closeButton>
+                        <Modal.Title>
+                          <img
+                            src={azooptaLogo}
+                            alt="Azoopta"
+                            style={{ height: "40px", width: "auto" }}
+                          />
+                        </Modal.Title>
+                      </Modal.Header>
+                      <Modal.Body>
+                        {/* Reutilizamos tu componente de términos; ocultamos su botón propio */}
+                        <TermsShelters
+                          orgName="Azoopta"
+                          lastUpdated="20/09/2025"
+                          showAccept={false}
+                        />
+                      </Modal.Body>
+                      <Modal.Footer>
+                        <button
+                          type="button"
+                          className="btn btn-outline-secondary"
+                          onClick={() => setShowTerms(false)}
+                        >
+                          {t("common.close") || "Cerrar"}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => {
+                            // Marcar aceptación desde el modal
+                            // Nota: setFieldValue viene del render props de Formik (lo tienes arriba)
+                            setFieldValue("acceptedTerms", true);
+                            setShowTerms(false);
+                          }}
+                        >
+                          {t("register.accept_terms") || "Acepto las condiciones"}
+                        </button>
+                      </Modal.Footer>
+                    </Modal>
                   </Form>
+
                 );
               }}
             </Formik>

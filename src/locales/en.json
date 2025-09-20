@@ -11,7 +11,8 @@
     "confirm_unavailable": "Confirm change in availability",
     "unknown": "Unknown",
     "registered_user": "Registered",
-    "unregistered_user": "Not registered"
+    "unregistered_user": "Not registered",
+    "close": "Close"
   },
   "login": {
     "success": "Login successfull. Welcome!",
@@ -85,6 +86,10 @@
     "asShelter": "As an animal shelter",
     "asAdopter": "As an adopter",
     "description_user": "Register as an adopter to find your next furry companion.",
+    "accept_terms": "I agree with terms",
+    "terms_title": "Use terms",
+    "i_accept": "I have read and accept the terms of use",
+
     "options": {
       "association": "Association",
       "foundation": "Foundation",
@@ -92,6 +97,7 @@
       "other": "Other"
     },
     "errors": {
+      "must_accept_terms": "You must accept the terms of use.",
       "required": "This field is required",
       "required_street": "Street is required",
       "required_city": "City is required",

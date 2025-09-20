@@ -29,6 +29,7 @@ import MyRequests from "./components/MyRequests/MyRequestsComponent";
 
 // 👇 Nueva guardia declarativa
 import RequireAuthModal from "./routes/RequireAuthModal";
+import TermsShelters from "./common/TermsShelters";
 
 /** Redirección automática solo la primera vez que se entra a "/" por sesión. */
 function AutoRedirectRootOnce() {
@@ -83,7 +84,10 @@ function App() {
             <Route path="favourites" element={<FavoritePets />} />
             <Route path="myprofile" element={<EditUserProfile />} />
             <Route path="shelter/:shelter_slug" element={<ShelterPage />} />
-
+            <Route
+              path="legal/condiciones-protectoras"
+              element={<TermsShelters/>}
+            />
             {/* myrequests requiere login (usuario o entidad) */}
             <Route element={<RequireAuthModal roles={["user", "entity"]} />}>
               <Route path="myrequests" element={<MyRequests />} />

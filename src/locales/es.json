@@ -12,7 +12,9 @@
     "unknown": "Desconocida",
     "no_assigned": "Sin asignar",
     "registered_user": "Registrado",
-    "unregistered_user": "No registrado"
+    "unregistered_user": "No registrado",
+    "close": "Cerrar"
+
   },
   "login": {
     "success": "Login correcto. Bienvenido!",
@@ -86,6 +88,10 @@
     "asShelter": "Como entidad protectora",
     "asAdopter": "Como adoptante",
     "description_user": "Regístrate como adoptante para encontrar a tu próximo compañero peludo.",
+    "accept_terms": "Acepto los terminos",
+    "terms_title" : "Terminos de uso",
+      "i_accept": "He leido y acepto los términos de uso",
+
     "options": {
       "association": "Asociación",
       "foundation": "Fundación",
@@ -93,6 +99,7 @@
       "other": "Otra"
     },
     "errors": {
+      "must_accept_terms": "Debe aceptar los terminos de uso",
       "invalid_credentials": "Credenciales inválidas",
       "required_street": "La calle es obligatoria",
       "required_city": "La ciudad es obligatoria",
