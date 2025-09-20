@@ -6,7 +6,7 @@ export default function RequireAuthModal({ roles }) {
   const { userData, token } = useSelector((s) => s.auth || {});
   const location = useLocation();
 
-  const isAuthed = !!token && !!userData;
+  const isAuthed = !!token || !!userData;
   const roleOK = !roles || roles.includes(userData?.role);
 
   if (!isAuthed || !roleOK) {
