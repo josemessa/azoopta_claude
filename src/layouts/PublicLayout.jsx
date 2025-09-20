@@ -1,3 +1,4 @@
+// src/layouts/PublicLayout.jsx
 import React, { useState, useEffect } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Modal, Button, Form } from "react-bootstrap";
@@ -9,11 +10,9 @@ import { loginSuccess } from "/src/redux/slices/authSlice";
 import Footer from "../common/Footer";
 import Navbar from "../common/NavbarPublic";
 
-// 🔹 Banners (mismos que en Landing)
 import bannerLeft from "../assets/banner_left.png";
 import bannerRight from "../assets/banner_right.png";
 import bannerTop from "../assets/banner.gif";
-
 const API = import.meta.env.VITE_API_URL;
 
 const PublicLayout = () => {
@@ -30,12 +29,11 @@ const PublicLayout = () => {
   const handleShowRegisterType = () => setShowRegisterType(true);
   const handleCloseRegisterType = () => setShowRegisterType(false);
 
-  // 👇 Abrir modal de login si venimos de una ruta privada (state.openLogin)
   useEffect(() => {
-    if (location.state && location.state.openLogin) {
-      handleShowLogin(); // <- usar el setter local
-      // limpia el state para que no reabra en siguientes navegaciones
-      navigate(location.pathname, { replace: true, state: {} });
+    if (location.state?.openLogin) {
+      setShowLogin(true); // 👈 abrir modal
+      // limpiar el state para no reabrir en siguientes navegaciones
+      navigate(location.pathname, { replace: true, state: null });
     }
   }, [location.state, location.pathname, navigate]);
 
@@ -64,7 +62,7 @@ const PublicLayout = () => {
         body: JSON.stringify(values),
       });
 
-      const data = await response.json(); // { status, data: user, token, token_refresh }
+      const data = await response.json();
       if (!response.ok) {
         setErrors({
           email: data.message || t("register.errors.invalid_credentials"),
@@ -72,16 +70,13 @@ const PublicLayout = () => {
         return;
       }
 
-      // ⬇️ recoger refresh del body o del header (por si usas cabecera)
       const refreshFromHeader = response.headers.get("refresh-token");
       const refreshToken = data.token_refresh || refreshFromHeader || null;
 
-      // Guarda en localStorage
       localStorage.setItem("authData", JSON.stringify(data.data));
       localStorage.setItem("token", data.token);
       if (refreshToken) localStorage.setItem("refresh_token", refreshToken);
 
-      // ⬇️ Despacha a Redux
       dispatch(
         loginSuccess({
           entity: data.data,
@@ -96,20 +91,19 @@ const PublicLayout = () => {
         setLoginMessage("");
         handleCloseLogin();
 
-        // 🔁 Redirección inteligente: vuelve a la ruta pendiente si existe
-        const pending = sessionStorage.getItem("nextAfterLogin");
-        sessionStorage.removeItem("nextAfterLogin");
-
-        const role = data?.data?.role;
-
-        if (pending && pending.startsWith("/")) {
-          navigate(pending, { replace: true });
-        } else if (role === "entity") {
-          navigate("/dashboard", { replace: true });
-        } else {
-          navigate("/", { replace: true });
+        // 👇 respeta nextAfterLogin si existe
+        const next = sessionStorage.getItem("nextAfterLogin");
+        if (next) {
+          sessionStorage.removeItem("nextAfterLogin");
+          navigate(next, { replace: true });
+          return;
         }
-      }, 1500);
+
+        // fallback por rol
+        const role = data?.data?.role;
+        if (role === "entity") navigate("/dashboard", { replace: true });
+        else navigate("/", { replace: true });
+      }, 1200);
     } catch (error) {
       console.error("Error al iniciar sesión:", error);
       setErrors({ email: t("register.errors.server_error") });
@@ -118,12 +112,11 @@ const PublicLayout = () => {
     }
   };
 
-  const showLeftAd = true; // o Boolean(bannerLeft)
+  const showLeftAd = true;
   const showRightAd = false;
 
   return (
     <div className="d-flex flex-column min-vh-100">
-      {/* Navbar sticky */}
       <div className="sticky-top bg-white shadow-sm" style={{ zIndex: 1030 }}>
         <Navbar
           onLoginClick={handleShowLogin}
@@ -131,7 +124,6 @@ const PublicLayout = () => {
         />
       </div>
 
-      {/* Banner superior (opcional) */}
       <img
         src={bannerTop}
         alt="Ofertas y promociones"
@@ -139,11 +131,9 @@ const PublicLayout = () => {
         className="d-block d-md-none w-100  py-3"
       />
 
-      {/* Cuerpo con 3 columnas: publi izq / centro (Outlet) / publi der */}
       <div className="flex-grow-1">
         <div className="container-fluid py-2 px-0 px-lg-3 py-lg-4">
           <div className="row justify-content-center g-0">
-            {/* Publicidad izquierda */}
             {showLeftAd && (
               <div className="d-none d-lg-block col-lg-2 p-0">
                 <div className="position-sticky" style={{ top: 80 }}>
@@ -152,14 +142,12 @@ const PublicLayout = () => {
               </div>
             )}
 
-            {/* Centro */}
             <div className="col-12 col-lg mx-auto">
               <div className="mx-3">
                 <Outlet />
               </div>
             </div>
 
-            {/* Publicidad derecha */}
             {showRightAd && (
               <div className="d-none d-lg-block col-lg-2 p-0">
                 <div className="position-sticky" style={{ top: 80 }}>
@@ -229,12 +217,7 @@ const PublicLayout = () => {
                     </Form.Control.Feedback>
                   </Form.Group>
 
-                  <Button
-                    variant="primary"
-                    type="submit"
-                    className="w-100"
-                    disabled={isSubmitting}
-                  >
+                  <Button variant="primary" type="submit" className="w-100" disabled={isSubmitting}>
                     {t("login.submit")}
                   </Button>
 

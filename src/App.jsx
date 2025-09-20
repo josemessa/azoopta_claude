@@ -128,10 +128,8 @@ function App() {
             <Route
               path="/dashboard"
               element={
-                <PrivateRouteModal>
-                <PrivateRoute>
+                <PrivateRouteModal roles={["entity"]}>
                   <Dashboard />
-                </PrivateRoute>
                 </PrivateRouteModal>
               }
             />
