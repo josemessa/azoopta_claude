@@ -1,4 +1,3 @@
-// src/layouts/PublicLayout.jsx
 import React, { useState, useEffect } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Modal, Button, Form } from "react-bootstrap";
@@ -29,13 +28,17 @@ const PublicLayout = () => {
   const handleShowRegisterType = () => setShowRegisterType(true);
   const handleCloseRegisterType = () => setShowRegisterType(false);
 
-  useEffect(() => {
-    if (location.state?.openLogin) {
-      setShowLogin(true); // 👈 abrir modal
-      // limpiar el state para no reabrir en siguientes navegaciones
-      navigate(location.pathname, { replace: true, state: null });
-    }
-  }, [location.state, location.pathname, navigate]);
+  // ⬇️ Abre la modal de login si venimos redirigidos por la guardia
+useEffect(() => {
+  if (location.state?.openLogin) {
+    setShowLogin(true);
+    const next = location.state.next || (location.pathname + location.search);
+    if (next?.startsWith("/")) sessionStorage.setItem("nextAfterLogin", next);
+    // limpiar el state para no reabrir
+    navigate(location.pathname, { replace: true, state: null });
+  }
+}, [location.state, location.pathname, location.search, navigate]);
+
 
   const handleRegisterChoice = (type) => {
     handleCloseRegisterType();
@@ -61,8 +64,8 @@ const PublicLayout = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
-
       const data = await response.json();
+
       if (!response.ok) {
         setErrors({
           email: data.message || t("register.errors.invalid_credentials"),
@@ -90,14 +93,12 @@ const PublicLayout = () => {
       setTimeout(() => {
         setLoginMessage("");
         handleCloseLogin();
-
-        // 👇 respeta nextAfterLogin si existe
-        const next = sessionStorage.getItem("nextAfterLogin");
-        if (next) {
-          sessionStorage.removeItem("nextAfterLogin");
-          navigate(next, { replace: true });
-          return;
-        }
+const next = sessionStorage.getItem("nextAfterLogin");
+if (next) {
+  sessionStorage.removeItem("nextAfterLogin");
+  navigate(next, { replace: true });
+  return;
+}
 
         // fallback por rol
         const role = data?.data?.role;
@@ -111,7 +112,6 @@ const PublicLayout = () => {
       setSubmitting(false);
     }
   };
-
   const showLeftAd = true;
   const showRightAd = false;
 
@@ -217,7 +217,12 @@ const PublicLayout = () => {
                     </Form.Control.Feedback>
                   </Form.Group>
 
-                  <Button variant="primary" type="submit" className="w-100" disabled={isSubmitting}>
+                  <Button
+                    variant="primary"
+                    type="submit"
+                    className="w-100"
+                    disabled={isSubmitting}
+                  >
                     {t("login.submit")}
                   </Button>
 
