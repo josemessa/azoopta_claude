@@ -14,7 +14,6 @@
     "registered_user": "Registrado",
     "unregistered_user": "No registrado",
     "close": "Cerrar"
-
   },
   "login": {
     "success": "Login correcto. Bienvenido!",
@@ -89,8 +88,8 @@
     "asAdopter": "Como adoptante",
     "description_user": "Regístrate como adoptante para encontrar a tu próximo compañero peludo.",
     "accept_terms": "Acepto los terminos",
-    "terms_title" : "Terminos de uso",
-      "i_accept": "He leido y acepto los términos de uso",
+    "terms_title": "Terminos de uso",
+    "i_accept": "He leido y acepto los términos de uso",
 
     "options": {
       "association": "Asociación",
@@ -375,17 +374,19 @@
     "terms": "Términos y Condiciones",
     "contact": "Contacto",
     "follow_us": "Síguenos",
-    "rights": "Todos los derechos reservados."
+    "rights": "Todos los derechos reservados.",
+    "terms_users": "Terminos de uso para usuarios",
+    "terms_shelters": "Terminos de uso para protectoras"
   },
   "dropdown": {
     "adminprofile": "Perfil de administrador",
     "adminpanel": "Panel de gestión",
     "favourites": "Mis favoritos",
     "myprofile": "Mi cuenta",
-    "myrequests": "Mis solicitudes" 
+    "myrequests": "Mis solicitudes"
   },
-  "requests":{
-"my_requests" : "Mis solicitudes de adopción"
+  "requests": {
+    "my_requests": "Mis solicitudes de adopción"
   },
   "favorites": {
     "title": "Mis favoritos",

@@ -405,7 +405,9 @@
     "terms": "Terms and Conditions",
     "contact": "Contact",
     "follow_us": "Follow us",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "terms_users": "Terms of use for users",
+    "terms_shelters": "Terms of use for animal shelters"
   },
   "dropdown": {
     "adminprofile": "Admin Profile",
