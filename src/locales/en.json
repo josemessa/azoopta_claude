@@ -457,5 +457,38 @@
       "agree": "You must accept the privacy policy",
       "captcha": "Please tick the captcha box to confirm you are not a robot."
     }
+  },
+  "auth": {
+  "errors": {
+    "required": "Required field",
+    "email_format": "Invalid email format",
+    "password_mismatch": "Passwords do not match",
+    "network": "Network or server error. Please try again."
+  },
+  "resetRequest": {
+    "title": "Password recovery",
+    "description": "Enter your email address and we’ll send you a recovery link.",
+    "emailLabel": "Email",
+    "submit": "Send link",
+    "success": "If the email exists, we have sent you a link to reset your password.",
+    "errors": {
+      "generic": "We couldn't process your request"
+    }
+  },
+  "reset": {
+    "title": "Reset password",
+    "description": "Create your new secure password.",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm password",
+    "submit": "Change password",
+    "success": "Your password has been updated. You can now log in.",
+    "errors": {
+      "invalidLink": "Invalid or incomplete link. Please request password recovery again.",
+      "tokenMissing": "Missing token. Please request the recovery link again.",
+      "weakPassword": "Weak password",
+      "generic": "Could not change the password"
+    }
   }
+}
+
 }

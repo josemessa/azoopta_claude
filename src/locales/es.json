@@ -462,5 +462,40 @@
       "agree": "Debes aceptar la política de privacidad",
       "captcha": "Por favor, confirma que no eres un robot marcando el captcha."
     }
+  },
+  
+  "auth": {
+    "errors": {
+      "required": "Campo obligatorio",
+      "email_format": "Formato de email no válido",
+      "password_mismatch": "Las contraseñas no coinciden",
+      "network": "Error de red o servidor. Inténtalo de nuevo."
+    },
+    "resetRequest": {
+      "title": "Recuperar contraseña",
+      "description": "Introduce tu email para enviarte un enlace de recuperación.",
+      "emailLabel": "Email",
+      "submit": "Enviar enlace",
+      "success": "Si el email existe, te hemos enviado un enlace para restablecer tu contraseña.",
+      "errors": {
+        "generic": "No hemos podido procesar tu solicitud"
+      }
+    },
+    "reset": {
+      "title": "Restablecer contraseña",
+      "description": "Crea tu nueva contraseña segura.",
+      "newPassword": "Nueva contraseña",
+      "confirmPassword": "Confirmar contraseña",
+      "submit": "Cambiar contraseña",
+      "success": "Tu contraseña ha sido actualizada. Ya puedes iniciar sesión.",
+      "errors": {
+        "invalidLink": "Enlace inválido o incompleto. Vuelve a solicitar la recuperación.",
+        "tokenMissing": "Token ausente. Vuelve a solicitar el enlace de recuperación.",
+        "weakPassword": "Contraseña poco segura",
+        "generic": "No se pudo cambiar la contraseña"
+      }
+    }
   }
+
+
 }
