@@ -30,6 +30,8 @@ import MyRequests from "./components/MyRequests/MyRequestsComponent";
 // 👇 Nueva guardia declarativa
 import RequireAuthModal from "./routes/RequireAuthModal";
 import TermsShelters from "./common/TermsShelters";
+import PasswordResetRequest from "./common/PasswordResetRequest";
+import PasswordReset from "./common/PasswordReset";
 
 /** Redirección automática solo la primera vez que se entra a "/" por sesión. */
 function AutoRedirectRootOnce() {
@@ -75,6 +77,8 @@ function App() {
         <AutoRedirectRootOnce />
 
         <Routes>
+            <Route path="forgot-password" element={<PasswordResetRequest />} />
+            <Route path="reset-password" element={<PasswordReset />} />
           {/* Públicas */}
           <Route path="/" element={<PublicLayout />}>
             <Route index element={<LandingHome />} />
@@ -84,9 +88,11 @@ function App() {
             <Route path="favourites" element={<FavoritePets />} />
             <Route path="myprofile" element={<EditUserProfile />} />
             <Route path="shelter/:shelter_slug" element={<ShelterPage />} />
+
+
             <Route
               path="legal/condiciones-protectoras"
-              element={<TermsShelters/>}
+              element={<TermsShelters />}
             />
             {/* myrequests requiere login (usuario o entidad) */}
             <Route element={<RequireAuthModal roles={["user", "entity"]} />}>

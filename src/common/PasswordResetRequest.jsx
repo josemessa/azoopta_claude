@@ -2,7 +2,7 @@ import React, { useRef, useEffect, useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import ReCAPTCHA from "react-google-recaptcha";
-import ErrorComponent from "../ErrorComponent/ErrorComponent";
+import ErrorComponent from "../components/ErrorComponent/ErrorComponent";
 import { useTranslation } from "react-i18next";
 
 const API = import.meta.env.VITE_API_URL;
@@ -38,49 +38,69 @@ const PasswordResetRequest = () => {
     // recaptchaToken NO se valida en Yup (lo valida el backend)
   });
 
-  const onSubmit = async (values, { setSubmitting, setErrors, setFieldValue }) => {
-    setServerError("");
-    try {
-      if (!values.recaptchaToken) {
-        setFieldValue("_showCaptcha", true, false);
-        setSubmitting(false);
-        setTimeout(() => captchaBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 0);
-        return;
-      }
+const onSubmit = async (values, { setSubmitting, setErrors, setFieldValue, resetForm }) => {
+  setServerError("");
+  try {
+    if (!values.recaptchaToken) {
+      setFieldValue("_showCaptcha", true, false);
+      setSubmitting(false);
+      setTimeout(() => captchaBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 0);
+      return;
+    }
 
-      const resp = await fetch(`${API}/user/password/forgot`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: values.email,
-          recaptcha_token: values.recaptchaToken,
-        }),
-      });
+    const resp = await fetch(`${API}/password/forgot`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: values.email,
+        recaptcha_token: values.recaptchaToken,
+      }),
+    });
 
-      const data = await resp.json();
-      if (!resp.ok) {
-        recaptchaRef.current?.reset();
-        setFieldValue("recaptchaToken", "", false);
-        setFieldValue("_showCaptcha", true, false);
+    const data = await resp.json();
+    // console.log(data); // { status, message, expiresAt?, found? }
 
-        if (data?.field === "email") {
-          setErrors({ email: data.message || t("auth.resetRequest.errors.generic") || "No hemos podido procesar tu solicitud" });
-        } else {
-          setServerError(data.message || t("auth.resetRequest.errors.generic") || "No hemos podido procesar tu solicitud");
-        }
-        return;
-      }
-
-      setSuccessMsg(t("auth.resetRequest.success") || "Si el email existe, te hemos enviado un enlace para restablecer tu contraseña.");
-    } catch (e) {
+    if (!resp.ok) {
+      // Errores “duros” (captcha inválido, rate-limit, etc.)
       recaptchaRef.current?.reset();
       setFieldValue("recaptchaToken", "", false);
       setFieldValue("_showCaptcha", true, false);
-      setServerError(t("auth.errors.network") || "Error de red o servidor. Inténtalo de nuevo.");
-    } finally {
-      setSubmitting(false);
+
+      if (data?.field === "email") {
+        setErrors({ email: data.message || t("auth.resetRequest.errors.generic") || "No hemos podido procesar tu solicitud" });
+      } else {
+        setServerError(data.message || t("auth.resetRequest.errors.generic") || "No hemos podido procesar tu solicitud");
+      }
+      return;
     }
-  };
+
+    // ---- Rama OK (200): modo híbrido ----
+    // 1) Seguridad por defecto: SIEMPRE mostramos mensaje genérico
+    // setSuccessMsg(t("auth.resetRequest.success") || "Si el email existe, te hemos enviado un enlace para restablecer tu contraseña.");
+
+    // 2) (OPCIONAL) Si quieres revelar explícitamente que no existe:
+    if (data?.found === false) {
+      setErrors({ email: t("auth.resetRequest.errors.notFound") || "No tenemos ninguna cuenta con ese email." });
+    }
+
+    // UX: resetea captcha y (opcional) limpia el form
+    recaptchaRef.current?.reset();
+    setFieldValue("recaptchaToken", "", false);
+    setFieldValue("_showCaptcha", false, false);
+
+    // (Opcional) Limpia el email para evitar reenvíos accidentales
+    resetForm({ values: { email: "", recaptchaToken: "", _showCaptcha: false } });
+
+  } catch (e) {
+    recaptchaRef.current?.reset();
+    setFieldValue("recaptchaToken", "", false);
+    setFieldValue("_showCaptcha", true, false);
+    setServerError(t("auth.errors.network") || "Error de red o servidor. Inténtalo de nuevo.");
+  } finally {
+    setSubmitting(false);
+  }
+};
+
 
   return (
     <section className="d-flex justify-content-center align-items-center" style={{ minHeight: "80vh" }}>

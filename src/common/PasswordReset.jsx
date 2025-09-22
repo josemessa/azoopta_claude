@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import ReCAPTCHA from "react-google-recaptcha";
-import ErrorComponent from "../ErrorComponent/ErrorComponent";
+import ErrorComponent from "../components/ErrorComponent/ErrorComponent";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -75,7 +75,7 @@ const PasswordReset = () => {
                 return;
             }
 
-            const resp = await fetch(`${API}/user/password/reset`, {
+            const resp = await fetch(`${API}/password/reset`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -86,6 +86,7 @@ const PasswordReset = () => {
             });
 
             const data = await resp.json();
+            console.log(data)
             if (!resp.ok) {
                 recaptchaRef.current?.reset();
                 setFieldValue("recaptchaToken", "", false);
