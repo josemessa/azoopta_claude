@@ -473,10 +473,10 @@
     },
     "resetRequest": {
       "title": "Recuperar contraseña",
-      "description": "Introduce tu email para enviarte un enlace de recuperación.",
+      "description": "Introduce tu email, te enviaremos un enlace de recuperación.",
       "emailLabel": "Email",
       "submit": "Enviar enlace",
-      "success": "Si el email existe, te hemos enviado un enlace para restablecer tu contraseña.",
+      "success": "Si el email está registrado, recibirás un enlace para restablecer tu contraseña.",
       "errors": {
         "generic": "No hemos podido procesar tu solicitud"
       }
