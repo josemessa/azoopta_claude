@@ -774,6 +774,9 @@ const MyAnimals = () => {
           </Carousel>
         </Modal.Body>
       </Modal>
+      <footer className="text-center mt-3 small">
+        © {new Date().getFullYear()} Azoopta. Todos los derechos reservados.
+      </footer>
     </div>
   );
 };

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Modal, Button, Form } from "react-bootstrap";
+import { Modal, Button, Form, InputGroup } from "react-bootstrap";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import { useDispatch } from "react-redux";
@@ -8,6 +8,8 @@ import { useTranslation } from "react-i18next";
 import { loginSuccess } from "/src/redux/slices/authSlice";
 import Footer from "../common/Footer";
 import Navbar from "../common/NavbarPublic";
+
+import { BsEye, BsEyeSlash } from "react-icons/bs"; // 👁️ iconos ojo
 
 import bannerLeft from "../assets/banner_left.png";
 import bannerRight from "../assets/banner_right.png";
@@ -17,6 +19,7 @@ const API = import.meta.env.VITE_API_URL;
 const PublicLayout = () => {
   const [showLogin, setShowLogin] = useState(false);
   const [showRegisterType, setShowRegisterType] = useState(false);
+  const [showPassword, setShowPassword] = useState(false); // 👁️ estado para el toggle
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -29,16 +32,16 @@ const PublicLayout = () => {
   const handleCloseRegisterType = () => setShowRegisterType(false);
 
   // ⬇️ Abre la modal de login si venimos redirigidos por la guardia
-useEffect(() => {
-  if (location.state?.openLogin) {
-    setShowLogin(true);
-    const next = location.state.next || (location.pathname + location.search);
-    if (next?.startsWith("/")) sessionStorage.setItem("nextAfterLogin", next);
-    // limpiar el state para no reabrir
-    navigate(location.pathname, { replace: true, state: null });
-  }
-}, [location.state, location.pathname, location.search, navigate]);
-
+  useEffect(() => {
+    if (location.state?.openLogin) {
+      setShowLogin(true);
+      const next = location.state.next || (location.pathname + location.search);
+      if (next?.startsWith("/"))
+        sessionStorage.setItem("nextAfterLogin", next);
+      // limpiar el state para no reabrir
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.state, location.pathname, location.search, navigate]);
 
   const handleRegisterChoice = (type) => {
     handleCloseRegisterType();
@@ -93,12 +96,12 @@ useEffect(() => {
       setTimeout(() => {
         setLoginMessage("");
         handleCloseLogin();
-const next = sessionStorage.getItem("nextAfterLogin");
-if (next) {
-  sessionStorage.removeItem("nextAfterLogin");
-  navigate(next, { replace: true });
-  return;
-}
+        const next = sessionStorage.getItem("nextAfterLogin");
+        if (next) {
+          sessionStorage.removeItem("nextAfterLogin");
+          navigate(next, { replace: true });
+          return;
+        }
 
         // fallback por rol
         const role = data?.data?.role;
@@ -112,6 +115,7 @@ if (next) {
       setSubmitting(false);
     }
   };
+
   const showLeftAd = true;
   const showRightAd = false;
 
@@ -202,19 +206,35 @@ if (next) {
                     </Form.Control.Feedback>
                   </Form.Group>
 
+                  {/* 👁️ Campo de contraseña con ojito */}
                   <Form.Group controlId="formPassword" className="mb-3">
                     <Form.Label>{t("login.password")}</Form.Label>
-                    <Form.Control
-                      type="password"
-                      name="password"
-                      placeholder="********"
-                      value={values.password}
-                      onChange={handleChange}
-                      isInvalid={touched.password && !!errors.password}
-                    />
-                    <Form.Control.Feedback type="invalid">
-                      {errors.password}
-                    </Form.Control.Feedback>
+                    <InputGroup>
+                      <Form.Control
+                        type={showPassword ? "text" : "password"}
+                        name="password"
+                        placeholder="********"
+                        value={values.password}
+                        onChange={handleChange}
+                        isInvalid={touched.password && !!errors.password}
+                      />
+                      <Button
+                        variant="outline-secondary"
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={
+                          showPassword
+                            ? "Ocultar contraseña"
+                            : "Mostrar contraseña"
+                        }
+                        aria-pressed={showPassword}
+                      >
+                        {showPassword ? <BsEyeSlash /> : <BsEye />}
+                      </Button>
+                      <Form.Control.Feedback type="invalid">
+                        {errors.password}
+                      </Form.Control.Feedback>
+                    </InputGroup>
                   </Form.Group>
 
                   <Button

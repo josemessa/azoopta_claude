@@ -650,266 +650,268 @@ const AdoptionRequestsPage = () => {
       </Card>
 
       {/* Modal Detalle */}
-     <Modal
-  show={showDetail}
-  onHide={closeDetail}
-  centered
-  scrollable
-  size="xl"
-  dialogClassName="modal-ado-req"
->
-  <Modal.Header closeButton>
-    <Modal.Title>{tr("filters.viewData", "Detalle de solicitud")}</Modal.Title>
-  </Modal.Header>
+      <Modal
+        show={showDetail}
+        onHide={closeDetail}
+        centered
+        scrollable
+        size="xl"
+        dialogClassName="modal-ado-req"
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>{tr("filters.viewData", "Detalle de solicitud")}</Modal.Title>
+        </Modal.Header>
 
-  <Modal.Body>
-    {detailLoading ? (
-      <div className="text-center py-5">
-        <Spinner animation="border" />
-      </div>
-    ) : detailError ? (
-      <Alert variant="danger">{detailError}</Alert>
-    ) : !current ? null : (
-      <Row className="gy-3">
-        {/* Columna izquierda: datos de solicitud */}
-        <Col md={7}>
-          <Card className="h-100">
-            <Card.Body>
-              {/* Solicitante con avatar */}
-              <h6 className="fw-semibold">{tr("profile.title", "Solicitante")}</h6>
-              <div className="small mb-3 d-flex align-items-center gap-3 flex-wrap">
-                {getApplicantAvatar(current?.applicant) ? (
-                  <img
-                    src={getApplicantAvatar(current.applicant)}
-                    alt={current?.applicant?.full_name || "avatar"}
-                    className="rounded-circle"
-                    style={{ width: 180, height: 180, objectFit: "cover" }}
-                  />
-                ) : (
-                  <div
-                    className="rounded-circle"
-                    style={{
-                    
-                      backgroundColor: "transparent",
-                    }}
-                  />
-                )}
+        <Modal.Body>
+          {detailLoading ? (
+            <div className="text-center py-5">
+              <Spinner animation="border" />
+            </div>
+          ) : detailError ? (
+            <Alert variant="danger">{detailError}</Alert>
+          ) : !current ? null : (
+            <Row className="gy-3">
+              {/* Columna izquierda: datos de solicitud */}
+              <Col md={7}>
+                <Card className="h-100">
+                  <Card.Body>
+                    {/* Solicitante con avatar */}
+                    <h6 className="fw-semibold">{tr("profile.title", "Solicitante")}</h6>
+                    <div className="small mb-3 d-flex align-items-center gap-3 flex-wrap">
+                      {getApplicantAvatar(current?.applicant) ? (
+                        <img
+                          src={getApplicantAvatar(current.applicant)}
+                          alt={current?.applicant?.full_name || "avatar"}
+                          className="rounded-circle"
+                          style={{ width: 180, height: 180, objectFit: "cover" }}
+                        />
+                      ) : (
+                        <div
+                          className="rounded-circle"
+                          style={{
 
-                <div>
-                  <div>
-                    {tr("form.name", "Nombre")}: {current?.applicant?.full_name || "-"}
-                  </div>
-                  <div>
-                    {tr("form.email", "Email")}: {current?.applicant?.email || "-"}
-                  </div>
-                  <div>
-                    {tr("form.phone", "Teléfono")}: {current?.applicant?.phone || "-"}
-                  </div>
-                  <div>
-                    {tr("pet.gender", "Idioma")}:{" "}
-                    {(current?.applicant?.lang || "-").toUpperCase()}
-                  </div>
-                  <div>
-                    {tr("register.registered", "Usuario registrado")}:{" "}
-                    {current?.applicant?.user ? (
-                      <Badge bg="success">{tr("general.yes", "Sí")}</Badge>
-                    ) : (
-                      <Badge bg="secondary">{tr("general.no", "No")}</Badge>
-                    )}
-                  </div>
-                </div>
-              </div>
+                            backgroundColor: "transparent",
+                          }}
+                        />
+                      )}
 
-              {/* Mensaje del solicitante */}
-              {current?.applicant?.message && (
-                <div className="mb-3">
-                  <h6 className="fw-semibold">{tr("form.message", "Mensaje")}</h6>
-                  <div
-                    className="small text-muted"
-                    style={{ whiteSpace: "pre-wrap" }}
-                  >
-                    {current.applicant.message}
-                  </div>
-                </div>
-              )}
-
-              {/* Consentimiento */}
-              <h6 className="fw-semibold">{tr("privacy.consent", "Consentimiento")}</h6>
-              <div className="small mb-3">
-                {tr("privacy.accepted", "Aceptado")}:{" "}
-                {current?.consent?.accepted ? (
-                  <Badge bg="success">{tr("general.yes", "Sí")}</Badge>
-                ) : (
-                  <Badge bg="danger">{tr("general.no", "No")}</Badge>
-                )}{" "}
-                {current?.consent?.at && <>({fmtDate(current.consent.at)})</>}
-              </div>
-
-              <hr />
-
-              {/* Bloque mascota + fechas */}
-              <div className="d-flex flex-wrap justify-content-between align-items-start mb-2">
-                <div className="d-flex align-items-center gap-3 flex-grow-1">
-                  {getPetThumb(current?.pet) ? (
-                    <img
-                      src={getPetThumb(current.pet)}
-                      alt={current?.pet?.name || "pet"}
-                      style={{
-                        width: 64,
-                        height: 64,
-                        objectFit: "cover",
-                        borderRadius: 8,
-                      }}
-                    />
-                  ) : (
-                    <div
-                      style={{
-                        width: 64,
-                        height: 64,
-                        borderRadius: 8,
-                        background: "transparent",
-                      }}
-                    />
-                  )}
-
-                  <div>
-                    <div className="mb-1">{statusBadge(current.status)}</div>
-                    <h5 className="mb-0">
-                      {current?.pet?.name || tr("pet.notFound", "Mascota")}
-                    </h5>
-                    <div className="text-muted small">ID: {current._id}</div>
-                  </div>
-                </div>
-
-                {/* Fechas alineadas a la derecha y responsive */}
-                <div className="small text-end ms-auto mt-3 mt-md-0 w-100 w-md-auto">
-                  <div>
-                    {tr("register.success_update", "Creada")}:{" "}
-                    <strong>{fmtDate(current.createdAt)}</strong>
-                  </div>
-                  <div>
-                    {tr("common.firstView", "Primera vista")}:{" "}
-                    <strong>{fmtDate(current.firstViewedAt)}</strong>
-                  </div>
-                  <div>
-                    {tr("common.firstResponse", "Primera respuesta")}:{" "}
-                    <strong>{fmtDate(current.firstResponseAt)}</strong>
-                  </div>
-                  <div>
-                    {tr("pet.views", "Visualizaciones")}:{" "}
-                    <Badge bg="light" text="dark">
-                      {current?.counters?.views ?? 0}
-                    </Badge>
-                  </div>
-                </div>
-              </div>
-            </Card.Body>
-          </Card>
-        </Col>
-
-        {/* Columna derecha: gestión y notas */}
-        <Col md={5}>
-          <Card className="mb-3">
-            <Card.Body>
-              <h6 className="fw-semibold mb-2">{tr("navbar.settings", "Gestión")}</h6>
-              <Form.Group className="mb-3">
-                <Form.Label className="small">{tr("common.status", "Estado")}</Form.Label>
-                <InputGroup>
-                  <Form.Select
-                    value={current.status}
-                    onChange={(e) => onChangeStatus(e.target.value)}
-                    disabled={savingStatus}
-                  >
-                    {STATUS_OPTIONS.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </Form.Select>
-                </InputGroup>
-              </Form.Group>
-
-              <Form.Group>
-                <Form.Label className="small">
-                  {tr("profile.manager_name", "Asignar a (userId)")}
-                </Form.Label>
-                <InputGroup>
-                  <Form.Control
-                    placeholder={tr("profile.manager_name", "ID de usuario (staff)")}
-                    value={assignUserId}
-                    onChange={(e) => setAssignUserId(e.target.value)}
-                  />
-                  <Button
-                    variant="outline-primary"
-                    onClick={onAssign}
-                    disabled={savingAssign}
-                  >
-                    {savingAssign ? (
-                      <Spinner size="sm" animation="border" />
-                    ) : (
-                      tr("animals.assign", "Asignar")
-                    )}
-                  </Button>
-                </InputGroup>
-              </Form.Group>
-            </Card.Body>
-          </Card>
-
-          <Card>
-            <Card.Body>
-              <h6 className="fw-semibold mb-2">{tr("filters.notes", "Notas internas")}</h6>
-              {noteError && <Alert variant="danger">{noteError}</Alert>}
-              <InputGroup className="mb-2">
-                <Form.Control
-                  as="textarea"
-                  rows={2}
-                  placeholder={tr("filters.notePlaceholder", "Escribe una nota interna…")}
-                  value={noteBody}
-                  onChange={(e) => setNoteBody(e.target.value)}
-                />
-              </InputGroup>
-              <div className="d-grid mb-3">
-                <Button onClick={addNote} disabled={noteSending}>
-                  {noteSending ? (
-                    <Spinner size="sm" animation="border" />
-                  ) : (
-                    tr("notes.save", "Guardar nota")
-                  )}
-                </Button>
-              </div>
-              <div className="small">
-                {notes.length === 0 ? (
-                  <div className="text-muted">{tr("filters.noNotes", "Sin notas todavía.")}</div>
-                ) : (
-                  notes.map((n) => (
-                    <div key={n._id} className="mb-3">
-                      <div className="d-flex justify-content-between">
-                        <div className="fw-semibold">
-                          {n?.author?.name || n?.author?.email || tr("common.unknown", "Usuario")}
+                      <div>
+                        <div>
+                          {tr("form.name", "Nombre")}: {current?.applicant?.full_name || "-"}
                         </div>
-                        <div className="text-muted">{fmtDate(n?.createdAt)}</div>
-                      </div>
-                      <div className="text-muted" style={{ whiteSpace: "pre-wrap" }}>
-                        {n?.body}
+                        <div>
+                          {tr("form.email", "Email")}: {current?.applicant?.email || "-"}
+                        </div>
+                        <div>
+                          {tr("form.phone", "Teléfono")}: {current?.applicant?.phone || "-"}
+                        </div>
+                        <div>
+                          {tr("pet.gender", "Idioma")}:{" "}
+                          {(current?.applicant?.lang || "-").toUpperCase()}
+                        </div>
+                        <div>
+                          {tr("register.registered", "Usuario registrado")}:{" "}
+                          {current?.applicant?.user ? (
+                            <Badge bg="success">{tr("general.yes", "Sí")}</Badge>
+                          ) : (
+                            <Badge bg="secondary">{tr("general.no", "No")}</Badge>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  ))
-                )}
-              </div>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
-    )}
-  </Modal.Body>
 
-  <Modal.Footer>
-    <Button variant="secondary" onClick={closeDetail}>
-      {tr("common.close", "Cerrar")}
-    </Button>
-  </Modal.Footer>
-</Modal>
+                    {/* Mensaje del solicitante */}
+                    {current?.applicant?.message && (
+                      <div className="mb-3">
+                        <h6 className="fw-semibold">{tr("form.message", "Mensaje")}</h6>
+                        <div
+                          className="small text-muted"
+                          style={{ whiteSpace: "pre-wrap" }}
+                        >
+                          {current.applicant.message}
+                        </div>
+                      </div>
+                    )}
 
+                    {/* Consentimiento */}
+                    <h6 className="fw-semibold">{tr("privacy.consent", "Consentimiento")}</h6>
+                    <div className="small mb-3">
+                      {tr("privacy.accepted", "Aceptado")}:{" "}
+                      {current?.consent?.accepted ? (
+                        <Badge bg="success">{tr("general.yes", "Sí")}</Badge>
+                      ) : (
+                        <Badge bg="danger">{tr("general.no", "No")}</Badge>
+                      )}{" "}
+                      {current?.consent?.at && <>({fmtDate(current.consent.at)})</>}
+                    </div>
+
+                    <hr />
+
+                    {/* Bloque mascota + fechas */}
+                    <div className="d-flex flex-wrap justify-content-between align-items-start mb-2">
+                      <div className="d-flex align-items-center gap-3 flex-grow-1">
+                        {getPetThumb(current?.pet) ? (
+                          <img
+                            src={getPetThumb(current.pet)}
+                            alt={current?.pet?.name || "pet"}
+                            style={{
+                              width: 64,
+                              height: 64,
+                              objectFit: "cover",
+                              borderRadius: 8,
+                            }}
+                          />
+                        ) : (
+                          <div
+                            style={{
+                              width: 64,
+                              height: 64,
+                              borderRadius: 8,
+                              background: "transparent",
+                            }}
+                          />
+                        )}
+
+                        <div>
+                          <div className="mb-1">{statusBadge(current.status)}</div>
+                          <h5 className="mb-0">
+                            {current?.pet?.name || tr("pet.notFound", "Mascota")}
+                          </h5>
+                          <div className="text-muted small">ID: {current._id}</div>
+                        </div>
+                      </div>
+
+                      {/* Fechas alineadas a la derecha y responsive */}
+                      <div className="small text-end ms-auto mt-3 mt-md-0 w-100 w-md-auto">
+                        <div>
+                          {tr("register.success_update", "Creada")}:{" "}
+                          <strong>{fmtDate(current.createdAt)}</strong>
+                        </div>
+                        <div>
+                          {tr("common.firstView", "Primera vista")}:{" "}
+                          <strong>{fmtDate(current.firstViewedAt)}</strong>
+                        </div>
+                        <div>
+                          {tr("common.firstResponse", "Primera respuesta")}:{" "}
+                          <strong>{fmtDate(current.firstResponseAt)}</strong>
+                        </div>
+                        <div>
+                          {tr("pet.views", "Visualizaciones")}:{" "}
+                          <Badge bg="light" text="dark">
+                            {current?.counters?.views ?? 0}
+                          </Badge>
+                        </div>
+                      </div>
+                    </div>
+                  </Card.Body>
+                </Card>
+              </Col>
+
+              {/* Columna derecha: gestión y notas */}
+              <Col md={5}>
+                <Card className="mb-3">
+                  <Card.Body>
+                    <h6 className="fw-semibold mb-2">{tr("navbar.settings", "Gestión")}</h6>
+                    <Form.Group className="mb-3">
+                      <Form.Label className="small">{tr("common.status", "Estado")}</Form.Label>
+                      <InputGroup>
+                        <Form.Select
+                          value={current.status}
+                          onChange={(e) => onChangeStatus(e.target.value)}
+                          disabled={savingStatus}
+                        >
+                          {STATUS_OPTIONS.map((o) => (
+                            <option key={o.value} value={o.value}>
+                              {o.label}
+                            </option>
+                          ))}
+                        </Form.Select>
+                      </InputGroup>
+                    </Form.Group>
+
+                    <Form.Group>
+                      <Form.Label className="small">
+                        {tr("profile.manager_name", "Asignar a (userId)")}
+                      </Form.Label>
+                      <InputGroup>
+                        <Form.Control
+                          placeholder={tr("profile.manager_name", "ID de usuario (staff)")}
+                          value={assignUserId}
+                          onChange={(e) => setAssignUserId(e.target.value)}
+                        />
+                        <Button
+                          variant="outline-primary"
+                          onClick={onAssign}
+                          disabled={savingAssign}
+                        >
+                          {savingAssign ? (
+                            <Spinner size="sm" animation="border" />
+                          ) : (
+                            tr("animals.assign", "Asignar")
+                          )}
+                        </Button>
+                      </InputGroup>
+                    </Form.Group>
+                  </Card.Body>
+                </Card>
+
+                <Card>
+                  <Card.Body>
+                    <h6 className="fw-semibold mb-2">{tr("filters.notes", "Notas internas")}</h6>
+                    {noteError && <Alert variant="danger">{noteError}</Alert>}
+                    <InputGroup className="mb-2">
+                      <Form.Control
+                        as="textarea"
+                        rows={2}
+                        placeholder={tr("filters.notePlaceholder", "Escribe una nota interna…")}
+                        value={noteBody}
+                        onChange={(e) => setNoteBody(e.target.value)}
+                      />
+                    </InputGroup>
+                    <div className="d-grid mb-3">
+                      <Button onClick={addNote} disabled={noteSending}>
+                        {noteSending ? (
+                          <Spinner size="sm" animation="border" />
+                        ) : (
+                          tr("notes.save", "Guardar nota")
+                        )}
+                      </Button>
+                    </div>
+                    <div className="small">
+                      {notes.length === 0 ? (
+                        <div className="text-muted">{tr("filters.noNotes", "Sin notas todavía.")}</div>
+                      ) : (
+                        notes.map((n) => (
+                          <div key={n._id} className="mb-3">
+                            <div className="d-flex justify-content-between">
+                              <div className="fw-semibold">
+                                {n?.author?.name || n?.author?.email || tr("common.unknown", "Usuario")}
+                              </div>
+                              <div className="text-muted">{fmtDate(n?.createdAt)}</div>
+                            </div>
+                            <div className="text-muted" style={{ whiteSpace: "pre-wrap" }}>
+                              {n?.body}
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </Card.Body>
+                </Card>
+              </Col>
+            </Row>
+          )}
+        </Modal.Body>
+
+        <Modal.Footer>
+          <Button variant="secondary" onClick={closeDetail}>
+            {tr("common.close", "Cerrar")}
+          </Button>
+        </Modal.Footer>
+      </Modal>
+      <footer className="text-center mt-3 small">
+        © {new Date().getFullYear()} Azoopta. Todos los derechos reservados.
+      </footer>
 
     </div>
   );

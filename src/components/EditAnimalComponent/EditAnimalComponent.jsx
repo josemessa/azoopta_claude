@@ -1283,6 +1283,9 @@ const EditAnimalComponent = () => {
           </div>
         </div>
       </div>
+      <footer className="text-center mt-3 small">
+        © {new Date().getFullYear()} Azoopta. Todos los derechos reservados.
+      </footer>
     </div>
   );
 };

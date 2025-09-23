@@ -861,6 +861,9 @@ const ProfilePage = () => {
           );
         }}
       </Formik>
+      <footer className="text-center mt-3 small">
+        © {new Date().getFullYear()} Azoopta. Todos los derechos reservados.
+      </footer>
     </div>
   );
 };
