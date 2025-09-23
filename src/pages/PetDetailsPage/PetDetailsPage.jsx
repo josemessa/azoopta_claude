@@ -447,82 +447,87 @@ const PetDetails = () => {
     return errs;
   };
 
-  const sendAdoptionRequest = async () => {
-    const errs = validateAdopt(adoptForm);
-    setAdoptErrors(errs);
-    setAdoptGeneralError("");
-    setAdoptSuccess("");
-    if (Object.keys(errs).length) return;
-    if (!isAuthenticated) {
-      if (!recaptchaToken) {
-        setCaptchaError(t("adopt.errors.captcha") || "Por favor, marca el CAPTCHA.");
-        return;
-      }
-      setCaptchaError("");
+const sendAdoptionRequest = async () => {
+  const errs = validateAdopt(adoptForm);
+  setAdoptErrors(errs);
+  setAdoptGeneralError("");
+  setAdoptSuccess("");
+  if (Object.keys(errs).length) return;
+
+  if (!isAuthenticated) {
+    if (!recaptchaToken) {
+      setCaptchaError(
+        t("adopt.errors.captcha") || "Por favor, marca el CAPTCHA."
+      );
+      return;
     }
+    setCaptchaError("");
+  }
 
+  try {
+    setSending(true);
+    const payload = {
+      pet_id: _id,
+      shelter_id: petShelterId,
+      full_name: adoptForm.full_name,
+      email: adoptForm.email,
+      phone: adoptForm.phone,
+      message: adoptForm.message,
+      lang,
+      agree: adoptForm.agree,
+      recaptcha_token: isAuthenticated ? undefined : recaptchaToken,
+    };
 
-    try {
-      setSending(true);
-      const payload = {
-        pet_id: _id,
-        shelter_id: petShelterId,
-        full_name: adoptForm.full_name,
-        email: adoptForm.email,
-        phone: adoptForm.phone,
-        message: adoptForm.message,
-        lang,
-        agree: adoptForm.agree,
-        recaptcha_token: isAuthenticated ? undefined : recaptchaToken, // solo si no está logueado // 👈 OBLIGATORIO para tu backend
-      };
+    const res = await fetch(`${API}/adoptions/requests`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(isAuthenticated ? authHeaders() : {}),
+      },
+      body: JSON.stringify(payload),
+    });
 
-      const res = await fetch(`${API}/adoptions/requests`, {
-        // 👈 mejor usa la plural
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(isAuthenticated ? authHeaders() : {}),
-        },
-        body: JSON.stringify(payload),
-      });
+    const data = await res.json().catch(() => ({}));
 
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        // Si el backend devuelve { error, message } lo pintamos en el campo o arriba
-        if (data?.error && data?.message) {
-          const fieldKeys = ["full_name", "email", "phone", "agree"];
-          if (fieldKeys.includes(data.error)) {
-            setAdoptErrors((prev) => ({ ...prev, [data.error]: data.message }));
-          } else {
-            setAdoptGeneralError(data.message);
-          }
+    if (!res.ok) {
+      // 👇 Aquí procesamos siempre `data.error`
+      if (data?.error) {
+        if (data.error.toLowerCase().includes("message")) {
+          setAdoptErrors((prev) => ({
+            ...prev,
+            message: data.error,
+          }));
         } else {
-          setAdoptGeneralError(
-            t("adopt.error") ||
-            "No se pudo enviar la solicitud. Inténtalo de nuevo."
-          );
+          setAdoptGeneralError(data.error);
         }
-        setSending(false);
-        return;
+      } else {
+        setAdoptGeneralError(
+          t("adopt.error") ||
+            "No se pudo enviar la solicitud. Inténtalo de nuevo."
+        );
       }
-
-      setAdoptSuccess(
-        t("adopt.success") ||
-        "Solicitud enviada. El refugio se pondrá en contacto contigo."
-      );
       setSending(false);
-      setTimeout(() => {
-        closeAdoptModal();
-      }, 1400);
-    } catch (e) {
-      console.error(e);
-      setAdoptGeneralError(
-        t("adopt.error") ||
-        "No se pudo enviar la solicitud. Inténtalo de nuevo."
-      );
-      setSending(false);
+      return;
     }
-  };
+
+    // ✅ Éxito
+    setAdoptSuccess(
+      t("adopt.success") ||
+        "Solicitud enviada. El refugio se pondrá en contacto contigo."
+    );
+    setSending(false);
+    setTimeout(() => {
+      closeAdoptModal();
+    }, 1400);
+  } catch (e) {
+    console.error(e);
+    setAdoptGeneralError(
+      t("adopt.error") || "No se pudo enviar la solicitud. Inténtalo de nuevo."
+    );
+    setSending(false);
+  }
+};
+
 
   // Helpers para limpiar error al escribir
   const onFieldChange = (field) => (e) => {
@@ -1117,6 +1122,9 @@ const PetDetails = () => {
                 "Cuéntanos sobre tu hogar, experiencia con animales, etc."
               }
             />
+             {adoptErrors.message && (
+    <div className="text-danger small mt-1">{adoptErrors.message}</div>
+  )}
             <small className="text-muted">
               {t("adopt.about_pet_prefix") || "Solicitud para"}:{" "}
               <strong>{name}</strong>
