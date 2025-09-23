@@ -13,8 +13,8 @@ import ReCAPTCHA from "react-google-recaptcha";
 import { Modal } from "react-bootstrap";
 import TermsShelters from "../../common/TermsShelters";
 import azooptaLogo from "../../assets/azoopta_con_logo.png";
-import logo from "../../assets/azoopta_con_logo_light.png"
-import huellas from "../../assets/huellas3.webp"
+import logo from "../../assets/azoopta_con_logo_light.png";
+import huellas from "../../assets/huellas3.webp";
 
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 const API = import.meta.env.VITE_API_URL;
@@ -160,7 +160,6 @@ const RegisterPageComponent = () => {
 
   const onSubmit = async (values, { setSubmitting, setErrors, setFieldValue }) => {
     try {
-      // Seguridad extra: si no hay token aún, mostramos el captcha y no enviamos
       if (!values.recaptchaToken) {
         setFieldValue("_showCaptcha", true, false);
         setSubmitting(false);
@@ -184,14 +183,13 @@ const RegisterPageComponent = () => {
         province_code: values.provinceCode || null,
         location: {
           type: "Point",
-          coordinates: [Number(values.longitude), Number(values.latitude)], // [lng, lat]
+          coordinates: [Number(values.longitude), Number(values.latitude)],
         },
         password: values.password,
         manager_name: values.managerName,
         manager_surname: values.managerSurname,
         manager_email: values.managerEmail,
         manager_phone: values.managerPhone,
-        // 👇 tu nombre de siempre:
         recaptcha_token: values.recaptchaToken,
         accepted_terms: !!values.acceptedTerms,
       };
@@ -208,14 +206,23 @@ const RegisterPageComponent = () => {
         recaptchaRef.current?.reset();
         setFieldValue("recaptchaToken", "", false);
         setFieldValue("_showCaptcha", true, false);
+
+        // 🔥 Control especial para "contenido inapropiado"
+        const msg = data.message || data.error || "";
+        if (typeof msg === "string" && msg.toLowerCase().includes("inapropiad")) {
+          setErrors({ submit: msg });
+          return;
+        }
+
         const field = data.field || "entityEmail";
-        const errs = { [field]: data.message || t("register.errors.invalid_credentials") };
+        const errs = { [field]: msg || t("register.errors.invalid_credentials") };
         setErrors(errs);
         focusFirstError(errs);
       } else {
         setSuccessMessage(t("register.success_message"));
         setTimeout(() => navigate("/"), 4000);
       }
+
     } catch (error) {
       recaptchaRef.current?.reset();
       setFieldValue("recaptchaToken", "", false);
@@ -231,45 +238,34 @@ const RegisterPageComponent = () => {
   return (
     <>
       <style jsx="true">{`
-    .bg-register {
-      background-color: var(--bs-primary);
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-    }
-
-    .auth-logo-vertical {
-  position: absolute;
-  top: 50%;               /* centrado vertical */
-  left: 0;                /* pegado al lateral izquierdo */
-  transform: translateY(-50%) rotate(-90deg);
-  transform-origin: center;
-  max-width: 600px;       /* controla tamaño horizontal */
-  height: auto;
-  z-index: 2;
-  }
-  .auth-logo--mobile { max-height: 80px; }
-  `}</style>
+        .bg-register {
+          background-color: var(--bs-primary);
+          background-size: cover;
+          background-position: center;
+          background-repeat: no-repeat;
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+        }
+        .auth-logo-vertical {
+          position: absolute;
+          top: 50%;
+          left: 0;
+          transform: translateY(-50%) rotate(-90deg);
+          transform-origin: center;
+          max-width: 600px;
+          height: auto;
+          z-index: 2;
+        }
+        .auth-logo--mobile { max-height: 80px; }
+      `}</style>
 
       <section className="d-flex justify-content-center align-items-center position-relative min-vh-100 pt-3">
-        {/* Fondo */}
         <div className="bg-register" style={{ backgroundImage: `url(${huellas})` }} />
 
-        {/* Logo rotado en el margen izquierdo */}
-        <img
-          src={logo}
-          alt="Azoopta"
-          className="auth-logo-vertical "
-        />
+        <img src={logo} alt="Azoopta" className="auth-logo-vertical " />
         <div style={{ zIndex: 2, width: "100%", maxWidth: "760px" }}>
-          <img
-            src={logo}
-            alt="Azoopta"
-            className="d-lg-none mb-2 auth-logo auth-logo--mobile img-fluid"
-          />
+          <img src={logo} alt="Azoopta" className="d-lg-none mb-2 auth-logo auth-logo--mobile img-fluid" />
           <div className="card shadow-sm rounded-4 p-3" style={{ width: "100%", maxWidth: "760px" }}>
             {successMessage ? (
               <div className="alert alert-success text-center">{successMessage}</div>
@@ -289,13 +285,12 @@ const RegisterPageComponent = () => {
 
                   const center = hasCoords
                     ? { lat: Number(values.latitude), lng: Number(values.longitude) }
-                    : { lat: 40.4168, lng: -3.7038 }; // fallback
+                    : { lat: 40.4168, lng: -3.7038 };
 
                   const mapContainerStyle = { width: "100%", height: 200, borderRadius: "12px" };
 
                   return (
                     <Form noValidate>
-                      {/* Auto-mostrar captcha cuando el form esté listo */}
                       <AutoShowCaptcha
                         geocodeStatus={geocodeStatus}
                         isValid={isValid}
@@ -312,6 +307,7 @@ const RegisterPageComponent = () => {
                         </div>
                         <small className="text-muted">{t("register.description")}</small>
                       </div>
+
 
                       {/* Tipo de entidad */}
                       <div className="row g-1 mb-2">
@@ -458,7 +454,14 @@ const RegisterPageComponent = () => {
                       </div>
                       <ErrorMessage name="acceptedTerms" component={ErrorComponent} />
 
-                      {/* reCAPTCHA: solo cuando el form está listo */}
+                      {/* Error global */}
+                      {formik.errors.submit && (
+                        <div className="alert alert-danger text-center mb-2">
+                          {formik.errors.submit}
+                        </div>
+                      )}
+
+                      {/* reCAPTCHA */}
                       {values._showCaptcha && (
                         <div className="my-2 d-flex justify-content-center" ref={captchaBoxRef}>
                           <ReCAPTCHA
@@ -468,7 +471,6 @@ const RegisterPageComponent = () => {
                               setFieldValue("recaptchaToken", token || "", false);
                             }}
                             onExpired={() => {
-                              // si caduca, lo mostramos de nuevo y deshabilitamos el botón
                               setFieldValue("recaptchaToken", "", false);
                               setFieldValue("_showCaptcha", true, false);
                             }}
@@ -477,24 +479,22 @@ const RegisterPageComponent = () => {
                       )}
 
                       {/* Submit */}
+                      {/* Submit */}
                       <div className="d-flex justify-content-center align-items-center gap-4">
                         <button
                           type="submit"
                           className="btn btn-warning  px-4 py-1"
                           onClick={(e) => {
                             e.preventDefault();
-                            // si no aceptó términos o hay errores -> marcar todos los campos como tocados
                             if (!values.acceptedTerms || !isValid || geocodeStatus !== "ok") {
                               Object.keys(values).forEach((f) => formik.setFieldTouched(f, true, true));
                               return;
                             }
-                            // si no hay token -> mostrar captcha y hacer scroll
                             if (!values.recaptchaToken) {
                               setFieldValue("_showCaptcha", true, false);
                               setTimeout(() => captchaBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 0);
                               return;
                             }
-                            // todo correcto -> enviar
                             formik.submitForm();
                           }}
                         >
@@ -548,6 +548,7 @@ const RegisterPageComponent = () => {
                           </button>
                         </Modal.Footer>
                       </Modal>
+
                     </Form>
                   );
                 }}
