@@ -2,7 +2,17 @@
   margin: auto;
   text-align: center;
   width: 100%;
+ 
 }
+:root {
+  --bs-body-font-family: "Nunito", Arial, sans-serif;
+}
+
+body {
+  font-family: "Nunito", Arial, sans-serif !important;
+}
+
+
 
 .logo {
   height: 6em;
@@ -589,3 +599,12 @@ select[name="breed"]:disabled {
     }
   }
 
+.register-bg {
+  background-color: var(--bs-primary);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}

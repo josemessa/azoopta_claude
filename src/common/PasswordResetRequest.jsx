@@ -222,6 +222,9 @@ return (
           alt="Azoopta"
           className="d-none d-lg-block mt-5 auth-logo auth-logo--desktop img-fluid"
         />
+       <footer className="text-center mt-3 text-white small">
+      © {new Date().getFullYear()} Azoopta. Todos los derechos reservados.
+    </footer>
       </section>
     </div>
   </>

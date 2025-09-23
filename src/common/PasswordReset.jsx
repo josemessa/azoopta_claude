@@ -166,7 +166,7 @@ const PasswordReset = () => {
                 <section className="w-100 d-flex flex-column align-items-center justify-content-center">
                     {/* Logo en móvil (arriba del formulario) */}
                     <img
-                        src= {logo}
+                        src={logo}
                         alt="Azoopta"
                         className="d-lg-none mb-3 auth-logo auth-logo--mobile img-fluid"
                     />
@@ -286,10 +286,13 @@ const PasswordReset = () => {
 
                     {/* Logo en escritorio (debajo del formulario, grande) */}
                     <img
-                        src= {logo}
+                        src={logo}
                         alt="Azoopta"
                         className="d-none d-lg-block mt-4 auth-logo auth-logo--desktop img-fluid"
                     />
+                    <footer className="text-center mt-3 text-white small">
+                        © {new Date().getFullYear()} Azoopta. Todos los derechos reservados.
+                    </footer>
                 </section>
             </div>
         </>

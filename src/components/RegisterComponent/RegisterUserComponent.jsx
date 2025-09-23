@@ -13,7 +13,8 @@ import ReCAPTCHA from "react-google-recaptcha";
 import { Modal } from "react-bootstrap";
 import azooptaLogo from "../../assets/azoopta_con_logo.png";
 import TermsUsers from "../../common/TermsUsers";
-
+import logo from "../../assets/azoopta_con_logo_light.png"
+import huellas from "../../assets/huellas3.webp"
 const API = import.meta.env.VITE_API_URL;
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
 
@@ -168,27 +169,47 @@ const RegisterUserComponent = () => {
   };
 
   return (
-    <section
-      className="d-flex justify-content-center align-items-center position-relative"
-      style={{ minHeight: "100vh" }}
-    >
-      <div
-        style={{
-          backgroundImage: "url('/back.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          filter: "blur(5px)",
-          opacity: 0.5,
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: "100%",
-          zIndex: 1,
-        }}
-      />
-
-      <div style={{ zIndex: 2, width: "100%", maxWidth: "720px" }}>
+    <>
+     <style jsx="true">{`
+        .bg-register {
+          background-color: var(--bs-primary);
+          background-size: cover;
+          background-position: center;
+          background-repeat: no-repeat;
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+        }
+    
+        .auth-logo-vertical {
+      position: absolute;
+      top: 50%;               /* centrado vertical */
+      left: 0;                /* pegado al lateral izquierdo */
+      transform: translateY(-50%) rotate(-90deg);
+      transform-origin: center;
+      max-width: 600px;       /* controla tamaño horizontal */
+      height: auto;
+      z-index: 2;
+      }
+      .auth-logo--mobile { max-height: 80px; }
+      `}</style>
+    
+      <section className="d-flex justify-content-center align-items-center position-relative min-vh-100 pt-3">
+        {/* Fondo */}
+        <div className="bg-register"  style={{ backgroundImage: `url(${huellas})` }}/>
+    
+        {/* Logo rotado en el margen izquierdo */}
+        <img
+          src={logo}
+          alt="Azoopta"
+          className="auth-logo-vertical "
+            />
+          <div style={{ zIndex: 2, width: "100%", maxWidth: "760px" }}>
+                    <img
+                      src={logo}
+                      alt="Azoopta"
+                      className="d-lg-none mb-2 auth-logo auth-logo--mobile img-fluid"
+                    />
         <div className="card shadow-sm rounded-4 px-4 py-3">
           {successMessage ? (
             <div className="alert alert-success text-center">
@@ -373,7 +394,7 @@ const RegisterUserComponent = () => {
                   <div className="d-flex justify-content-center align-items-center gap-5 mt-3">
                     <button
                       type="submit"
-                      className="btn btn-secondary text-white px-4"
+                      className="btn btn-warning px-4"
                       onClick={(e) => {
                         e.preventDefault();
                         // si faltan términos o hay errores → marcar touched
@@ -442,8 +463,12 @@ const RegisterUserComponent = () => {
             </Formik>
           )}
         </div>
+         <footer className="text-center mt-3 text-white small">
+            © {new Date().getFullYear()} Azoopta. Todos los derechos reservados.
+          </footer>
       </div>
     </section>
+    </>
   );
 };
 
