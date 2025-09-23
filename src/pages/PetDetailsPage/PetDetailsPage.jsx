@@ -537,7 +537,17 @@ const PetDetails = () => {
   };
 
   return (
-    <div className="my-4">
+    <div className="mb-4">
+      <div className="d-flex justify-content-end w-100">
+        <Link
+          to={canEdit ? "/dashboard" : "/"}
+          className="btn btn-warning btn-sm mb-3"
+        >
+          <i className="fa fa-arrow-left"></i> {t("back.home")}
+        </Link>
+      </div>
+
+
       <Row className="mb-4">
         {/* Imagen principal + thumbs */}
         <Col md={6}>

@@ -382,7 +382,12 @@ const FavoritePets = () => {
     },
   ];
   return (
-    <div className=" mt-4">
+    <div className=" mb-4">
+      <div className="d-flex justify-content-end w-100">
+        <Link to="/" className="btn btn-warning btn-sm mb-3">
+          <i className="fa fa-arrow-left"></i> {t("back.home")}
+        </Link>
+      </div>
       <div className="d-flex align-items-center justify-content-between mb-3">
         <h3 className="mb-0">{t("favorites.title")}</h3>
         <ButtonGroup aria-label="view">

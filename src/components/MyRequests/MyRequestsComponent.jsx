@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import notfound from "../../assets/notfound.png";
 import { useAuthFetchJSON } from "../../customHooks/useAuthFetchJSON";
 import Loader from "../../common/Loader";
+import { Link } from "react-router-dom";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -157,7 +158,12 @@ const MyRequests = () => {
   if (err) return <div className="alert alert-danger mt-3">{err}</div>;
 
   return (
-    <div className="py-4">
+    <div className="pb-4">
+      <div className="d-flex justify-content-end w-100">
+              <Link to="/" className="btn btn-warning btn-sm mb-3">
+                <i className="fa fa-arrow-left"></i> {t("back.home")}
+              </Link>
+            </div>
       <h2 className="page-title text-center mb-3">
         {t("requests.my_requests", "Mis solicitudes de adopción")}
       </h2>

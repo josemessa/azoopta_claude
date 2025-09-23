@@ -254,7 +254,7 @@ const RegisterPageComponent = () => {
   .auth-logo--mobile { max-height: 80px; }
   `}</style>
 
-      <section className="d-flex justify-content-center align-items-start position-relative min-vh-100 pt-3">
+      <section className="d-flex justify-content-center align-items-center position-relative min-vh-100 pt-3">
         {/* Fondo */}
         <div className="bg-register" style={{ backgroundImage: `url(${huellas})` }} />
 
