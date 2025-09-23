@@ -32,6 +32,7 @@ import RequireAuthModal from "./routes/RequireAuthModal";
 import TermsShelters from "./common/TermsShelters";
 import PasswordResetRequest from "./common/PasswordResetRequest";
 import PasswordReset from "./common/PasswordReset";
+import NotFound from "./pages/NotFound/Notfound";
 
 /** Redirección automática solo la primera vez que se entra a "/" por sesión. */
 function AutoRedirectRootOnce() {
@@ -118,8 +119,7 @@ function App() {
           </Route>
 
           {/* 404 opcional */}
-          {/* <Route path="*" element={<Navigate to="/" replace />} /> */}
-        </Routes>
+ <Route path="*" element={<NotFound />} />        </Routes>
       </BrowserRouter>
     </LoadScript>
   );
