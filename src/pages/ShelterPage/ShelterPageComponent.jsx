@@ -26,6 +26,8 @@ import FavIcon from "../../common/FavIcon";
 import Loader from "../../common/Loader";
 import { useToast } from "../../customHooks/useToast";
 import { useAuthFetchJSON } from "../../customHooks/useAuthFetchJSON";
+import PaypalButton from "../../common/PaypalButton";
+import DonateBox from "../../common/DonateBox";
 // ...
 
 const API = import.meta.env.VITE_API_URL;
@@ -37,8 +39,8 @@ const absImageUrl = (img) =>
   !img
     ? null
     : /^https?:\/\//i.test(img)
-    ? img
-    : `${API}/uploads/animals/${img}`;
+      ? img
+      : `${API}/uploads/animals/${img}`;
 const firstImageOrPlaceholder = (images) =>
   Array.isArray(images) && images.length
     ? absImageUrl(images[0])
@@ -197,6 +199,7 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
     };
   }, [shelterSlug]);
   /* -------------------- Cargar animales -------------------- */
+  
   useEffect(() => {
     let cancel = false;
     (async () => {
@@ -224,8 +227,8 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
         const items = Array.isArray(r?.data)
           ? r.data
           : Array.isArray(r)
-          ? r
-          : [];
+            ? r
+            : [];
         const pag = r?.pagination || {};
         if (!cancel) {
           setAnimals(items);
@@ -334,11 +337,11 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
   return (
     <div className="mt-4">
       {loadingShelter ? (
-       <Loader
-      show={true}
-      logo="/icon512.png"
-      text={t("shelter.loading")}
-    />
+        <Loader
+          show={true}
+          logo="/icon512.png"
+          text={t("shelter.loading")}
+        />
       ) : !shelter ? (
         <div className="d-flex justify-content-center align-items-center mb-4">
           <Card
@@ -370,43 +373,62 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
       ) : (
         /* 🔹 Hay refugio: mostramos todo */
         <div>
-          {/* Info Refugio */}
-          <div className="shelter-card border rounded bg-light shadow-sm p-4 mb-4">
-            {shelter?.logo && (
-              <div className="shelter-logo">
-                <img
-                  src={`${API}${shelter.logo}`}
-                  alt={shelter?.name || "Shelter logo"}
-                  className="shelter-img"
-                />
-              </div>
-            )}
-            <div className="shelter-info">
-              {shelter?.name && (
-                <h2 className="text-start shelter-name">{shelter.name}</h2>
-              )}
-              {shelter?.full_address && (
-                <p className="text-start mb-1">
-                  <i className="fa fa-map me-2"></i> {shelter.full_address}
-                </p>
-              )}
-              {shelter?.phone && (
-                <p className="text-start mb-1">
-                  <i className="fa fa-phone me-2"></i> {shelter.phone}
-                </p>
-              )}
-              {shelter?.email && (
-                <p className="text-start mb-2">
-                  <i className="fa fa-envelope me-2"></i> {shelter.email}
-                </p>
-              )}
-              {shelter?.description && (
-                <blockquote className="shelter-description">
-                  “{shelter.description}”
-                </blockquote>
-              )}
-            </div>
+         {/* Info Refugio */}
+<Row className="g-4 mb-4">
+  {/* Card izquierda: Logo + datos */}
+  <Col md={8}>
+    <div className="card border-0 shadow-sm rounded h-100 p-0">
+      <div className="card-body d-flex align-items-start">
+        {/* Logo */}
+        {shelter?.logo && (
+          <div className="me-3 flex-shrink-0">
+            <img
+              src={`${API}${shelter.logo}`}
+              alt={shelter?.name || "Shelter logo"}
+              className="rounded shadow-sm"
+              style={{ width: 130, height: 130, objectFit: "cover" }}
+            />
           </div>
+        )}
+
+        {/* Datos */}
+        <div>
+          {shelter?.name && (
+            <h2 className="shelter-name mb-2">{shelter.name}</h2>
+          )}
+          {shelter?.full_address && (
+            <p className="mb-1">
+              <i className="fa fa-map me-2"></i> {shelter.full_address}
+            </p>
+          )}
+          {shelter?.phone && (
+            <p className="mb-1">
+              <i className="fa fa-phone me-2"></i> {shelter.phone}
+            </p>
+          )}
+          {shelter?.email && (
+            <p className="mb-2">
+              <i className="fa fa-envelope me-2"></i> {shelter.email}
+            </p>
+          )}
+          {shelter?.description && (
+            <blockquote className="shelter-description mb-0">
+              “{shelter.description}”
+            </blockquote>
+          )}
+        </div>
+      </div>
+    </div>
+  </Col>
+
+  {/* Card derecha: Donación */}
+  <Col md={4}>
+   <DonateBox shelter={shelter} />
+
+  </Col>
+</Row>
+
+
           {/* 🔹 Barra de filtros */}
           <div className="p-3 border rounded-3 bg-primary mb-3">
             <Row className="g-2">
@@ -569,138 +591,138 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
           </div>
 
           {/* 🔹 Contenido */}
-        {/* 🔹 Contenido */}
-{loading ? (
-  <div className="d-flex justify-content-center py-5">
-    <Spinner animation="border" role="status" variant="primary" />
-  </div>
-) : err ? (
-  <div className="alert alert-danger">{err}</div>
-) : sorted.length === 0 ? (
-  <div className="col-12 d-flex flex-column align-items-center justify-content-center py-5">
-    <img src={notfound} alt="No animals found" className="mb-3 rounded notfound-img" />
-    <h5 className="text-center text-muted">
-      {t("filters.noResults") || "¡Ups! No encontramos ningún peludo con esos filtros."}
-    </h5>
-    <p className="text-center text-secondary">
-      {t("filters.setFiltersAdmin") || "Prueba a quitar algunos filtros o buscar por otra especie/raza"}
-    </p>
-  </div>
-) : (
-  <div className={view === "list" ? "list-group" : "row"}>
-  {sorted.map((animal) => {
-    const id = getId(animal);
-    const firstImg = firstImageOrPlaceholder(animal.images);
-
-    return view === "list" ? (
-      /* ===== LIST MODE ===== */
-      <div key={id} className="mb-3">
-        <Link
-          to={`/pet/${id}`}
-          state={{ pet: animal }}
-          className="d-flex shadow-sm rounded-3 overflow-hidden bg-white border text-decoration-none text-reset"
-        >
-          {/* Imagen */}
-          <div style={{ width: 220, minWidth: 220, height: 160 }}>
-            <img
-              src={firstImg}
-              alt={animal.name}
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                display: "block",
-              }}
-            />
-          </div>
-
-          {/* Contenido */}
-          <div className="flex-grow-1 p-3">
-            <h3 className="mb-1 fw-bold text-dark">{animal.name}</h3>
-            <div className="small text-muted mb-1">
-              <strong>{t("filters.breed")}:</strong>{" "}
-              {labelFrom(animal.breed_id, lang)} &nbsp;·&nbsp;
-              <strong>{t("filters.size")}:</strong>{" "}
-              {labelFrom(animal.size_id, lang)}
+          {/* 🔹 Contenido */}
+          {loading ? (
+            <div className="d-flex justify-content-center py-5">
+              <Spinner animation="border" role="status" variant="primary" />
             </div>
-            {animal.description && (
-              <p
-                className="small text-secondary mb-0"
-                style={{
-                  display: "-webkit-box",
-                  WebkitLineClamp: 2,
-                  WebkitBoxOrient: "vertical",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                }}
-              >
-                {animal.description}
+          ) : err ? (
+            <div className="alert alert-danger">{err}</div>
+          ) : sorted.length === 0 ? (
+            <div className="col-12 d-flex flex-column align-items-center justify-content-center py-5">
+              <img src={notfound} alt="No animals found" className="mb-3 rounded notfound-img" />
+              <h5 className="text-center text-muted">
+                {t("filters.noResults") || "¡Ups! No encontramos ningún peludo con esos filtros."}
+              </h5>
+              <p className="text-center text-secondary">
+                {t("filters.setFiltersAdmin") || "Prueba a quitar algunos filtros o buscar por otra especie/raza"}
               </p>
-            )}
-          </div>
-        </Link>
-      </div>
-    ) : (
-      /* ===== GRID MODE ===== */
-      <div key={id} className="col-6 col-md-4 col-lg-2 mb-4">
-        <Link
-          to={`/pet/${id}`}
-          state={{ pet: animal }}
-          className="text-decoration-none text-reset"
-        >
-          <Card className="h-100 shadow-sm p-0 border-0 position-relative hover-raise">
-            {/* Imagen */}
-            <div
-              className="position-relative"
-              style={{ height: 200, overflow: "hidden" }}
-            >
-              <Card.Img
-                variant="top"
-                src={firstImg}
-                style={{ height: "100%", objectFit: "cover" }}
-                alt={animal.name}
-              />
-              {/* Degradado */}
-              <div
-                className="position-absolute"
-                style={{
-                  inset: 0,
-                  background:
-                    "linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 25%, transparent 100%)",
-                  pointerEvents: "none",
-                }}
-              />
-              {/* Nombre */}
-              <div
-                className="position-absolute bottom-0 start-0 px-2 pb-1"
-                style={{
-                  color: "#fff",
-                  fontWeight: 600,
-                  fontSize: "1.25rem",
-                  textShadow: "0 2px 4px rgba(0,0,0,.6)",
-                }}
-              >
-                {animal.name}
-              </div>
             </div>
-            {/* Info */}
-            <Card.Body className="p-2">
-              <Card.Text className="mb-0 small">
-                <strong>{t("filters.breed")}:</strong>{" "}
-                {labelFrom(animal.breed_id, lang)}
-                <br />
-                <strong>{t("filters.size")}:</strong>{" "}
-                {labelFrom(animal.size_id, lang)}
-              </Card.Text>
-            </Card.Body>
-          </Card>
-        </Link>
-      </div>
-    );
-  })}
-</div>
+          ) : (
+            <div className={view === "list" ? "list-group" : "row"}>
+              {sorted.map((animal) => {
+                const id = getId(animal);
+                const firstImg = firstImageOrPlaceholder(animal.images);
 
-)}
+                return view === "list" ? (
+                  /* ===== LIST MODE ===== */
+                  <div key={id} className="mb-3">
+                    <Link
+                      to={`/pet/${id}`}
+                      state={{ pet: animal }}
+                      className="d-flex shadow-sm rounded-3 overflow-hidden bg-white border text-decoration-none text-reset"
+                    >
+                      {/* Imagen */}
+                      <div style={{ width: 220, minWidth: 220, height: 160 }}>
+                        <img
+                          src={firstImg}
+                          alt={animal.name}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                            display: "block",
+                          }}
+                        />
+                      </div>
+
+                      {/* Contenido */}
+                      <div className="flex-grow-1 p-3">
+                        <h3 className="mb-1 fw-bold text-dark">{animal.name}</h3>
+                        <div className="small text-muted mb-1">
+                          <strong>{t("filters.breed")}:</strong>{" "}
+                          {labelFrom(animal.breed_id, lang)} &nbsp;·&nbsp;
+                          <strong>{t("filters.size")}:</strong>{" "}
+                          {labelFrom(animal.size_id, lang)}
+                        </div>
+                        {animal.description && (
+                          <p
+                            className="small text-secondary mb-0"
+                            style={{
+                              display: "-webkit-box",
+                              WebkitLineClamp: 2,
+                              WebkitBoxOrient: "vertical",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            {animal.description}
+                          </p>
+                        )}
+                      </div>
+                    </Link>
+                  </div>
+                ) : (
+                  /* ===== GRID MODE ===== */
+                  <div key={id} className="col-6 col-md-4 col-lg-2 mb-4">
+                    <Link
+                      to={`/pet/${id}`}
+                      state={{ pet: animal }}
+                      className="text-decoration-none text-reset"
+                    >
+                      <Card className="h-100 shadow-sm p-0 border-0 position-relative hover-raise">
+                        {/* Imagen */}
+                        <div
+                          className="position-relative"
+                          style={{ height: 200, overflow: "hidden" }}
+                        >
+                          <Card.Img
+                            variant="top"
+                            src={firstImg}
+                            style={{ height: "100%", objectFit: "cover" }}
+                            alt={animal.name}
+                          />
+                          {/* Degradado */}
+                          <div
+                            className="position-absolute"
+                            style={{
+                              inset: 0,
+                              background:
+                                "linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 25%, transparent 100%)",
+                              pointerEvents: "none",
+                            }}
+                          />
+                          {/* Nombre */}
+                          <div
+                            className="position-absolute bottom-0 start-0 px-2 pb-1"
+                            style={{
+                              color: "#fff",
+                              fontWeight: 600,
+                              fontSize: "1.25rem",
+                              textShadow: "0 2px 4px rgba(0,0,0,.6)",
+                            }}
+                          >
+                            {animal.name}
+                          </div>
+                        </div>
+                        {/* Info */}
+                        <Card.Body className="p-2">
+                          <Card.Text className="mb-0 small">
+                            <strong>{t("filters.breed")}:</strong>{" "}
+                            {labelFrom(animal.breed_id, lang)}
+                            <br />
+                            <strong>{t("filters.size")}:</strong>{" "}
+                            {labelFrom(animal.size_id, lang)}
+                          </Card.Text>
+                        </Card.Body>
+                      </Card>
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+
+          )}
 
           {/* Paginación */}
           {total > 0 && totalPages > 1 && (
@@ -720,7 +742,7 @@ const ShelterPage = ({ shelterId: shelterIdProp }) => {
             </Pagination>
           )}
           {/* Modal imágenes */}
-         
+
         </div>
       )}
     </div>

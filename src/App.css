@@ -608,3 +608,26 @@ select[name="breed"]:disabled {
   height: 100%;
   z-index: 1;
 }
+.shelter-card {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 768px) {
+  .shelter-card {
+    flex-direction: row;
+  }
+}
+
+.shelter-info {
+  flex: 0 0 70%;
+}
+
+.shelter-donate {
+  flex: 0 0 30%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+

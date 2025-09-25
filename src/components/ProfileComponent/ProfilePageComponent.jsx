@@ -205,6 +205,9 @@ const ProfilePage = () => {
       street_number: pickAny(userData, "street_number", "streetNumber") || "",
       postal_code: pickAny(userData, "postal_code", "postalCode") || "",
       placeId: pickAny(userData, "placeId") || "",
+      paypal_email: userData?.paypal_email || "",
+      stripe_account_id: userData?.stripe_account_id || "",
+      thank_you_message: userData?.thank_you_message || "",
     }
   );
 
@@ -263,12 +266,12 @@ const ProfilePage = () => {
         t("register.errors.required_province") || "Provincia requerida.";
 
     if (!values.postalCode?.trim()) {
-  errors.postalCode =
-    t("register.errors.required_postal") || "Código postal requerido.";
-} else if (!/^\d{5}$/.test(values.postalCode)) {
-  errors.postalCode =
-    t("register.errors.invalid_postal") || "Código postal inválido.";
-}
+      errors.postalCode =
+        t("register.errors.required_postal") || "Código postal requerido.";
+    } else if (!/^\d{5}$/.test(values.postalCode)) {
+      errors.postalCode =
+        t("register.errors.invalid_postal") || "Código postal inválido.";
+    }
 
     // Coherencia CP ↔ Provincia (España)
     if (
@@ -394,6 +397,9 @@ const ProfilePage = () => {
 
               latitude: values.latitude,
               longitude: values.longitude,
+              paypal_email: values.paypal_email || "",
+              stripe_account_id: values.stripe_account_id || "",
+              thank_you_message: values.thank_you_message || "",
             };
 
             let options;
@@ -444,7 +450,7 @@ const ProfilePage = () => {
             setIsEditing(false);
             setSuccessMessage(
               t("profile.saved_ok") ||
-                "Los cambios se han guardado correctamente."
+              "Los cambios se han guardado correctamente."
             );
             setTimeout(() => setSuccessMessage(""), 1500);
             if (res?.data) {
@@ -593,11 +599,10 @@ const ProfilePage = () => {
                               return (
                                 <div
                                   key={field.name}
-                                  className={`col-12 ${
-                                    field.name === "description"
-                                      ? ""
-                                      : "col-sm-6"
-                                  }`}
+                                  className={`col-12 ${field.name === "description"
+                                    ? ""
+                                    : "col-sm-6"
+                                    }`}
                                 >
                                   <label className="form-label small text-muted mb-1">
                                     {field.label}
@@ -630,7 +635,7 @@ const ProfilePage = () => {
                                         title={
                                           field.readOnly
                                             ? t("profile.readonly_hint") ||
-                                              "Este campo no puede editarse"
+                                            "Este campo no puede editarse"
                                             : undefined
                                         }
                                       />
@@ -675,8 +680,8 @@ const ProfilePage = () => {
                                   setIsGeocoding(false);
                                   setGeoError(
                                     msg ||
-                                      t("profile.geocode_error") ||
-                                      "No se pudo validar la dirección."
+                                    t("profile.geocode_error") ||
+                                    "No se pudo validar la dirección."
                                   );
                                   setGeocodeStatus("error");
                                 }}
@@ -721,7 +726,7 @@ const ProfilePage = () => {
                                         t(
                                           "profile.errors.postal_province_mismatch"
                                         ) ||
-                                          "El código postal no corresponde con la provincia seleccionada."
+                                        "El código postal no corresponde con la provincia seleccionada."
                                       );
                                       setGeocodeStatus("error");
                                     } else {
@@ -741,6 +746,78 @@ const ProfilePage = () => {
                             </div>
                           )}
                         </div>
+                        {/* Donaciones */}
+                        <div className="col-12 mt-4">
+                          <div className="card border-0 shadow-modern rounded-4 overflow-hidden">
+                            <div className="card-body p-3 p-md-4">
+                              <h5 className="section-title d-flex align-items-center gap-2 mb-3">
+                                <i className="fa fa-hand-holding-heart text-success"></i>
+                                {t("profile.donations", "Donaciones")}
+                              </h5>
+
+                              <div className="row g-3">
+                                {/* PayPal email */}
+                                <div className="col-12 col-md-6">
+                                  <label className="form-label small text-muted mb-1">
+                                    {t("profile.paypal_email", "Cuenta de PayPal")}
+                                  </label>
+                                  {isEditing ? (
+                                    <Field
+                                      name="paypal_email"
+                                      type="email"
+                                      className="form-control form-control-sm modern-input"
+                                      placeholder="donaciones@refugio.com"
+                                    />
+                                  ) : (
+                                    <div className="read-cell">
+                                      {values.paypal_email || "-"}
+                                    </div>
+                                  )}
+                                </div>
+
+                                {/* Stripe account ID */}
+                                <div className="col-12 col-md-6">
+                                  <label className="form-label small text-muted mb-1">
+                                    {t("profile.stripe_account_id", "Cuenta Stripe (ID)")}
+                                  </label>
+                                  {isEditing ? (
+                                    <Field
+                                      name="stripe_account_id"
+                                      type="text"
+                                      className="form-control form-control-sm modern-input"
+                                      placeholder="acct_1234abcd..."
+                                    />
+                                  ) : (
+                                    <div className="read-cell">
+                                      {values.stripe_account_id || "-"}
+                                    </div>
+                                  )}
+                                </div>
+
+                                {/* Mensaje de agradecimiento */}
+                                <div className="col-12">
+                                  <label className="form-label small text-muted mb-1">
+                                    {t("profile.thank_you_message", "Mensaje de agradecimiento")}
+                                  </label>
+                                  {isEditing ? (
+                                    <Field
+                                      as="textarea"
+                                      name="thank_you_message"
+                                      className="form-control form-control-sm modern-input"
+                                      rows={3}
+                                      placeholder={t("profile.thank_you_message_placeholder", "Ej: ¡Gracias por apoyar a nuestros peludos! 💚")}
+                                    />
+                                  ) : (
+                                    <div className="read-cell">
+                                      {values.thank_you_message || "-"}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
                       </div>
 
                       {/* Acciones */}
@@ -835,10 +912,8 @@ const ProfilePage = () => {
                         ) : (
                           values.fullAddress ||
                           values.full_address ||
-                          `${values.street || ""} ${
-                            values.streetNumber || values.street_number || ""
-                          }, ${values.postalCode || values.postal_code || ""} ${
-                            values.city || ""
+                          `${values.street || ""} ${values.streetNumber || values.street_number || ""
+                          }, ${values.postalCode || values.postal_code || ""} ${values.city || ""
                           }`
                         )}
                       </small>
