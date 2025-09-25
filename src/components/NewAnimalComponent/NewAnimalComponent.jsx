@@ -237,7 +237,7 @@ const NewAnimalComponent = () => {
       console.error("No se pudo abrir la cámara:", err);
       alert(
         t("camera.open_error") ||
-          "No se pudo abrir la cámara. Prueba el botón Hacer foto (nativo) o revisa permisos."
+        "No se pudo abrir la cámara. Prueba el botón Hacer foto (nativo) o revisa permisos."
       );
     }
   };
@@ -343,15 +343,36 @@ const NewAnimalComponent = () => {
                 });
 
                 // usa tu helper con FormData (maneja auth + refresh)
-                await fetchJSON(`${API}/animals/add`, {
+                const res = await fetch(`${API}/animals/add`, {
                   method: "POST",
+                  headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`, // 👈 si tu fetchJSON ya añade auth, puedes quitar esta parte
+                  },
                   body: formData,
                 });
 
-                setSuccessMessage(t("animals.success_message"));
+                const data = await res.json();
+
+                // 🚫 Caso especial: palabras inapropiadas → 422
+                if (res.status === 422 || data.code === "BAD_WORDS_DETECTED") {
+                  showToastError(
+                    data.error || data.message || t("animals.inappropriate_words") || "El texto contiene palabras inapropiadas."
+                  );
+                  return;
+                }
+
+                // ❌ Otros errores
+                if (!res.ok) {
+                  showToastError(data.error || data.message || t("animals.error_message") || "Error al guardar el animal.");
+                  return;
+                }
+
+                // ✅ Éxito
+                setSuccessMessage(t("animals.success_message") || "Animal guardado con éxito");
                 resetForm();
                 setPreviews([]);
                 localStorage.removeItem("newAnimalForm");
+
               } catch (error) {
                 console.error(error);
                 alert(t("animals.error_message"));
@@ -690,7 +711,7 @@ const NewAnimalComponent = () => {
                       if (
                         window.confirm(
                           t("animals.clear_confirm") ||
-                            "¿Seguro que quieres borrar todos los datos del formulario?"
+                          "¿Seguro que quieres borrar todos los datos del formulario?"
                         )
                       ) {
                         setPreviews([]);
@@ -741,9 +762,8 @@ const NewAnimalComponent = () => {
       {/* Toast simple */}
       <div aria-live="polite" aria-atomic="true" className="position-fixed top-0 end-0 p-3" style={{ zIndex: 9999 }}>
         <div
-          className={`toast align-items-center text-bg-${toast.variant} border-0 ${
-            toast.show ? "show" : "hide"
-          }`}
+          className={`toast align-items-center text-bg-${toast.variant} border-0 ${toast.show ? "show" : "hide"
+            }`}
           role="alert"
         >
           <div className="d-flex">

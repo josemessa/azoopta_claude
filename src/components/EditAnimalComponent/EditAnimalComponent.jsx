@@ -445,30 +445,55 @@ const EditAnimalComponent = () => {
         return;
       }
 
-      await fetchJSON(`${API}/animals/${id}`, {
-        method: "PUT",
+       const res = await fetch(`${API}/animals/${id}`, {
+      method: "PUT",
+      body: formData,
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
+      },
+    });
 
-        body: formData,
-      });
+    const data = await res.json();
 
-      setSuccessMessage(
-        t("animals.updated_ok", {
-          defaultValue: "Animal actualizado correctamente",
-        })
+    // 🚫 Caso especial: palabrotas → 422
+    if (res.status === 422 || data.code === "BAD_WORDS_DETECTED") {
+      showToastError(
+        data.error ||
+          data.message ||
+          "El texto contiene palabras inapropiadas. Revísalo antes de guardar."
       );
-      setShowSuccess(true);
-      setTimeout(() => navigate(`/pet/${id}`), 3000);
-    } catch (e) {
-      console.error(e);
-      alert(
-        t("animals.error_update", {
-          defaultValue: "No se pudo actualizar el animal",
-        })
-      );
-    } finally {
       setSubmitting(false);
+      return;
     }
-  };
+
+    // ❌ Otros errores
+    if (!res.ok) {
+      showToastError(
+        data.error || data.message || "No se pudo actualizar el animal."
+      );
+      setSubmitting(false);
+      return;
+    }
+
+    // ✅ Éxito
+    setSuccessMessage(
+      t("animals.updated_ok", {
+        defaultValue: "Animal actualizado correctamente",
+      })
+    );
+    setShowSuccess(true);
+    setTimeout(() => navigate(`/pet/${id}`), 3000);
+  } catch (e) {
+    console.error(e);
+    showToastError(
+      t("animals.error_update", {
+        defaultValue: "No se pudo actualizar el animal",
+      })
+    );
+  } finally {
+    setSubmitting(false);
+  }
+};
 
   const handleSubmit = (values, helpers) => {
     const oldStatus = Number(initial?.status ?? STATUS.AVAILABLE);
