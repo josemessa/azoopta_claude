@@ -489,26 +489,36 @@ const sendAdoptionRequest = async () => {
 
     const data = await res.json().catch(() => ({}));
 
-    if (!res.ok) {
-      // 👇 Aquí procesamos siempre `data.error`
-      if (data?.error) {
-        if (data.error.toLowerCase().includes("message")) {
-          setAdoptErrors((prev) => ({
-            ...prev,
-            message: data.error,
-          }));
-        } else {
-          setAdoptGeneralError(data.error);
-        }
-      } else {
-        setAdoptGeneralError(
-          t("adopt.error") ||
-            "No se pudo enviar la solicitud. Inténtalo de nuevo."
-        );
-      }
-      setSending(false);
-      return;
+  if (!res.ok) {
+  // 🔥 Caso específico: backend devuelve 422 por palabras inapropiadas
+  if (res.status === 422) {
+    setAdoptErrors((prev) => ({
+      ...prev,
+      message: data.error || data.message || "El mensaje contiene palabras inapropiadas.",
+    }));
+    setSending(false);
+    return;
+  }
+
+  // 🟠 Resto de errores
+  if (data?.error) {
+    if (data.error.toLowerCase().includes("message")) {
+      setAdoptErrors((prev) => ({
+        ...prev,
+        message: data.error,
+      }));
+    } else {
+      setAdoptGeneralError(data.error);
     }
+  } else {
+    setAdoptGeneralError(
+      t("adopt.error") || "No se pudo enviar la solicitud. Inténtalo de nuevo."
+    );
+  }
+  setSending(false);
+  return;
+}
+
 
     // ✅ Éxito
     setAdoptSuccess(

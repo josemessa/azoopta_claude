@@ -45,7 +45,7 @@ const RegisterUserComponent = () => {
   const recaptchaRef = useRef(null);
 
   const europeanCountryCodes = [
-    "AL","AD","AM","AT","AZ","BY","BE","BA","BG","HR","CY","CZ","DK","EE","FI","FR","GE","DE","GR","HU","IS","IE","IT","KZ","XK","LV","LI","LT","LU","MT","MD","MC","ME","NL","MK","NO","PL","PT","RO","RU","SM","RS","SK","SI","ES","SE","CH","TR","UA","GB","VA",
+    "AL", "AD", "AM", "AT", "AZ", "BY", "BE", "BA", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "GE", "DE", "GR", "HU", "IS", "IE", "IT", "KZ", "XK", "LV", "LI", "LT", "LU", "MT", "MD", "MC", "ME", "NL", "MK", "NO", "PL", "PT", "RO", "RU", "SM", "RS", "SK", "SI", "ES", "SE", "CH", "TR", "UA", "GB", "VA",
   ];
 
   useEffect(() => {
@@ -125,11 +125,24 @@ const RegisterUserComponent = () => {
         recaptchaRef.current?.reset();
         setFieldValue("recaptchaToken", "", false);
         setFieldValue("_showCaptcha", true, false);
-        setErrors({ submit: data.error || data.message || t("register.errors.invalid_credentials") });
+
+        const msg = data.message || data.error || t("register.errors.invalid_credentials");
+
+        // 🔥 Caso específico: backend devuelve 422 por palabras inapropiadas
+        if (response.status === 422 || data.code === "BAD_WORDS_DETECTED") {
+          setErrors({ submit: msg });
+          return;
+        }
+
+        // 🟠 Otros errores → mensaje genérico
+        setErrors({ submit: msg });
       } else {
-        setSuccessMessage(t("register.success_message"));
-        setTimeout(() => navigate("/"), 4000);
+        // ✅ Registro exitoso
+        setSuccessMessage(t("register.success_message") || "Registro completado con éxito");
+        setTimeout(() => navigate("/"), 4000); // redirigir tras 4s
       }
+
+
     } catch (error) {
       recaptchaRef.current?.reset();
       setFieldValue("recaptchaToken", "", false);

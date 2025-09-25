@@ -207,13 +207,15 @@ const RegisterPageComponent = () => {
         setFieldValue("recaptchaToken", "", false);
         setFieldValue("_showCaptcha", true, false);
 
-        // 🔥 Control especial para "contenido inapropiado"
         const msg = data.message || data.error || "";
-        if (typeof msg === "string" && msg.toLowerCase().includes("inapropiad")) {
+
+        // 🔥 Caso específico: backend devuelve 422 por palabras inapropiadas
+        if (response.status === 422 || data.code === "BAD_WORDS_DETECTED") {
           setErrors({ submit: msg });
           return;
         }
 
+        // 🟠 Otros errores → asignar al campo o error global
         const field = data.field || "entityEmail";
         const errs = { [field]: msg || t("register.errors.invalid_credentials") };
         setErrors(errs);
@@ -234,6 +236,7 @@ const RegisterPageComponent = () => {
       setSubmitting(false);
     }
   };
+
 
   return (
     <>
@@ -278,7 +281,7 @@ const RegisterPageComponent = () => {
                 autoComplete="off"
                 validateOnMount
               >
-                {({ values, setFieldValue, setFieldTouched, isValid, isSubmitting, ...formik }) => {
+                {({ values, setFieldValue, isValid, isSubmitting, ...formik }) => {
                   const hasCoords =
                     Number.isFinite(Number(values.latitude)) &&
                     Number.isFinite(Number(values.longitude));
@@ -483,11 +486,12 @@ const RegisterPageComponent = () => {
                       <div className="d-flex justify-content-center align-items-center gap-4">
                         <button
                           type="submit"
-                          className="btn btn-warning  px-4 py-1"
+                          className="btn btn-warning px-4 py-1"
                           onClick={(e) => {
                             e.preventDefault();
                             if (!values.acceptedTerms || !isValid || geocodeStatus !== "ok") {
-                              Object.keys(values).forEach((f) => formik.setFieldTouched(f, true, true));
+                              // ✅ Usamos directamente la función desestructurada
+                              Object.keys(values).forEach((f) => setFieldTouched(f, true, true));
                               return;
                             }
                             if (!values.recaptchaToken) {
