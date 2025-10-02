@@ -205,7 +205,8 @@ const RegisterUserComponent = () => {
             ) : (
               <Formik initialValues={initialValues} validationSchema={registerSchema} onSubmit={onSubmit} validateOnMount>
                 {({ setFieldValue, values, isValid, isSubmitting, submitForm }) => (
-                  <Form>
+                <Form autoComplete="off">
+
                     <AutoShowCaptcha values={values} isValid={isValid} setFieldValue={setFieldValue} />
 
                     <div className="text-center mb-3">
@@ -351,19 +352,10 @@ const RegisterUserComponent = () => {
                         type="submit"
                         className="btn btn-warning px-4"
                         disabled={isSubmitting}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          if (!values.acceptedTerms || !isValid) return;
-                          if (!values.recaptchaToken) {
-                            setFieldValue("_showCaptcha", true, false);
-                            setTimeout(() => captchaBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 0);
-                            return;
-                          }
-                          submitForm();
-                        }}
                       >
                         {t("register.submit")}
                       </button>
+
                       <a href="/">{t("back.home")}</a>
                     </div>
 
