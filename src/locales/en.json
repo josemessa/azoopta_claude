@@ -450,6 +450,7 @@
     "total": "Total requests",
     "newRequests": "New request",
     "newRequests_plural": "{{count}} new requests",
+    "alreadyRequestedBtn": "You have already submitted a request for this animal.",
     "errors": {
       "full_name": "Please enter your full name",
       "email": "Invalid email",

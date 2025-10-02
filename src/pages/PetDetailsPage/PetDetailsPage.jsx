@@ -227,6 +227,8 @@ const PetDetails = () => {
     total: null,
     byStatus: null,
   });
+  const [alreadyRequested, setAlreadyRequested] = useState(false);
+
 
   // --- derivados
   const token = localStorage.getItem("token") || "";
@@ -330,6 +332,27 @@ const PetDetails = () => {
       abort = true;
     };
   }, [id, t, isEntity, userShelterId]);
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    (async () => {
+      try {
+        const res = await fetch(`${API}/adoptions/requests/check/${id}`, {
+          headers: {
+            "Content-Type": "application/json",
+            ...authHeaders(),
+          },
+        });
+
+        const data = await res.json();
+        if (res.ok && data?.ok) {
+          setAlreadyRequested(data.requested);
+        }
+      } catch (err) {
+        console.error("Error comprobando solicitud:", err);
+      }
+    })();
+  }, [id, isAuthenticated]);
 
   // --- early returns
   if (loading)
@@ -447,7 +470,7 @@ const PetDetails = () => {
     return errs;
   };
 
-const sendAdoptionRequest = async () => {
+ const sendAdoptionRequest = async () => {
   const errs = validateAdopt(adoptForm);
   setAdoptErrors(errs);
   setAdoptGeneralError("");
@@ -462,6 +485,25 @@ const sendAdoptionRequest = async () => {
       return;
     }
     setCaptchaError("");
+
+    // 🔥 NUEVO: validar en backend si ya existe solicitud con este email
+    try {
+      const checkRes = await fetch(
+        `${API}/adoptions/requests/check/${_id}?email=${encodeURIComponent(adoptForm.email)}`
+      );
+      const checkData = await checkRes.json();
+      if (checkRes.ok && checkData?.requested) {
+        setAdoptGeneralError(
+          t("adopt.alreadyRequestedBtn") || "Ya enviaste una solicitud con este email."
+        );
+          setTimeout(() => {
+    closeAdoptModal();
+  }, 2500);
+        return;
+      }
+    } catch (err) {
+      console.error("Error comprobando duplicado invitado:", err);
+    }
   }
 
   try {
@@ -487,56 +529,56 @@ const sendAdoptionRequest = async () => {
       body: JSON.stringify(payload),
     });
 
-    const data = await res.json().catch(() => ({}));
+      const data = await res.json().catch(() => ({}));
 
-  if (!res.ok) {
-  // 🔥 Caso específico: backend devuelve 422 por palabras inapropiadas
-  if (res.status === 422) {
-    setAdoptErrors((prev) => ({
-      ...prev,
-      message: data.error || data.message || "El mensaje contiene palabras inapropiadas.",
-    }));
-    setSending(false);
-    return;
-  }
+      if (!res.ok) {
+        // 🔥 Caso específico: backend devuelve 422 por palabras inapropiadas
+        if (res.status === 422) {
+          setAdoptErrors((prev) => ({
+            ...prev,
+            message: data.error || data.message || "El mensaje contiene palabras inapropiadas.",
+          }));
+          setSending(false);
+          return;
+        }
 
-  // 🟠 Resto de errores
-  if (data?.error) {
-    if (data.error.toLowerCase().includes("message")) {
-      setAdoptErrors((prev) => ({
-        ...prev,
-        message: data.error,
-      }));
-    } else {
-      setAdoptGeneralError(data.error);
-    }
-  } else {
-    setAdoptGeneralError(
-      t("adopt.error") || "No se pudo enviar la solicitud. Inténtalo de nuevo."
-    );
-  }
-  setSending(false);
-  return;
-}
+        // 🟠 Resto de errores
+        if (data?.error) {
+          if (data.error.toLowerCase().includes("message")) {
+            setAdoptErrors((prev) => ({
+              ...prev,
+              message: data.error,
+            }));
+          } else {
+            setAdoptGeneralError(data.error);
+          }
+        } else {
+          setAdoptGeneralError(
+            t("adopt.error") || "No se pudo enviar la solicitud. Inténtalo de nuevo."
+          );
+        }
+        setSending(false);
+        return;
+      }
 
 
-    // ✅ Éxito
-    setAdoptSuccess(
-      t("adopt.success") ||
+      // ✅ Éxito
+      setAdoptSuccess(
+        t("adopt.success") ||
         "Solicitud enviada. El refugio se pondrá en contacto contigo."
-    );
-    setSending(false);
-    setTimeout(() => {
-      closeAdoptModal();
-    }, 1400);
-  } catch (e) {
-    console.error(e);
-    setAdoptGeneralError(
-      t("adopt.error") || "No se pudo enviar la solicitud. Inténtalo de nuevo."
-    );
-    setSending(false);
-  }
-};
+      );
+      setSending(false);
+      setTimeout(() => {
+        closeAdoptModal();
+      }, 1400);
+    } catch (e) {
+      console.error(e);
+      setAdoptGeneralError(
+        t("adopt.error") || "No se pudo enviar la solicitud. Inténtalo de nuevo."
+      );
+      setSending(false);
+    }
+  };
 
 
   // Helpers para limpiar error al escribir
@@ -983,14 +1025,25 @@ const sendAdoptionRequest = async () => {
             )}
 
             {!showNothing && showContactButtons && (
-              <button
-                className="btn btn-info w-50 w-md-auto"
-                onClick={openAdoptModal}
-                title={t("pet.adopt")}
-              >
-                📩 {t("pet.adopt")}
-              </button>
+              alreadyRequested ? (
+                <button
+                  className="btn btn-secondary w-50 w-md-auto"
+                  disabled
+                  title={t("adopt.alreadyRequested") || "Ya enviaste una solicitud para este animal"}
+                >
+                  📩 {t("adopt.alreadyRequestedBtn") || "Ya enviaste una solicitud para este animal"}
+                </button>
+              ) : (
+                <button
+                  className="btn btn-info w-50 w-md-auto"
+                  onClick={openAdoptModal}
+                  title={t("pet.adopt")}
+                >
+                  📩 {t("pet.adopt")}
+                </button>
+              )
             )}
+
           </div>
         </Col>
       </Row>
@@ -1132,9 +1185,9 @@ const sendAdoptionRequest = async () => {
                 "Cuéntanos sobre tu hogar, experiencia con animales, etc."
               }
             />
-             {adoptErrors.message && (
-    <div className="text-danger small mt-1">{adoptErrors.message}</div>
-  )}
+            {adoptErrors.message && (
+              <div className="text-danger small mt-1">{adoptErrors.message}</div>
+            )}
             <small className="text-muted">
               {t("adopt.about_pet_prefix") || "Solicitud para"}:{" "}
               <strong>{name}</strong>

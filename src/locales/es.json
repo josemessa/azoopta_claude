@@ -454,6 +454,7 @@
     "total": "Total de solicitudes",
     "newRequests": "Nueva solicitud",
     "newRequests_plural": "{{count}} nuevas solicitudes",
+    "alreadyRequestedBtn": "Ya ha enviado una solicitud para este animal.",
 
     "errors": {
       "full_name": "Indica tu nombre completo",
