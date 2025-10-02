@@ -158,84 +158,77 @@ const RegisterPageComponent = () => {
     return errors;
   };
 
-  const onSubmit = async (values, { setSubmitting, setErrors, setFieldValue }) => {
-    try {
-      if (!values.recaptchaToken) {
-        setFieldValue("_showCaptcha", true, false);
-        setSubmitting(false);
-        setTimeout(() => captchaBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 0);
-        return;
-      }
+ const onSubmit = async (values, { setSubmitting, setErrors, setFieldValue }) => {
+  try {
+    // ⚡ Si no hay captcha → lo mostramos y hacemos scroll
+    if (!values.recaptchaToken) {
+      setFieldValue("_showCaptcha", true, false);
+      setSubmitting(false);
+      setTimeout(() => captchaBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 0);
+      return;
+    }
 
-      const payload = {
-        agency_type: values.destination,
-        name: values.companyName,
-        social_name: values.socialReason,
-        email: values.entityEmail,
-        phone: values.entityPhone,
-        cif: values.cif,
-        full_address: values.fullAddress || "",
-        street: values.street || "",
-        street_number: values.streetNumber || "",
-        postal_code: values.postalCode || "",
-        city: values.city || "",
-        province: values.province || "",
-        province_code: values.provinceCode || null,
-        location: {
-          type: "Point",
-          coordinates: [Number(values.longitude), Number(values.latitude)],
-        },
-        password: values.password,
-        manager_name: values.managerName,
-        manager_surname: values.managerSurname,
-        manager_email: values.managerEmail,
-        manager_phone: values.managerPhone,
-        recaptcha_token: values.recaptchaToken,
-        accepted_terms: !!values.acceptedTerms,
-      };
+    const payload = {
+      agency_type: values.destination,
+      name: values.companyName,
+      social_name: values.socialReason,
+      email: values.entityEmail,
+      phone: values.entityPhone,
+      cif: values.cif,
+      full_address: values.fullAddress || "",
+      street: values.street || "",
+      street_number: values.streetNumber || "",
+      postal_code: values.postalCode || "",
+      city: values.city || "",
+      province: values.province || "",
+      province_code: values.provinceCode || null,
+      location: {
+        type: "Point",
+        coordinates: [Number(values.longitude), Number(values.latitude)],
+      },
+      password: values.password,
+      manager_name: values.managerName,
+      manager_surname: values.managerSurname,
+      manager_email: values.managerEmail,
+      manager_phone: values.managerPhone,
+      recaptcha_token: values.recaptchaToken,
+      accepted_terms: !!values.acceptedTerms,
+    };
 
-      const response = await fetch(`${API}/entity/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+    const response = await fetch(`${API}/entity/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
 
-      const data = await response.json();
+    const data = await response.json();
 
-      if (!response.ok) {
-        recaptchaRef.current?.reset();
-        setFieldValue("recaptchaToken", "", false);
-        setFieldValue("_showCaptcha", true, false);
-
-        const msg = data.message || data.error || "";
-
-        // 🔥 Caso específico: backend devuelve 422 por palabras inapropiadas
-        if (response.status === 422 || data.code === "BAD_WORDS_DETECTED") {
-          setErrors({ submit: msg });
-          return;
-        }
-
-        // 🟠 Otros errores → asignar al campo o error global
-        const field = data.field || "entityEmail";
-        const errs = { [field]: msg || t("register.errors.invalid_credentials") };
-        setErrors(errs);
-        focusFirstError(errs);
-      } else {
-        setSuccessMessage(t("register.success_message"));
-        setTimeout(() => navigate("/"), 4000);
-      }
-
-    } catch (error) {
+    if (!response.ok) {
       recaptchaRef.current?.reset();
       setFieldValue("recaptchaToken", "", false);
       setFieldValue("_showCaptcha", true, false);
-      const errs = { submit: t("register.errors.generic") || "Ha ocurrido un error." };
-      setErrors(errs);
-      focusFirstError(errs);
-    } finally {
-      setSubmitting(false);
+
+      const msg = data.message || data.error || "";
+      if (response.status === 422 || data.code === "BAD_WORDS_DETECTED") {
+        setErrors({ submit: msg });
+        return;
+      }
+
+      const field = data.field || "entityEmail";
+      setErrors({ [field]: msg || t("register.errors.invalid_credentials") });
+    } else {
+      setSuccessMessage(t("register.success_message"));
+      setTimeout(() => navigate("/"), 4000);
     }
-  };
+  } catch (error) {
+    recaptchaRef.current?.reset();
+    setFieldValue("recaptchaToken", "", false);
+    setFieldValue("_showCaptcha", true, false);
+    setErrors({ submit: t("register.errors.generic") || "Ha ocurrido un error." });
+  } finally {
+    setSubmitting(false);
+  }
+};
 
 
   return (
@@ -487,23 +480,11 @@ const RegisterPageComponent = () => {
                         <button
                           type="submit"
                           className="btn btn-warning px-4 py-1"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            if (!values.acceptedTerms || !isValid || geocodeStatus !== "ok") {
-                              // ✅ Usamos directamente la función desestructurada
-                              Object.keys(values).forEach((f) => setFieldTouched(f, true, true));
-                              return;
-                            }
-                            if (!values.recaptchaToken) {
-                              setFieldValue("_showCaptcha", true, false);
-                              setTimeout(() => captchaBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 0);
-                              return;
-                            }
-                            formik.submitForm();
-                          }}
+                          disabled={isSubmitting}
                         >
                           {t("register.submit")}
                         </button>
+
                         <a href="/">{t("back.home")}</a>
                       </div>
 
