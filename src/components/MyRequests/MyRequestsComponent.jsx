@@ -244,13 +244,13 @@ const MyRequests = () => {
                             setActiveChat({
                               requestId: r._id,
                               applicantName: r.applicant?.full_name || "Solicitante",
+                              shelterName: r.shelter?.name || "Refugio", // 👈 añadido
                               petName: r.pet?.name || "",
                             });
                           }}
                         >
                           💬 Abrir chat
                         </Button>
-
                       )}
 
                     </td>
@@ -363,13 +363,13 @@ const MyRequests = () => {
                           setActiveChat({
                             requestId: r._id,
                             applicantName: r.applicant?.full_name || "Solicitante",
+                            shelterName: r.shelter?.name || "Refugio", // 👈 añadido
                             petName: r.pet?.name || "",
                           });
                         }}
                       >
                         💬 Abrir chat
                       </Button>
-
                     )}
 
                   </div>
@@ -387,26 +387,22 @@ const MyRequests = () => {
         centered
         size="lg"
       >
-        <Modal.Header closeButton>
-          <Modal.Title>
-            💬 {t("adopt.chat_with", "Chat con")}{" "}
-            {activeChat?.applicantName || t("adopt.applicant", "solicitante")}
-            {activeChat?.petName ? ` – ${activeChat.petName}` : ""}
-          </Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          {activeChat && (
+        {activeChat && (
+          <>
             <ChatBox
               requestId={activeChat.requestId}
               applicantName={activeChat.applicantName}
+              shelterName={activeChat.shelterName}
               petName={activeChat.petName}
+              currentActor="applicant"
               fetchJSON={fetchJSON}
               API={API}
               onClose={() => setActiveChat(null)}
             />
-          )}
-        </Modal.Body>
+          </>
+        )}
       </Modal>
+
     </div>
   );
 };

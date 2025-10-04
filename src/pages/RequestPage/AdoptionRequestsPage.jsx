@@ -84,16 +84,16 @@ const AdoptionRequestsPage = () => {
         s === "new"
           ? "Nueva"
           : s === "viewed"
-          ? "Vista"
-          : s === "in_progress"
-          ? "En curso"
-          : s === "attended"
-          ? "Atendida"
-          : s === "rejected"
-          ? "Rechazada"
-          : s === "archived"
-          ? "Archivada"
-          : s || tr("common.unknown", "Desconocida"),
+            ? "Vista"
+            : s === "in_progress"
+              ? "En curso"
+              : s === "attended"
+                ? "Atendida"
+                : s === "rejected"
+                  ? "Rechazada"
+                  : s === "archived"
+                    ? "Archivada"
+                    : s || tr("common.unknown", "Desconocida"),
     });
 
   const statusBadge = (s) => {
@@ -907,29 +907,24 @@ const AdoptionRequestsPage = () => {
         size="lg"
         dialogClassName="chat-modal"
       >
-        <Modal.Header closeButton>
-          <Modal.Title>
-            💬 {tr("adopt.chat_with", "Chat con")}{" "}
-            {activeChat?.applicantName || tr("adopt.applicant", "solicitante")}
-            {activeChat?.petName ? ` – ${activeChat.petName}` : ""}
-          </Modal.Title>
-        </Modal.Header>
-        <Modal.Body style={{ height: "70vh", overflow: "hidden" }}>
-          {activeChat ? (
-            <ChatBox
-              requestId={activeChat.requestId}
-              applicantId={activeChat.applicantId}
-              fetchJSON={fetchJSONRef.current}
-              API={API}
-              onClose={() => setActiveChat(null)}
-            />
-          ) : (
-            <div className="text-center text-muted py-5">
-              {tr("adopt.no_chat", "No se pudo cargar el chat.")}
-            </div>
-          )}
-        </Modal.Body>
+        {activeChat ? (
+          <ChatBox
+            requestId={activeChat.requestId}
+            applicantId={activeChat.applicantId}
+            applicantName={activeChat.applicantName}   // ✅ usar lo que guardaste en el estado
+            petName={activeChat.petName}
+            currentActor="shelter"
+            fetchJSON={fetchJSONRef.current}
+            API={API}
+            onClose={() => setActiveChat(null)}
+          />
+        ) : (
+          <div className="text-center text-muted py-5">
+            {tr("adopt.no_chat", "No se pudo cargar el chat.")}
+          </div>
+        )}
       </Modal>
+
 
       <footer className="text-center mt-3 small">
         © {new Date().getFullYear()} Azoopta. Todos los derechos reservados.
