@@ -386,6 +386,7 @@ const MyRequests = () => {
         onHide={() => setActiveChat(null)}
         centered
         size="lg"
+        dialogClassName="chat-modal"
       >
         {activeChat && (
           <>
