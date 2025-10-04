@@ -388,7 +388,7 @@ const MyRequests = () => {
         size="lg"
         dialogClassName="chat-modal"
       >
-        {activeChat && (
+        {activeChat ? (
           <>
             <ChatBox
               requestId={activeChat.requestId}
@@ -401,6 +401,10 @@ const MyRequests = () => {
               onClose={() => setActiveChat(null)}
             />
           </>
+        ) : (
+          <div className="text-center text-muted py-5">
+            {tr("adopt.no_chat", "No se pudo cargar el chat.")}
+          </div>
         )}
       </Modal>
 

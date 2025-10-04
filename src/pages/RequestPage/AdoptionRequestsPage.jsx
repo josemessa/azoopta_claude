@@ -324,13 +324,7 @@ const AdoptionRequestsPage = () => {
           box-shadow: inset 4px 0 0 #2ecc71;
         }
 
-        /* Modal de chat responsive */
-        .chat-modal .modal-content{height:80vh;border-radius:12px;overflow:hidden;}
-        @media (max-width:768px){
-          .chat-modal .modal-dialog{margin:0;max-width:100%;height:100%;}
-          .chat-modal .modal-content{height:100vh;border-radius:0;}
-          .chat-modal .modal-body{height:calc(100vh - 60px);}
-        }
+       
       `}</style>
 
       <Row className="mb-3">
