@@ -237,7 +237,7 @@ const MyRequests = () => {
                       {r.messagesCount > 0 && (
                         <Button
                           size="sm"
-                          variant="outline-primary"
+                          variant="success"
                           className="mt-2"
                           onClick={(e) => {
                             e.preventDefault();
