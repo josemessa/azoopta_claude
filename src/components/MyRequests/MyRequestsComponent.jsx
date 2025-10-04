@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { Button, Modal, Form, Badge, Row, Col } from "react-bootstrap";
+import { Button, Modal, Form, Badge } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import notfound from "../../assets/notfound.png";
 import { useAuthFetchJSON } from "../../customHooks/useAuthFetchJSON";
 import Loader from "../../common/Loader";
-        import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import ChatBox from "../../common/ChatBox";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -24,12 +25,11 @@ const logoUrl = (logo) => {
 
 const labelFrom = (obj, lang = "es") => {
   if (!obj) return "-";
-  if (typeof obj === "string") return obj; // si es ID, luego lo resolvemos con speciesMap
+  if (typeof obj === "string") return obj;
   if (lang?.startsWith("en")) return obj.name_en || obj.name_es || "-";
   return obj.name_es || obj.name_en || "-";
 };
 
-// extrae el _id de especie desde distintas formas
 const getSpeciesIdFromPet = (pet) =>
   String(
     pet?.species_id?._id ??
@@ -45,53 +45,45 @@ const MyRequests = () => {
   const fetchJSON = useAuthFetchJSON();
   const { t, i18n } = useTranslation();
   const lang = i18n.language || "es";
+  const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
   const [requests, setRequests] = useState([]);
 
-  // catálogo de especies para mostrar NOMBRES (no IDs)
   const [speciesCat, setSpeciesCat] = useState([]);
 
   // filtros
   const [filterStatus, setFilterStatus] = useState("");
   const [filterSpecies, setFilterSpecies] = useState("all");
   const [sortBy, setSortBy] = useState("NEWEST");
-const navigate = useNavigate()
-  // móvil: colapsables por id
+
+  // móvil: colapsables
   const [expandedMob, setExpandedMob] = useState({});
 
-  // modal opcional
-  const [showModal, setShowModal] = useState(false);
-  const [selectedShelter, setSelectedShelter] = useState(null);
+  // chat modal
+  const [activeChat, setActiveChat] = useState(null);
 
-  // cargar catálogo de especies (para pintar nombres)
+  // cargar especies
   useEffect(() => {
     (async () => {
       try {
         const res = await fetchJSON(`${API}/species?active=true`);
-        const data = Array.isArray(res) ? res : res?.data || [];
-        setSpeciesCat(data);
-      } catch (e) {
-        console.error("Error cargando species:", e);
+        setSpeciesCat(Array.isArray(res) ? res : res?.data || []);
+      } catch {
         setSpeciesCat([]);
       }
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [fetchJSON]);
 
-  // map id -> nombre por idioma
   const speciesMap = useMemo(() => {
     const map = new Map();
     for (const s of speciesCat) {
-      const id = String(s?._id || "");
-      if (!id) continue;
-      map.set(id, labelFrom(s, lang));
+      if (s?._id) map.set(String(s._id), labelFrom(s, lang));
     }
     return map;
   }, [speciesCat, lang]);
 
-  // opciones del selector (desde catálogo)
   const speciesOptions = useMemo(() => {
     return (speciesCat || [])
       .filter((s) => s?._id)
@@ -107,23 +99,21 @@ const navigate = useNavigate()
         setErr("");
         const res = await fetchJSON(`${API}/adoptions/myrequests`);
         if (!cancel) setRequests(res?.data || []);
-      } catch (e) {
-        console.error(e);
+      } catch {
         if (!cancel) setErr(t("requests.load_error", "Error cargando solicitudes"));
       } finally {
         if (!cancel) setLoading(false);
       }
     })();
-    return () => { cancel = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t]);
+    return () => {
+      cancel = true;
+    };
+  }, [fetchJSON, t]);
 
-  // nombre de especie a mostrar para una request
   const speciesNameOfRequest = (r) => {
     const pet = r?.pet;
     const id = getSpeciesIdFromPet(pet);
     if (id && speciesMap.has(id)) return speciesMap.get(id);
-    // fallback si la request trae objeto en línea
     return (
       labelFrom(pet?.species, lang) ||
       labelFrom(pet?.species_id, lang) ||
@@ -132,29 +122,20 @@ const navigate = useNavigate()
     );
   };
 
-  // Aplicar filtros/orden (cliente)
   const filtered = useMemo(() => {
-    let list = Array.isArray(requests) ? [...requests] : [];
-
-    if (filterStatus) {
-      list = list.filter(
-        (r) => String(r.status || "").toLowerCase() === filterStatus.toLowerCase()
-      );
-    }
-
-    if (filterSpecies !== "all") {
+    let list = [...(requests || [])];
+    if (filterStatus) list = list.filter((r) => r.status === filterStatus);
+    if (filterSpecies !== "all")
       list = list.filter((r) => getSpeciesIdFromPet(r?.pet) === filterSpecies);
-    }
-
-    list.sort((a, b) => {
-      const da = +new Date(a.createdAt);
-      const db = +new Date(b.createdAt);
-      return sortBy === "OLDEST" ? da - db : db - da;
-    });
+    list.sort((a, b) =>
+      sortBy === "OLDEST"
+        ? +new Date(a.createdAt) - +new Date(b.createdAt)
+        : +new Date(b.createdAt) - +new Date(a.createdAt)
+    );
     return list;
   }, [requests, filterStatus, filterSpecies, sortBy]);
 
-  if (loading) return <Loader show={true} text={t("loading", "Cargando…")} />;
+  if (loading) return <Loader show text={t("loading", "Cargando…")} />;
   if (err) return <div className="alert alert-danger mt-3">{err}</div>;
 
   return (
@@ -213,162 +194,218 @@ const navigate = useNavigate()
           <h5>{t("requests.none", "Aún no has enviado solicitudes.")}</h5>
         </div>
       ) : (
+        <div className="requests-container">
+          {/* Tabla en escritorio */}
+          <div className="d-none d-md-block">
+            <table className="table align-middle table-hover">
+              <thead>
+                <tr>
+                  <th>{t("pet.photo", "Foto")}</th>
+                  <th>{t("pet.name", "Mascota")}</th>
+                  <th>{t("request.date", "Fecha")}</th>
+                  <th>{t("request.species", "Especie")}</th>
+                  <th>{t("request.status", "Estado")}</th>
+                  <th>{t("shelter.shelter", "Refugio")}</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((r) => (
+                  <tr key={r._id}>
+                    <td>
+                      <img
+                        src={petImg(r.pet?.images?.[0])}
+                        alt={r.pet?.name || "pet"}
+                        style={{
+                          width: 80,
+                          height: 60,
+                          objectFit: "cover",
+                          borderRadius: 8,
+                        }}
+                      />
+                    </td>
+                    <td>{r.pet?.name || "-"}</td>
+                    <td>{new Date(r.createdAt).toLocaleString()}</td>
+                    <td>{speciesNameOfRequest(r)}</td>
+                    <td>
+                      <Badge bg="info">
+                        {t(`request.status.${r.status}`, r.status)}
+                      </Badge>
+                    </td>
+                    <td>{r.shelter?.name || "-"}</td>
+                    <td>
+                      {r.messagesCount > 0 && (
+                        <Button
+                          size="sm"
+                          variant="outline-primary"
+                          className="mt-2"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setActiveChat({
+                              requestId: r._id,
+                              applicantName: r.applicant?.full_name || "Solicitante",
+                              petName: r.pet?.name || "",
+                            });
+                          }}
+                        >
+                          💬 Abrir chat
+                        </Button>
 
-<div className="requests-container">
-  {/* Tabla en escritorio */}
-  <div className="d-none d-md-block">
-    <table className="table align-middle table-hover">
-      <thead>
-        <tr>
-          <th>{t("pet.photo", "Foto")}</th>
-          <th>{t("pet.name", "Mascota")}</th>
-          <th>{t("request.date", "Fecha")}</th>
-          <th>{t("request.species", "Especie")}</th>
-          <th>{t("request.status", "Estado")}</th>
-          <th>{t("shelter.shelter", "Refugio")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {filtered.map((r) => {
-          const id = r._id;
-          const petId = r.pet?._id;
+                      )}
 
-          return (
-            <tr
-              key={id}
-              style={{ cursor: "pointer" }}
-              onClick={() => navigate(`/pet/${petId}`)}
-            >
-              <td>
-                <img
-                  src={petImg(r.pet?.images?.[0])}
-                  alt={r.pet?.name || "pet"}
-                  style={{ width: 80, height: 60, objectFit: "cover", borderRadius: 8 }}
-                />
-              </td>
-              <td className="fw-semibold">{r.pet?.name || t("pet.unknown", "Mascota")}</td>
-              <td>{new Date(r.createdAt).toLocaleString()}</td>
-              <td>{speciesNameOfRequest(r) || "-"}</td>
-              <td>
-                <Badge bg="info" className="text-uppercase">
-                  {t(`request.status.${r.status}`, r.status)}
-                </Badge>
-              </td>
-              <td>
-                <div className="d-flex align-items-center gap-2">
-                  {r.shelter?.logo && (
-                    <img
-                      src={logoUrl(r.shelter.logo)}
-                      alt="logo"
-                      style={{ width: 40, height: 40, objectFit: "contain", borderRadius: "50%" }}
-                    />
-                  )}
-                  <div>
-                    <div className="fw-semibold">{r.shelter?.name || "-"}</div>
-                    <small className="d-block text-muted">
-                      {r.shelter?.city || "-"}, {r.shelter?.province || "-"}
-                    </small>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Versión móvil */}
+          <div className="d-md-none">
+            <div className="list-group">
+              {filtered.map((r) => {
+                const id = r._id;
+                const mobOpen = !!expandedMob[id];
+                const petId = r.pet?._id;
+
+                return (
+                  <div
+                    key={id}
+                    className="list-group-item py-3 px-2"
+                    style={{ borderRadius: 12, marginBottom: 10 }}
+                  >
+                    <div className="d-flex align-items-center gap-2">
+                      <img
+                        src={petImg(r.pet?.images?.[0])}
+                        alt={r.pet?.name || "pet"}
+                        style={{
+                          width: 80,
+                          height: 60,
+                          objectFit: "cover",
+                          borderRadius: 8,
+                        }}
+                      />
+                      <div className="flex-grow-1">
+                        <div className="fw-bold">
+                          {r.pet?.name || t("pet.unknown", "Mascota")}
+                        </div>
+                        <small className="text-muted">
+                          {new Date(r.createdAt).toLocaleString()}
+                        </small>
+                      </div>
+                      <Badge bg="info">
+                        {t(`request.status.${r.status}`, r.status)}
+                      </Badge>
+                    </div>
+
+                    {r.applicant?.message && (
+                      <div className="mt-2 small text-muted">
+                        {r.applicant.message}
+                      </div>
+                    )}
+
+                    <Button
+                      size="sm"
+                      variant="outline-primary"
+                      className="mt-2"
+                      onClick={() =>
+                        setExpandedMob((p) => ({ ...p, [id]: !p[id] }))
+                      }
+                    >
+                      {mobOpen
+                        ? t("shelter.hide_details", "Ocultar refugio")
+                        : t("shelter.show_details", "Ver refugio")}
+                    </Button>
+
+                    {mobOpen && (
+                      <div className="mt-2 border-top pt-2 small">
+                        {r.shelter?.logo && (
+                          <img
+                            src={logoUrl(r.shelter.logo)}
+                            alt="logo"
+                            style={{
+                              width: 60,
+                              height: 60,
+                              objectFit: "contain",
+                              borderRadius: "50%",
+                              marginBottom: 5,
+                            }}
+                          />
+                        )}
+                        <div className="fw-semibold">
+                          {r.shelter?.name || "-"}
+                        </div>
+                        <div>
+                          <strong>{t("shelter.email", "Email")}:</strong>{" "}
+                          {r.shelter?.email || "-"}
+                        </div>
+                        <div>
+                          <strong>{t("shelter.phone", "Teléfono")}:</strong>{" "}
+                          {r.shelter?.phone || "-"}
+                        </div>
+                        <div>
+                          <strong>{t("shelter.city", "Ciudad")}:</strong>{" "}
+                          {r.shelter?.city || "-"} ·{" "}
+                          <strong>{t("shelter.province", "Provincia")}:</strong>{" "}
+                          {r.shelter?.province || "-"}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Botón de chat en móvil */}
+                    {r.messagesCount > 0 && (
+                      <Button
+                        size="sm"
+                        variant="outline-primary"
+                        className="mt-2"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setActiveChat({
+                            requestId: r._id,
+                            applicantName: r.applicant?.full_name || "Solicitante",
+                            petName: r.pet?.name || "",
+                          });
+                        }}
+                      >
+                        💬 Abrir chat
+                      </Button>
+
+                    )}
+
                   </div>
-                </div>
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
-  </div>
-
-  {/* Versión móvil en bloques */}
-  <div className="d-md-none">
-    <div className="list-group">
-      {filtered.map((r) => {
-        const id = r._id;
-        const mobOpen = !!expandedMob[id];
-        const petId = r.pet?._id;
-
-        return (
-          <Link
-            key={id}
-            to={`/pet/${petId}`}
-            className="list-group-item py-3 px-2 text-dark text-decoration-none"
-            style={{ borderRadius: 12, marginBottom: 10, display: "block" }}
-          >
-            <div className="d-flex align-items-center gap-2">
-              <img
-                src={petImg(r.pet?.images?.[0])}
-                alt={r.pet?.name || "pet"}
-                style={{ width: 80, height: 60, objectFit: "cover", borderRadius: 8 }}
-              />
-              <div className="flex-grow-1">
-                <div className="fw-bold">{r.pet?.name || t("pet.unknown", "Mascota")}</div>
-                <small className="text-muted">{new Date(r.createdAt).toLocaleString()}</small>
-              </div>
-              <Badge bg="info">{t(`request.status.${r.status}`, r.status)}</Badge>
+                );
+              })}
             </div>
-
-            {r.applicant?.message && (
-              <div className="mt-2 small text-muted">{r.applicant.message}</div>
-            )}
-
-            <Button
-              size="sm"
-              variant="outline-primary"
-              className="mt-2"
-              onClick={(e) => {
-                e.preventDefault(); // evita que Link navegue
-                setExpandedMob((p) => ({ ...p, [id]: !p[id] }));
-              }}
-            >
-              {mobOpen
-                ? t("shelter.hide_details", "Ocultar refugio")
-                : t("shelter.show_details", "Ver refugio")}
-            </Button>
-
-            {mobOpen && (
-              <div className="mt-2 border-top pt-2 small">
-                {r.shelter?.logo && (
-                  <img
-                    src={logoUrl(r.shelter.logo)}
-                    alt="logo"
-                    style={{ width: 60, height: 60, objectFit: "contain", borderRadius: "50%", marginBottom: 5 }}
-                  />
-                )}
-                <div className="fw-semibold">{r.shelter?.name || "-"}</div>
-                <div>
-                  <strong>{t("shelter.email", "Email")}:</strong> {r.shelter?.email || "-"}
-                </div>
-                <div>
-                  <strong>{t("shelter.phone", "Teléfono")}:</strong> {r.shelter?.phone || "-"}
-                </div>
-                <div>
-                  <strong>{t("shelter.city", "Ciudad")}:</strong> {r.shelter?.city || "-"} ·{" "}
-                  <strong>{t("shelter.province", "Provincia")}:</strong> {r.shelter?.province || "-"}
-                </div>
-              </div>
-            )}
-          </Link>
-        );
-      })}
-    </div>
-  </div>
-</div>
-
+          </div>
+        </div>
       )}
 
-      {/* Modal opcional */}
-      <Modal show={showModal} onHide={() => setShowModal(false)} centered>
+      {/* Modal de chat */}
+      <Modal
+        show={!!activeChat}
+        onHide={() => setActiveChat(null)}
+        centered
+        size="lg"
+      >
         <Modal.Header closeButton>
-          <Modal.Title className="d-flex align-items-center gap-2">
-            {selectedShelter?.logo && (
-              <img
-                src={logoUrl(selectedShelter.logo)}
-                alt="logo"
-                style={{ height: 32, width: 32, objectFit: "contain", borderRadius: "50%" }}
-              />
-            )}
-            {selectedShelter?.name}
+          <Modal.Title>
+            💬 {t("adopt.chat_with", "Chat con")}{" "}
+            {activeChat?.applicantName || t("adopt.applicant", "solicitante")}
+            {activeChat?.petName ? ` – ${activeChat.petName}` : ""}
           </Modal.Title>
         </Modal.Header>
+        <Modal.Body>
+          {activeChat && (
+            <ChatBox
+              requestId={activeChat.requestId}
+              applicantName={activeChat.applicantName}
+              petName={activeChat.petName}
+              fetchJSON={fetchJSON}
+              API={API}
+              onClose={() => setActiveChat(null)}
+            />
+          )}
+        </Modal.Body>
       </Modal>
     </div>
   );
