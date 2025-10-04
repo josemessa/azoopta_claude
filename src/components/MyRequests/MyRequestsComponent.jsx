@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import notfound from "../../assets/notfound.png";
 import { useAuthFetchJSON } from "../../customHooks/useAuthFetchJSON";
 import Loader from "../../common/Loader";
-import { Link } from "react-router-dom";
+        import { Link, useNavigate } from "react-router-dom";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -13,8 +13,8 @@ const petImg = (img) =>
   !img
     ? "https://via.placeholder.com/120x80?text=AZOOPTA"
     : /^https?:\/\//i.test(img)
-    ? img
-    : `${API}/uploads/animals/${img}`;
+      ? img
+      : `${API}/uploads/animals/${img}`;
 
 const logoUrl = (logo) => {
   if (!logo) return "/images/no-logo.png";
@@ -33,11 +33,11 @@ const labelFrom = (obj, lang = "es") => {
 const getSpeciesIdFromPet = (pet) =>
   String(
     pet?.species_id?._id ??
-      pet?.species?._id ??
-      pet?.species_id ??
-      pet?.speciesId ??
-      pet?.type_id ??
-      ""
+    pet?.species?._id ??
+    pet?.species_id ??
+    pet?.speciesId ??
+    pet?.type_id ??
+    ""
   );
 
 /* ----------------------------- component ----------------------------- */
@@ -57,7 +57,7 @@ const MyRequests = () => {
   const [filterStatus, setFilterStatus] = useState("");
   const [filterSpecies, setFilterSpecies] = useState("all");
   const [sortBy, setSortBy] = useState("NEWEST");
-
+const navigate = useNavigate()
   // móvil: colapsables por id
   const [expandedMob, setExpandedMob] = useState({});
 
@@ -160,10 +160,10 @@ const MyRequests = () => {
   return (
     <div className="pb-4">
       <div className="d-flex justify-content-end w-100">
-              <Link to="/" className="btn btn-warning btn-sm mb-3">
-                <i className="fa fa-arrow-left"></i> {t("back.home")}
-              </Link>
-            </div>
+        <Link to="/" className="btn btn-warning btn-sm mb-3">
+          <i className="fa fa-arrow-left"></i> {t("back.home")}
+        </Link>
+      </div>
       <h2 className="page-title text-center mb-3">
         {t("requests.my_requests", "Mis solicitudes de adopción")}
       </h2>
@@ -213,167 +213,146 @@ const MyRequests = () => {
           <h5>{t("requests.none", "Aún no has enviado solicitudes.")}</h5>
         </div>
       ) : (
-        <div className="list-group">
-          {filtered.map((r) => {
-            const id = r._id;
-            const mobOpen = !!expandedMob[id];
-            const speciesName = speciesNameOfRequest(r);
 
-            return (
-              <div
-                key={id}
-                className="list-group-item py-2 px-2"
-                style={{ borderRadius: 12, marginBottom: 10 }}
-              >
-                <Row className="g-3 align-items-center">
-                  {/* Foto mascota */}
-                  <Col xs="auto">
+<div className="requests-container">
+  {/* Tabla en escritorio */}
+  <div className="d-none d-md-block">
+    <table className="table align-middle table-hover">
+      <thead>
+        <tr>
+          <th>{t("pet.photo", "Foto")}</th>
+          <th>{t("pet.name", "Mascota")}</th>
+          <th>{t("request.date", "Fecha")}</th>
+          <th>{t("request.species", "Especie")}</th>
+          <th>{t("request.status", "Estado")}</th>
+          <th>{t("shelter.shelter", "Refugio")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {filtered.map((r) => {
+          const id = r._id;
+          const petId = r.pet?._id;
+
+          return (
+            <tr
+              key={id}
+              style={{ cursor: "pointer" }}
+              onClick={() => navigate(`/pet/${petId}`)}
+            >
+              <td>
+                <img
+                  src={petImg(r.pet?.images?.[0])}
+                  alt={r.pet?.name || "pet"}
+                  style={{ width: 80, height: 60, objectFit: "cover", borderRadius: 8 }}
+                />
+              </td>
+              <td className="fw-semibold">{r.pet?.name || t("pet.unknown", "Mascota")}</td>
+              <td>{new Date(r.createdAt).toLocaleString()}</td>
+              <td>{speciesNameOfRequest(r) || "-"}</td>
+              <td>
+                <Badge bg="info" className="text-uppercase">
+                  {t(`request.status.${r.status}`, r.status)}
+                </Badge>
+              </td>
+              <td>
+                <div className="d-flex align-items-center gap-2">
+                  {r.shelter?.logo && (
                     <img
-                      src={petImg(r.pet?.images?.[0])}
-                      alt={r.pet?.name || "pet"}
-                      style={{
-                        width: 88,
-                        height: 66,
-                        objectFit: "cover",
-                        borderRadius: 10,
-                      }}
+                      src={logoUrl(r.shelter.logo)}
+                      alt="logo"
+                      style={{ width: 40, height: 40, objectFit: "contain", borderRadius: "50%" }}
                     />
-                  </Col>
-
-                  {/* Centro */}
-                  <Col className="min-w-0">
-                    <div className="d-flex align-items-center gap-2 flex-wrap">
-                      <h6 className="mb-0 text-truncate" title={r.pet?.name || ""}>
-                        {r.pet?.name || t("pet.unknown", "Mascota")}
-                      </h6>
-                      <small className="text-muted">
-                        <i className="fa-regular fa-calendar-days me-1" />
-                        {new Date(r.createdAt).toLocaleString()}
-                      </small>
-
-                      {speciesName && speciesName !== "-" && (
-                        <Badge bg="secondary" className="ms-1">
-                          {speciesName}
-                        </Badge>
-                      )}
-                    </div>
-                    {r.applicant?.message && (
-                      <div
-                        className="text-muted small text-truncate"
-                        title={r.applicant.message}
-                        style={{ maxWidth: 640 }}
-                      >
-                        {r.applicant.message}
-                      </div>
-                    )}
-                  </Col>
-
-                  {/* Estado */}
-                  <Col xs="auto" className="text-md-end">
-                    <Badge bg="info" className="text-uppercase">
-                      {t(`request.status.${r.status}`, r.status)}
-                    </Badge>
-                  </Col>
-
-                  {/* Refugio (desktop) */}
-                  <Col
-                    md={4}
-                    className="d-none d-md-flex align-items-center justify-content-end gap-2"
-                  >
-                    {r.shelter?.logo && (
-                      <img
-                        src={logoUrl(r.shelter.logo)}
-                        alt="logo"
-                        style={{
-                          height: 80,
-                          width: 80,
-                          objectFit: "contain",
-                          borderRadius: "50%",
-                          background: "#fff",
-                          flexShrink: 0,
-                        }}
-                      />
-                    )}
-                    <div className="small text-muted text-end">
-                      <div className="fw-semibold text-dark">
-                        {r.shelter?.name || "-"}
-                      </div>
-                      <div className="text-truncate">
-                        <a href={`mailto:${r.shelter?.email || ""}`}>
-                          {r.shelter?.email || "-"}
-                        </a>
-                      </div>
-                      <div className="text-truncate">
-                        <a href={`tel:${r.shelter?.phone || ""}`}>
-                          {r.shelter?.phone || "-"}
-                        </a>
-                        {" · "}
-                        {r.shelter?.city || "-"}, {r.shelter?.province || "-"}
-                      </div>
-                    </div>
-                  </Col>
-
-                  {/* Botón móvil para ver refugio */}
-                  <Col xs="auto" className="d-md-none ms-auto">
-                    <Button
-                      size="sm"
-                      variant="outline-primary"
-                      onClick={() =>
-                        setExpandedMob((p) => ({ ...p, [id]: !p[id] }))
-                      }
-                    >
-                      {mobOpen
-                        ? t("shelter.hide_details", "Ocultar refugio")
-                        : t("shelter.show_details", "Ver refugio")}
-                    </Button>
-                  </Col>
-                </Row>
-
-                {/* Refugio móvil colapsable */}
-                {mobOpen && (
-                  <div className="d-md-none mt-2 pt-2 border-top">
-                    <div className="d-flex align-items-center gap-2">
-                      {r.shelter?.logo && (
-                        <img
-                          src={logoUrl(r.shelter.logo)}
-                          alt="logo"
-                          style={{
-                            height: 80,
-                            width: 80,
-                            objectFit: "contain",
-                            borderRadius: "50%",
-                            background: "#fff",
-                          }}
-                        />
-                      )}
-                      <div className="small">
-                        <div className="fw-semibold">{r.shelter?.name || "-"}</div>
-                        <div>
-                          <strong>{t("shelter.email", "Email")}:</strong>{" "}
-                          <a href={`mailto:${r.shelter?.email || ""}`}>
-                            {r.shelter?.email || "-"}
-                          </a>
-                        </div>
-                        <div>
-                          <strong>{t("shelter.phone", "Teléfono")}:</strong>{" "}
-                          <a href={`tel:${r.shelter?.phone || ""}`}>
-                            {r.shelter?.phone || "-"}
-                          </a>
-                        </div>
-                        <div>
-                          <strong>{t("shelter.city", "Ciudad")}:</strong>{" "}
-                          {r.shelter?.city || "-"} ·{" "}
-                          <strong>{t("shelter.province", "Provincia")}:</strong>{" "}
-                          {r.shelter?.province || "-"}
-                        </div>
-                      </div>
-                    </div>
+                  )}
+                  <div>
+                    <div className="fw-semibold">{r.shelter?.name || "-"}</div>
+                    <small className="d-block text-muted">
+                      {r.shelter?.city || "-"}, {r.shelter?.province || "-"}
+                    </small>
                   </div>
-                )}
+                </div>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+
+  {/* Versión móvil en bloques */}
+  <div className="d-md-none">
+    <div className="list-group">
+      {filtered.map((r) => {
+        const id = r._id;
+        const mobOpen = !!expandedMob[id];
+        const petId = r.pet?._id;
+
+        return (
+          <Link
+            key={id}
+            to={`/pet/${petId}`}
+            className="list-group-item py-3 px-2 text-dark text-decoration-none"
+            style={{ borderRadius: 12, marginBottom: 10, display: "block" }}
+          >
+            <div className="d-flex align-items-center gap-2">
+              <img
+                src={petImg(r.pet?.images?.[0])}
+                alt={r.pet?.name || "pet"}
+                style={{ width: 80, height: 60, objectFit: "cover", borderRadius: 8 }}
+              />
+              <div className="flex-grow-1">
+                <div className="fw-bold">{r.pet?.name || t("pet.unknown", "Mascota")}</div>
+                <small className="text-muted">{new Date(r.createdAt).toLocaleString()}</small>
               </div>
-            );
-          })}
-        </div>
+              <Badge bg="info">{t(`request.status.${r.status}`, r.status)}</Badge>
+            </div>
+
+            {r.applicant?.message && (
+              <div className="mt-2 small text-muted">{r.applicant.message}</div>
+            )}
+
+            <Button
+              size="sm"
+              variant="outline-primary"
+              className="mt-2"
+              onClick={(e) => {
+                e.preventDefault(); // evita que Link navegue
+                setExpandedMob((p) => ({ ...p, [id]: !p[id] }));
+              }}
+            >
+              {mobOpen
+                ? t("shelter.hide_details", "Ocultar refugio")
+                : t("shelter.show_details", "Ver refugio")}
+            </Button>
+
+            {mobOpen && (
+              <div className="mt-2 border-top pt-2 small">
+                {r.shelter?.logo && (
+                  <img
+                    src={logoUrl(r.shelter.logo)}
+                    alt="logo"
+                    style={{ width: 60, height: 60, objectFit: "contain", borderRadius: "50%", marginBottom: 5 }}
+                  />
+                )}
+                <div className="fw-semibold">{r.shelter?.name || "-"}</div>
+                <div>
+                  <strong>{t("shelter.email", "Email")}:</strong> {r.shelter?.email || "-"}
+                </div>
+                <div>
+                  <strong>{t("shelter.phone", "Teléfono")}:</strong> {r.shelter?.phone || "-"}
+                </div>
+                <div>
+                  <strong>{t("shelter.city", "Ciudad")}:</strong> {r.shelter?.city || "-"} ·{" "}
+                  <strong>{t("shelter.province", "Provincia")}:</strong> {r.shelter?.province || "-"}
+                </div>
+              </div>
+            )}
+          </Link>
+        );
+      })}
+    </div>
+  </div>
+</div>
+
       )}
 
       {/* Modal opcional */}

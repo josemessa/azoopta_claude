@@ -507,6 +507,18 @@ const AdoptionRequestsPage = () => {
                               {tr("filters.viewData", "Ver detalle")}
                             </Button>
                           </td>
+                          <td>
+                            <Button
+                              size="sm"
+                              variant="outline-success"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openChat(r._id, r.applicant?._id);
+                              }}
+                            >
+                              💬 Chat
+                            </Button>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -587,6 +599,16 @@ const AdoptionRequestsPage = () => {
                               </div>
                             </div>
                           </div>
+                          <Button
+                            size="sm"
+                            variant="outline-success"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openChat(r._id, r.applicant?._id);
+                            }}
+                          >
+                            💬 Chat
+                          </Button>
 
                           {/* Footer: vistas + botón */}
                           <div className="d-flex align-items-center justify-content-between mt-3">
