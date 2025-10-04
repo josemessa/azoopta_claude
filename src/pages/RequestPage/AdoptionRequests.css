@@ -1,0 +1,21 @@
+/* === Resaltado del chat activo en tabla === */
+.request-table tbody tr.chat-active-row,
+.request-table tbody tr.chat-active-row > td {
+  background-color: #e8f7ec !important; /* fondo verde claro */
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.request-table tbody tr.chat-active-row:hover,
+.request-table tbody tr.chat-active-row:hover > td {
+  background-color: #dcf4e1 !important; /* tono más intenso al pasar */
+}
+
+.request-table tbody tr.chat-active-row > td {
+  border-top: 1px solid #bfe9c8 !important;
+  border-bottom: 1px solid #bfe9c8 !important;
+}
+
+/* Efecto lateral sutil de selección */
+.request-table tbody tr.chat-active-row > td:first-child {
+  box-shadow: inset 4px 0 0 #2ecc71;
+}

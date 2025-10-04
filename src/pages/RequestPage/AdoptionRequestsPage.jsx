@@ -15,7 +15,8 @@ import {
 import { useTranslation } from "react-i18next";
 import { useToast } from "../../customHooks/useToast";
 import { useAuthFetchJSON } from "../../customHooks/useAuthFetchJSON";
-import './AdoptionRequests.css'
+import "./AdoptionRequests.css";
+import ChatBox from "../../common/ChatBox";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -73,6 +74,9 @@ const AdoptionRequestsPage = () => {
   const [savingAssign, setSavingAssign] = useState(false);
   const [assignUserId, setAssignUserId] = useState("");
 
+  // Chat (modal)
+  const [activeChat, setActiveChat] = useState(null); // { requestId, applicantId, applicantName, petName }
+
   // ====== i18n helpers
   const statusLabel = (s) =>
     t(`adopt.status.${s}`, {
@@ -80,16 +84,16 @@ const AdoptionRequestsPage = () => {
         s === "new"
           ? "Nueva"
           : s === "viewed"
-            ? "Vista"
-            : s === "in_progress"
-              ? "En curso"
-              : s === "attended"
-                ? "Atendida"
-                : s === "rejected"
-                  ? "Rechazada"
-                  : s === "archived"
-                    ? "Archivada"
-                    : s || tr("common.unknown", "Desconocida"),
+          ? "Vista"
+          : s === "in_progress"
+          ? "En curso"
+          : s === "attended"
+          ? "Atendida"
+          : s === "rejected"
+          ? "Rechazada"
+          : s === "archived"
+          ? "Archivada"
+          : s || tr("common.unknown", "Desconocida"),
     });
 
   const statusBadge = (s) => {
@@ -146,7 +150,7 @@ const AdoptionRequestsPage = () => {
         if (abort) return;
         setItems(data?.data || []);
         setTotal(data?.total || 0);
-        setPages(data?.pages || 1); console.log(data)
+        setPages(data?.pages || 1);
       } catch (e) {
         if (!abort)
           setErr(tr("animals.error_message", "No se pudo cargar el listado."));
@@ -200,17 +204,12 @@ const AdoptionRequestsPage = () => {
     if (!raw) return null;
     return /^https?:\/\//i.test(raw) ? raw : `${API}/uploads/animals/${raw}`;
   };
+
   const getApplicantAvatar = (applicant) => {
-    const raw =
-      applicant?.avatar?.url ??
-      applicant?.avatar ??
-      null;
-
-    if (!raw) return null; // 👉 si no hay avatar, no devuelve nada
-
+    const raw = applicant?.avatar?.url ?? applicant?.avatar ?? null;
+    if (!raw) return null; // si no hay avatar, no devuelve nada
     return /^https?:\/\//i.test(raw) ? raw : `${API}${raw}`;
   };
-
 
   const closeDetail = () => {
     setShowDetail(false);
@@ -315,6 +314,23 @@ const AdoptionRequestsPage = () => {
         .modal-ado-req{max-width:min(1100px,96vw);}
         @media (min-width:768px) and (max-width:1199.98px){.modal-ado-req{max-width:960px;}}
         .modal-ado-req .modal-content{max-height:90vh;}
+
+        /* Fila resaltada del chat activo */
+        .request-table tbody tr.chat-active-row,
+        .request-table tbody tr.chat-active-row > td{
+          background-color:#e8f7ec !important;
+        }
+        .request-table tbody tr.chat-active-row > td:first-child{
+          box-shadow: inset 4px 0 0 #2ecc71;
+        }
+
+        /* Modal de chat responsive */
+        .chat-modal .modal-content{height:80vh;border-radius:12px;overflow:hidden;}
+        @media (max-width:768px){
+          .chat-modal .modal-dialog{margin:0;max-width:100%;height:100%;}
+          .chat-modal .modal-content{height:100vh;border-radius:0;}
+          .chat-modal .modal-body{height:calc(100vh - 60px);}
+        }
       `}</style>
 
       <Row className="mb-3">
@@ -372,7 +388,7 @@ const AdoptionRequestsPage = () => {
         </Card.Body>
       </Card>
 
-      {/* Encabezado */}
+      {/* Encabezado + Tabla */}
       <Card className="mb-3">
         <Card.Header className="d-flex justify-content-between align-items-center">
           <div className="small text-muted">{tr("adopt.total", "Resultados")}: {totalLabel}</div>
@@ -396,7 +412,7 @@ const AdoptionRequestsPage = () => {
             </div>
           ) : (
             <div>
-              {/* ===== Desktop / Tablet (≥ md): TABLA ===== */}
+              {/* Desktop / Tablet (≥ md): TABLA */}
               <div className="d-none d-md-block">
                 <div className="table-responsive">
                   <table className="table align-middle request-table">
@@ -409,61 +425,166 @@ const AdoptionRequestsPage = () => {
                         <th>{tr("profile.title", "Solicitante")}</th>
                         <th style={{ width: 180 }}>{tr("profile.assigned_to", "Asignado")}</th>
                         <th style={{ width: 120 }}>{tr("pet.views", "Vistas")}</th>
-                        <th style={{ width: 120 }}></th>
+                        <th style={{ width: 180 }}></th>
                       </tr>
                     </thead>
                     <tbody>
-                      {items.map((r, idx) => (
-                        <tr
-                          key={r._id}
-                          className="request-row"
-                          onClick={() => openDetail(r._id)}
-                          role="button"
-                        >
-                          <td className="text-muted fw-semibold">
-                            #{(page - 1) * limit + idx + 1}
-                          </td>
+                      {items.map((r, idx) => {
+                        const isActiveChat = activeChat?.requestId === r._id;
+                        return (
+                          <tr key={r._id} className={isActiveChat ? "chat-active-row" : ""}>
+                            <td className="text-muted fw-semibold">
+                              #{(page - 1) * limit + idx + 1}
+                            </td>
 
-                          {/* Mascota */}
-                          <td>
-                            <div className="d-flex align-items-center gap-2">
-                              {getPetThumb(r?.pet) && (
-                                <img
-                                  src={getPetThumb(r.pet)}
-                                  alt={r?.pet?.name || "pet"}
-                                  className="pet-thumb"
-                                  onClick={(e) => e.stopPropagation()}
-                                />
-                              )}
-                              <div className="min-w-0">
-                                <div className="fw-semibold text-truncate">
-                                  {r?.pet?.name || tr("pet.notFound", "Mascota")}
+                            {/* Mascota */}
+                            <td>
+                              <div className="d-flex align-items-center gap-2">
+                                {getPetThumb(r?.pet) && (
+                                  <img
+                                    src={getPetThumb(r.pet)}
+                                    alt={r?.pet?.name || "pet"}
+                                    className="pet-thumb"
+                                  />
+                                )}
+                                <div className="min-w-0">
+                                  <div className="fw-semibold text-truncate">
+                                    {r?.pet?.name || tr("pet.notFound", "Mascota")}
+                                  </div>
                                 </div>
                               </div>
+                            </td>
+
+                            {/* Fecha */}
+                            <td className="text-muted small">{fmtDate(r.createdAt)}</td>
+
+                            {/* Estado */}
+                            <td>{statusBadge(r.status)}</td>
+
+                            {/* Solicitante */}
+                            <td>
+                              <div className="d-flex align-items-center gap-2">
+                                {getApplicantAvatar(r?.applicant) ? (
+                                  <img
+                                    src={getApplicantAvatar(r.applicant)}
+                                    alt={r?.applicant?.full_name || "avatar"}
+                                    className="rounded-circle"
+                                    style={{ width: 60, height: 60, objectFit: "cover" }}
+                                  />
+                                ) : (
+                                  <span
+                                    className="rounded-circle"
+                                    style={{ width: 60, height: 60, background: "transparent" }}
+                                  />
+                                )}
+
+                                <div className="min-w-0">
+                                  <div className="fw-semibold text-truncate">
+                                    {r?.applicant?.full_name || "-"}
+                                  </div>
+                                  <div className="small text-muted text-truncate">
+                                    {r?.applicant?.email || "-"}{" "}
+                                    {r?.applicant?.phone ? ` · ${r.applicant.phone}` : ""}
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+
+                            {/* Asignado */}
+                            <td className="small text-truncate">
+                              {r?.assignedTo?.name ||
+                                r?.assignedTo?.email ||
+                                r?.assignedTo ||
+                                tr("common.no_assigned", "Sin asignar")}
+                            </td>
+
+                            {/* Vistas */}
+                            <td>
+                              <span className="views-chip">
+                                👁 <strong>{r?.counters?.views ?? 0}</strong>
+                              </span>
+                            </td>
+
+                            {/* Acción */}
+                            <td className="text-end">
+                              <Button
+                                size="sm"
+                                variant="primary"
+                                className="me-2"
+                                onClick={() => openDetail(r._id)}
+                              >
+                                {tr("filters.viewData", "Ver detalle")}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant={isActiveChat ? "success" : "outline-success"}
+                                onClick={() =>
+                                  setActiveChat({
+                                    requestId: r._id,
+                                    applicantId: r.applicant?._id,
+                                    applicantName: r.applicant?.full_name,
+                                    petName: r.pet?.name,
+                                  })
+                                }
+                              >
+                                💬 Chat
+                              </Button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Mobile (< md): CARDS */}
+              <div className="d-md-none">
+                <Row xs={1} className="g-2">
+                  {items.map((r, idx) => {
+                    const isActiveChat = activeChat?.requestId === r._id;
+                    return (
+                      <Col key={r._id}>
+                        <Card className={`request-card ${isActiveChat ? "active" : ""}`}>
+                          <Card.Body className="p-3">
+                            <div className="d-flex align-items-center justify-content-between gap-2">
+                              <div className="d-flex align-items-center gap-2">
+                                <div className="text-muted small">
+                                  #{(page - 1) * limit + idx + 1}
+                                </div>
+                                {getPetThumb(r?.pet) && (
+                                  <img
+                                    src={getPetThumb(r.pet)}
+                                    alt={r?.pet?.name || "pet"}
+                                    className="pet-thumb"
+                                  />
+                                )}
+                                <div className="min-w-0">
+                                  <div className="fw-semibold text-truncate">
+                                    {r?.pet?.name || tr("pet.notFound", "Mascota")}
+                                  </div>
+                                  <div className="text-muted small">
+                                    {fmtDate(r.createdAt)}
+                                  </div>
+                                </div>
+                              </div>
+                              <div>{statusBadge(r.status)}</div>
                             </div>
-                          </td>
 
-                          {/* Fecha */}
-                          <td className="text-muted small">{fmtDate(r.createdAt)}</td>
+                            <hr className="my-3" />
 
-                          {/* Estado */}
-                          <td>{statusBadge(r.status)}</td>
-
-                          {/* Solicitante */}
-                          <td>
-                            <div className="d-flex align-items-center gap-2">
+                            <div className="d-flex align-items-start gap-3">
                               {getApplicantAvatar(r?.applicant) ? (
                                 <img
                                   src={getApplicantAvatar(r.applicant)}
                                   alt={r?.applicant?.full_name || "avatar"}
                                   className="rounded-circle"
-                                  style={{ width: 60, height: 60, objectFit: "cover" }}
-                                  onClick={(e) => e.stopPropagation()}
+                                  style={{ width: 40, height: 40, objectFit: "cover" }}
                                 />
                               ) : (
                                 <span
                                   className="rounded-circle"
-                                  style={{ width: 60, height: 60, background: "transparent" }}
+                                  style={{ width: 40, height: 40, background: "transparent" }}
                                 />
                               )}
 
@@ -472,169 +593,60 @@ const AdoptionRequestsPage = () => {
                                   {r?.applicant?.full_name || "-"}
                                 </div>
                                 <div className="small text-muted text-truncate">
-                                  {r?.applicant?.email || "-"}{" "}
-                                  {r?.applicant?.phone ? ` · ${r.applicant.phone}` : ""}
+                                  {r?.applicant?.email || "-"}
+                                </div>
+                                <div className="small text-muted">
+                                  {r?.applicant?.phone || "-"}
+                                </div>
+                                <div className="small mt-1 text-truncate">
+                                  <span className="text-muted">
+                                    {tr("profile.assigned_to", "Asignado")}:
+                                  </span>{" "}
+                                  {r?.assignedTo?.name ||
+                                    r?.assignedTo?.email ||
+                                    r?.assignedTo ||
+                                    tr("common.no_assigned", "Sin asignar")}
                                 </div>
                               </div>
                             </div>
-                          </td>
 
-                          {/* Asignado */}
-                          <td className="small text-truncate">
-                            {r?.assignedTo?.name ||
-                              r?.assignedTo?.email ||
-                              r?.assignedTo ||
-                              tr("common.no_assigned", "Sin asignar")}
-                          </td>
-
-                          {/* Vistas */}
-                          <td>
-                            <span className="views-chip">
-                              👁 <strong>{r?.counters?.views ?? 0}</strong>
-                            </span>
-                          </td>
-
-                          {/* Acción */}
-                          <td className="text-end">
-                            <Button
-                              size="sm"
-                              variant="primary"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openDetail(r._id);
-                              }}
-                            >
-                              {tr("filters.viewData", "Ver detalle")}
-                            </Button>
-                          </td>
-                          <td>
-                            <Button
-                              size="sm"
-                              variant="outline-success"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openChat(r._id, r.applicant?._id);
-                              }}
-                            >
-                              💬 Chat
-                            </Button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* ===== Mobile (< md): CARDS ===== */}
-              <div className="d-md-none">
-                <Row xs={1} className="g-2">
-                  {items.map((r, idx) => (
-                    <Col key={r._id}>
-                      <Card className="request-card" onClick={() => openDetail(r._id)}>
-                        <Card.Body className="p-3">
-                          {/* Top: Mascota + estado + fecha */}
-                          <div className="d-flex align-items-center justify-content-between gap-2">
-                            <div className="d-flex align-items-center gap-2">
-                              <div className="text-muted small">
-                                #{(page - 1) * limit + idx + 1}
-                              </div>
-                              {getPetThumb(r?.pet) && (
-                                <img
-                                  src={getPetThumb(r.pet)}
-                                  alt={r?.pet?.name || "pet"}
-                                  className="pet-thumb"
-                                  onClick={(e) => e.stopPropagation()}
-                                />
-                              )}
-                              <div className="min-w-0">
-                                <div className="fw-semibold text-truncate">
-                                  {r?.pet?.name || tr("pet.notFound", "Mascota")}
-                                </div>
-                                <div className="text-muted small">
-                                  {fmtDate(r.createdAt)}
-                                </div>
+                            <div className="d-flex align-items-center justify-content-between mt-3">
+                              <span className="views-chip">
+                                👁 <strong>{r?.counters?.views ?? 0}</strong>
+                                <span className="text-muted ms-1">{tr("pet.views", "vistas")}</span>
+                              </span>
+                              <div>
+                                <Button
+                                  size="sm"
+                                  variant="primary"
+                                  className="me-2"
+                                  onClick={() => openDetail(r._id)}
+                                >
+                                  {tr("filters.viewData", "Ver detalle")}
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant={isActiveChat ? "success" : "outline-success"}
+                                  onClick={() =>
+                                    setActiveChat({
+                                      requestId: r._id,
+                                      applicantId: r.applicant?._id,
+                                      applicantName: r.applicant?.full_name,
+                                      petName: r.pet?.name,
+                                    })
+                                  }
+                                >
+                                  💬 Chat
+                                </Button>
                               </div>
                             </div>
-                            <div>{statusBadge(r.status)}</div>
-                          </div>
-
-                          <hr className="my-3" />
-
-                          {/* Solicitante */}
-                          <div className="d-flex align-items-start gap-3">
-                            {getApplicantAvatar(r?.applicant) ? (
-                              <img
-                                src={getApplicantAvatar(r.applicant)}
-                                alt={r?.applicant?.full_name || "avatar"}
-                                className="rounded-circle"
-                                style={{ width: 40, height: 40, objectFit: "cover" }}
-                                onClick={(e) => e.stopPropagation()}
-                              />
-                            ) : (
-                              <span
-                                className="rounded-circle"
-                                style={{ width: 40, height: 40, background: "transparent" }}
-                              />
-                            )}
-
-                            <div className="min-w-0">
-                              <div className="fw-semibold text-truncate">
-                                {r?.applicant?.full_name || "-"}
-                              </div>
-                              <div className="small text-muted text-truncate">
-                                {r?.applicant?.email || "-"}
-                              </div>
-                              <div className="small text-muted">
-                                {r?.applicant?.phone || "-"}
-                              </div>
-                              <div className="small mt-1 text-truncate">
-                                <span className="text-muted">
-                                  {tr("profile.assigned_to", "Asignado")}:
-                                </span>{" "}
-                                {r?.assignedTo?.name ||
-                                  r?.assignedTo?.email ||
-                                  r?.assignedTo ||
-                                  tr("common.no_assigned", "Sin asignar")}
-                              </div>
-                            </div>
-                          </div>
-                          <Button
-                            size="sm"
-                            variant="outline-success"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              openChat(r._id, r.applicant?._id);
-                            }}
-                          >
-                            💬 Chat
-                          </Button>
-
-                          {/* Footer: vistas + botón */}
-                          <div className="d-flex align-items-center justify-content-between mt-3">
-                            <span className="views-chip">
-                              👁 <strong>{r?.counters?.views ?? 0}</strong>
-                              <span className="text-muted ms-1">{tr("pet.views", "vistas")}</span>
-                            </span>
-                            <Button
-                              size="sm"
-                              variant="primary"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openDetail(r._id);
-                              }}
-                            >
-                              {tr("filters.viewData", "Ver detalle")}
-                            </Button>
-                          </div>
-                        </Card.Body>
-                      </Card>
-                    </Col>
-                  ))}
+                          </Card.Body>
+                        </Card>
+                      </Col>
+                    );
+                  })}
                 </Row>
               </div>
-
-
             </div>
           )}
         </Card.Body>
@@ -708,13 +720,7 @@ const AdoptionRequestsPage = () => {
                           style={{ width: 180, height: 180, objectFit: "cover" }}
                         />
                       ) : (
-                        <div
-                          className="rounded-circle"
-                          style={{
-
-                            backgroundColor: "transparent",
-                          }}
-                        />
+                        <div className="rounded-circle" />
                       )}
 
                       <div>
@@ -728,8 +734,7 @@ const AdoptionRequestsPage = () => {
                           {tr("form.phone", "Teléfono")}: {current?.applicant?.phone || "-"}
                         </div>
                         <div>
-                          {tr("pet.gender", "Idioma")}:{" "}
-                          {(current?.applicant?.lang || "-").toUpperCase()}
+                          {tr("pet.gender", "Idioma")}: {(current?.applicant?.lang || "-").toUpperCase()}
                         </div>
                         <div>
                           {tr("register.registered", "Usuario registrado")}:{" "}
@@ -746,10 +751,7 @@ const AdoptionRequestsPage = () => {
                     {current?.applicant?.message && (
                       <div className="mb-3">
                         <h6 className="fw-semibold">{tr("form.message", "Mensaje")}</h6>
-                        <div
-                          className="small text-muted"
-                          style={{ whiteSpace: "pre-wrap" }}
-                        >
+                        <div className="small text-muted" style={{ whiteSpace: "pre-wrap" }}>
                           {current.applicant.message}
                         </div>
                       </div>
@@ -776,22 +778,10 @@ const AdoptionRequestsPage = () => {
                           <img
                             src={getPetThumb(current.pet)}
                             alt={current?.pet?.name || "pet"}
-                            style={{
-                              width: 64,
-                              height: 64,
-                              objectFit: "cover",
-                              borderRadius: 8,
-                            }}
+                            style={{ width: 64, height: 64, objectFit: "cover", borderRadius: 8 }}
                           />
                         ) : (
-                          <div
-                            style={{
-                              width: 64,
-                              height: 64,
-                              borderRadius: 8,
-                              background: "transparent",
-                            }}
-                          />
+                          <div style={{ width: 64, height: 64, borderRadius: 8 }} />
                         )}
 
                         <div>
@@ -803,25 +793,20 @@ const AdoptionRequestsPage = () => {
                         </div>
                       </div>
 
-                      {/* Fechas alineadas a la derecha y responsive */}
+                      {/* Fechas */}
                       <div className="small text-end ms-auto mt-3 mt-md-0 w-100 w-md-auto">
                         <div>
-                          {tr("register.success_update", "Creada")}:{" "}
-                          <strong>{fmtDate(current.createdAt)}</strong>
+                          {tr("register.success_update", "Creada")}: <strong>{fmtDate(current.createdAt)}</strong>
                         </div>
                         <div>
-                          {tr("common.firstView", "Primera vista")}:{" "}
-                          <strong>{fmtDate(current.firstViewedAt)}</strong>
+                          {tr("common.firstView", "Primera vista")}: <strong>{fmtDate(current.firstViewedAt)}</strong>
                         </div>
                         <div>
-                          {tr("common.firstResponse", "Primera respuesta")}:{" "}
-                          <strong>{fmtDate(current.firstResponseAt)}</strong>
+                          {tr("common.firstResponse", "Primera respuesta")}: <strong>{fmtDate(current.firstResponseAt)}</strong>
                         </div>
                         <div>
                           {tr("pet.views", "Visualizaciones")}:{" "}
-                          <Badge bg="light" text="dark">
-                            {current?.counters?.views ?? 0}
-                          </Badge>
+                          <Badge bg="light" text="dark">{current?.counters?.views ?? 0}</Badge>
                         </div>
                       </div>
                     </div>
@@ -843,34 +828,22 @@ const AdoptionRequestsPage = () => {
                           disabled={savingStatus}
                         >
                           {STATUS_OPTIONS.map((o) => (
-                            <option key={o.value} value={o.value}>
-                              {o.label}
-                            </option>
+                            <option key={o.value} value={o.value}>{o.label}</option>
                           ))}
                         </Form.Select>
                       </InputGroup>
                     </Form.Group>
 
                     <Form.Group>
-                      <Form.Label className="small">
-                        {tr("profile.manager_name", "Asignar a (userId)")}
-                      </Form.Label>
+                      <Form.Label className="small">{tr("profile.manager_name", "Asignar a (userId)")}</Form.Label>
                       <InputGroup>
                         <Form.Control
                           placeholder={tr("profile.manager_name", "ID de usuario (staff)")}
                           value={assignUserId}
                           onChange={(e) => setAssignUserId(e.target.value)}
                         />
-                        <Button
-                          variant="outline-primary"
-                          onClick={onAssign}
-                          disabled={savingAssign}
-                        >
-                          {savingAssign ? (
-                            <Spinner size="sm" animation="border" />
-                          ) : (
-                            tr("animals.assign", "Asignar")
-                          )}
+                        <Button variant="outline-primary" onClick={onAssign} disabled={savingAssign}>
+                          {savingAssign ? <Spinner size="sm" animation="border" /> : tr("animals.assign", "Asignar")}
                         </Button>
                       </InputGroup>
                     </Form.Group>
@@ -892,11 +865,7 @@ const AdoptionRequestsPage = () => {
                     </InputGroup>
                     <div className="d-grid mb-3">
                       <Button onClick={addNote} disabled={noteSending}>
-                        {noteSending ? (
-                          <Spinner size="sm" animation="border" />
-                        ) : (
-                          tr("notes.save", "Guardar nota")
-                        )}
+                        {noteSending ? <Spinner size="sm" animation="border" /> : tr("notes.save", "Guardar nota")}
                       </Button>
                     </div>
                     <div className="small">
@@ -911,9 +880,7 @@ const AdoptionRequestsPage = () => {
                               </div>
                               <div className="text-muted">{fmtDate(n?.createdAt)}</div>
                             </div>
-                            <div className="text-muted" style={{ whiteSpace: "pre-wrap" }}>
-                              {n?.body}
-                            </div>
+                            <div className="text-muted" style={{ whiteSpace: "pre-wrap" }}>{n?.body}</div>
                           </div>
                         ))
                       )}
@@ -931,13 +898,44 @@ const AdoptionRequestsPage = () => {
           </Button>
         </Modal.Footer>
       </Modal>
+
+      {/* Modal de Chat */}
+      <Modal
+        show={!!activeChat}
+        onHide={() => setActiveChat(null)}
+        centered
+        size="lg"
+        dialogClassName="chat-modal"
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>
+            💬 {tr("adopt.chat_with", "Chat con")}{" "}
+            {activeChat?.applicantName || tr("adopt.applicant", "solicitante")}
+            {activeChat?.petName ? ` – ${activeChat.petName}` : ""}
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body style={{ height: "70vh", overflow: "hidden" }}>
+          {activeChat ? (
+            <ChatBox
+              requestId={activeChat.requestId}
+              applicantId={activeChat.applicantId}
+              fetchJSON={fetchJSONRef.current}
+              API={API}
+              onClose={() => setActiveChat(null)}
+            />
+          ) : (
+            <div className="text-center text-muted py-5">
+              {tr("adopt.no_chat", "No se pudo cargar el chat.")}
+            </div>
+          )}
+        </Modal.Body>
+      </Modal>
+
       <footer className="text-center mt-3 small">
         © {new Date().getFullYear()} Azoopta. Todos los derechos reservados.
       </footer>
-
     </div>
   );
 };
 
 export default AdoptionRequestsPage;
-
