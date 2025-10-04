@@ -306,7 +306,7 @@ const MyRequests = () => {
 
                     <Button
                       size="sm"
-                      variant="success"
+                      variant="outline-primary"
                       className="mt-2"
                       onClick={() =>
                         setExpandedMob((p) => ({ ...p, [id]: !p[id] }))
@@ -356,7 +356,7 @@ const MyRequests = () => {
                     {r.messagesCount > 0 && (
                       <Button
                         size="sm"
-                        variant="outline-primary"
+                      variant="success"
                         className="mt-2"
                         onClick={(e) => {
                           e.preventDefault();
