@@ -511,7 +511,7 @@ const AdoptionRequestsPage = () => {
                               </Button>
                               <Button
                                 size="sm"
-                                variant={isActiveChat ? "success" : "outline-success"}
+                                variant={isActiveChat ? "success" : "success"}
                                 onClick={() =>
                                   setActiveChat({
                                     requestId: r._id,
@@ -620,7 +620,7 @@ const AdoptionRequestsPage = () => {
                                 </Button>
                                 <Button
                                   size="sm"
-                                  variant={isActiveChat ? "success" : "outline-success"}
+                                  variant={isActiveChat ? "success" : "success"}
                                   onClick={() =>
                                     setActiveChat({
                                       requestId: r._id,
