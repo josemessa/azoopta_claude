@@ -403,7 +403,7 @@ const MyRequests = () => {
           </>
         ) : (
           <div className="text-center text-muted py-5">
-            {tr("adopt.no_chat", "No se pudo cargar el chat.")}
+            {t("adopt.no_chat", "No se pudo cargar el chat.")}
           </div>
         )}
       </Modal>
