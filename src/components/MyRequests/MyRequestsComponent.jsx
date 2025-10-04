@@ -306,7 +306,7 @@ const MyRequests = () => {
 
                     <Button
                       size="sm"
-                      variant="outline-primary"
+                      variant="success"
                       className="mt-2"
                       onClick={() =>
                         setExpandedMob((p) => ({ ...p, [id]: !p[id] }))
