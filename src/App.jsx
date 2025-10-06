@@ -33,6 +33,7 @@ import TermsShelters from "./common/TermsShelters";
 import PasswordResetRequest from "./common/PasswordResetRequest";
 import PasswordReset from "./common/PasswordReset";
 import NotFound from "./pages/NotFound/Notfound";
+import ConfirmAccountPage from "./pages/ConfirmAccount/ConfirmAccountPage";
 
 /** Redirección automática solo la primera vez que se entra a "/" por sesión. */
 function AutoRedirectRootOnce() {
@@ -78,6 +79,9 @@ function App() {
         <AutoRedirectRootOnce />
 
         <Routes>
+            <Route path="/user/confirm-account" element={<ConfirmAccountPage />} />
+            <Route path="/entity/confirm-account" element={<ConfirmAccountPage />} />
+
             <Route path="forgot-password" element={<PasswordResetRequest />} />
             <Route path="reset-password" element={<PasswordReset />} />
           {/* Públicas */}
