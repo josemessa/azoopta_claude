@@ -4,6 +4,7 @@ import re
 import math
 from datetime import datetime
 from typing import Optional
+from bson import ObjectId
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
@@ -257,7 +258,7 @@ async def update_entity(
     db = get_db()
 
     # Find entity
-    entity = await db.entities.find_one({"_id": entity_id})
+    entity = await db.entities.find_one({"_id": ObjectId(entity_id)})
     if not entity:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -282,18 +283,23 @@ async def update_entity(
         if field in ("location", "address", "manager", "social_media", "payment"):
             if value:
                 update_data[field] = value
+        elif field == "name" and value is not None:
+            # Regenerate slug when name changes
+            new_slug = generate_slug(value)
+            update_data["name"] = value
+            update_data["slug"] = ensure_unique_slug(db, new_slug, entity_id)
         elif value is not None:
             update_data[field] = value
 
     if update_data:
         update_data["updated_at"] = datetime.utcnow()
         await db.entities.update_one(
-            {"_id": entity_id},
+            {"_id": ObjectId(entity_id)},
             {"$set": update_data},
         )
 
     # Fetch updated entity
-    updated_entity = await db.entities.find_one({"_id": entity_id})
+    updated_entity = await db.entities.find_one({"_id": ObjectId(entity_id)})
 
     return {
         "id": str(updated_entity["_id"]),
@@ -328,7 +334,7 @@ async def get_entity_animals(
     db = get_db()
 
     # Verify entity exists
-    entity = await db.entities.find_one({"_id": entity_id})
+    entity = await db.entities.find_one({"_id": ObjectId(entity_id)})
     if not entity:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
