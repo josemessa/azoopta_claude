@@ -1,0 +1,12 @@
+@import './variables';
+
+$theme-colors: (
+  "primary": $primary,
+  "secondary": $secondary,
+  "success": $success,
+  "danger": $error,
+  "warning": $warning,
+  "info": $info,
+);
+
+@import "bootstrap/scss/bootstrap";
