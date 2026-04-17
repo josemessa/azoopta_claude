@@ -4,7 +4,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { Input } from '../../components/common/Input';
 import { toast } from '../../components/common/Toast';
-import { api } from '../../api/client';
+import { apiClient } from '../../api/client'
 
 interface RegisterForm {
   email: string;
@@ -30,7 +30,7 @@ export function RegisterUserPage() {
     setIsLoading(true);
     setError('');
     try {
-      await api.post('/auth/register', {
+      await apiClient.post('/auth/register', {
         email: data.email,
         password: data.password,
         firstName: data.firstName,

@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Container, Table, Badge, Button } from 'react-bootstrap';
+import { Container, Table, Badge } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { Loader } from '../../components/common/Loader';
-import { api } from '../../api/client';
+import { apiClient } from '../../api/client';
+
+interface RequestData {
+  requests: any[];
+}
 
 export function RequestsPage() {
   const [requests, setRequests] = useState<any[]>([]);
@@ -14,7 +18,7 @@ export function RequestsPage() {
 
   const loadRequests = async () => {
     try {
-      const data = await api.get('/adoptions/requests');
+      const data = await apiClient.get<RequestData>('/adoptions/requests');
       setRequests(data.requests || []);
     } catch (error) {
       console.error('Error loading requests:', error);
@@ -62,9 +66,9 @@ export function RequestsPage() {
                 </Badge>
               </td>
               <td>
-                <Button as={Link} to={`/entity/requests/${request.id}`} size="sm" variant="primary">
+                <Link to={`/entity/requests/${request.id}`} className="btn btn-sm btn-primary">
                   Ver
-                </Button>
+                </Link>
               </td>
             </tr>
           ))}

@@ -1,4 +1,4 @@
-import { Container, Button } from 'react-bootstrap';
+import { Container } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 
 export function NotFoundPage() {
@@ -6,9 +6,9 @@ export function NotFoundPage() {
     <Container className="py-5 text-center">
       <h1 style={{ fontSize: '6rem' }}>404</h1>
       <p className="lead">Página no encontrada</p>
-      <Button as={Link} to="/" variant="primary">
+      <Link to="/" className="btn btn-primary">
         Volver al inicio
-      </Button>
+      </Link>
     </Container>
   );
 }

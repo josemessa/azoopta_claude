@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api';
 
 interface RefreshResponse {
   access_token: string;
@@ -7,7 +7,7 @@ interface RefreshResponse {
 
 class ApiClient {
   private baseUrl: string;
-  private refreshPromise: Promise<RefreshResponse> | null = null;
+  private refreshPromise: Promise<boolean> | null = null;
 
   constructor(baseUrl: string = API_URL) {
     this.baseUrl = baseUrl;
@@ -55,12 +55,11 @@ class ApiClient {
 
   private async refreshTokens(): Promise<boolean> {
     if (this.refreshPromise) {
-      return this.refreshPromise.then(() => true).catch(() => false);
+      return this.refreshPromise;
     }
     this.refreshPromise = this.doRefresh();
     try {
-      const result = await this.refreshPromise;
-      return result;
+      return await this.refreshPromise;
     } finally {
       this.refreshPromise = null;
     }

@@ -1,6 +1,6 @@
 import { createContext, useContext, useCallback, useMemo, type ReactNode } from 'react';
 import { useAuthStore, type User } from '../store/authStore';
-import { apiClient } from '../api/client';
+import { apiClient } from '../api/client'
 
 interface LoginCredentials {
   email: string;

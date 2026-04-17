@@ -1,10 +1,10 @@
-import { useEffect } from 'react';
-import { useForm, UseFormReturn } from 'react-hook-form';
+import { useEffect, useCallback } from 'react';
+import { useForm } from 'react-hook-form';
 
-export function useFormPersistence<T>(
-  formProps: Parameters<typeof useForm<T>>[0],
+export function useFormPersistence<T extends Record<string, unknown>>(
+  formProps: Parameters<typeof useForm>[0],
   storageKey: string
-): UseFormReturn<T> {
+) {
   const form = useForm(formProps);
 
   // Load saved values on mount
@@ -13,12 +13,12 @@ export function useFormPersistence<T>(
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        form.reset(parsed);
+        form.reset(parsed as Partial<T>);
       } catch {
         // Ignore parse errors
       }
     }
-  }, []);
+  }, [form, storageKey]);
 
   // Save values on change
   useEffect(() => {
@@ -29,12 +29,12 @@ export function useFormPersistence<T>(
   }, [form, storageKey]);
 
   // Clear on submit
-  const handleSubmit = (onValid: (data: T) => void) => {
+  const handleSubmit = useCallback((onValid: (data: T) => void) => {
     return form.handleSubmit((data) => {
       localStorage.removeItem(storageKey);
-      onValid(data);
+      onValid(data as T);
     });
-  };
+  }, [form, storageKey]);
 
   return { ...form, handleSubmit };
 }

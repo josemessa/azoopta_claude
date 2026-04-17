@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Container, Row, Col, Pagination } from 'react-bootstrap';
+import { Container, Pagination } from 'react-bootstrap';
 import { useSearchParams } from 'react-router-dom';
 import { AnimalGallery } from '../../components/animals/AnimalGallery';
 import { AnimalFilters } from '../../components/animals/AnimalFilters';
-import { Loader } from '../../components/common/Loader';
-import { api } from '../../api/client';
+import { apiClient } from '../../api/client';
+
+interface AnimalsResponse {
+  animals: any[];
+  total: number;
+}
 
 export function AnimalsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -32,7 +36,7 @@ export function AnimalsPage() {
       params.set('limit', '12');
       if (!params.has('status')) params.set('status', '1');
 
-      const data = await api.get(`/animals?${params}`);
+      const data = await apiClient.get<AnimalsResponse>(`/animals?${params}`);
       setAnimals(data.animals);
       setTotal(data.total);
     } catch (error) {

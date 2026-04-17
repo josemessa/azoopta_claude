@@ -3,7 +3,7 @@ import { Container, Card, Form, Row, Col, Button, Alert } from 'react-bootstrap'
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { toast } from '../../components/common/Toast';
-import { api } from '../../api/client';
+import { apiClient } from '../../api/client'
 import { Select } from '../../components/common/Select';
 
 interface AnimalForm {
@@ -27,7 +27,7 @@ export function NewAnimalPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const { register, handleSubmit, control, setValue, watch } = useForm<AnimalForm>({
+  const { register, handleSubmit, control } = useForm<AnimalForm>({
     defaultValues: {
       species: 'dog',
       size: 'medium',
@@ -45,10 +45,10 @@ export function NewAnimalPage() {
     setError('');
     try {
       if (isEditing) {
-        await api.put(`/animals/${id}`, data);
+        await apiClient.put(`/animals/${id}`, data);
         toast.success('Animal actualizado');
       } else {
-        await api.post('/animals', data);
+        await apiClient.post('/animals', data);
         toast.success('Animal creado');
       }
       navigate('/entity/animals');

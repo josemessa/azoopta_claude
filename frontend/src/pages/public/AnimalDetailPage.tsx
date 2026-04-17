@@ -3,15 +3,44 @@ import { Container, Row, Col, Badge, Button, Carousel } from 'react-bootstrap';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Loader } from '../../components/common/Loader';
 import { toast } from '../../components/common/Toast';
-import { api } from '../../api/client';
+import { apiClient } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
+
+interface AnimalData {
+  id: string;
+  name: string;
+  species: string;
+  size: string;
+  gender: string;
+  status: number;
+  description?: string;
+  images?: { url: string }[];
+  shelter_id?: string;
+  personality?: string[];
+  medical?: {
+    neutered: boolean;
+    vaccinated: boolean;
+    microchipped: boolean;
+    chipNumber?: string;
+  };
+  age?: { years: number; months: number };
+  isFavorite?: boolean;
+  [key: string]: any;
+}
+
+interface ShelterData {
+  id: string;
+  name: string;
+  slug: string;
+  address?: { city: string; province: string };
+}
 
 export function AnimalDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
-  const [animal, setAnimal] = useState<any>(null);
-  const [shelter, setShelter] = useState<any>(null);
+  const [animal, setAnimal] = useState<AnimalData | null>(null);
+  const [shelter, setShelter] = useState<ShelterData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -22,13 +51,13 @@ export function AnimalDetailPage() {
     if (!id) return;
     setIsLoading(true);
     try {
-      const data = await api.get(`/animals/${id}`);
+      const data = await apiClient.get<AnimalData>(`/animals/${id}`);
       setAnimal(data);
       if (data.shelter_id) {
-        const shelterData = await api.get(`/entities/${data.shelter_id}`);
+        const shelterData = await apiClient.get<ShelterData>(`/entities/${data.shelter_id}`);
         setShelter(shelterData);
       }
-    } catch (error) {
+    } catch {
       toast.error('Animal no encontrado');
       navigate('/animals');
     } finally {
@@ -61,9 +90,9 @@ export function AnimalDetailPage() {
     <Container className="py-5">
       <Row>
         <Col md={6}>
-          {animal.images?.length > 0 ? (
+          {animal.images && animal.images.length > 0 ? (
             <Carousel>
-              {animal.images.map((img: any, idx: number) => (
+              {animal.images && animal.images.map((img: any, idx: number) => (
                 <Carousel.Item key={idx}>
                   <img src={img.url} alt={animal.name} className="w-100 rounded" style={{ maxHeight: '500px', objectFit: 'cover' }} />
                 </Carousel.Item>
@@ -98,11 +127,11 @@ export function AnimalDetailPage() {
           <h4>📝 Descripción</h4>
           <p>{animal.description || 'Sin descripción disponible.'}</p>
 
-          {animal.personality?.length > 0 && (
+          {animal.personality && animal.personality.length > 0 && (
             <>
               <h4>🎭 Personalidad</h4>
               <div className="d-flex gap-2 flex-wrap mb-3">
-                {animal.personality.map((trait: string, idx: number) => (
+                {animal.personality && animal.personality.map((trait: string, idx: number) => (
                   <Badge key={idx} bg="primary">{trait}</Badge>
                 ))}
               </div>

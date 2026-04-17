@@ -3,11 +3,29 @@ import { Container, Row, Col, Card, Badge } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import { Loader } from '../../components/common/Loader';
 import { AnimalGallery } from '../../components/animals/AnimalGallery';
-import { api } from '../../api/client';
+import { apiClient } from '../../api/client';
+
+interface ShelterData {
+  id: string;
+  name: string;
+  slug: string;
+  logo?: string;
+  agency_type?: string;
+  is_verified?: boolean;
+  description?: string;
+  address?: { city: string; province: string };
+  phone?: string;
+  email?: string;
+  social_media?: { web?: string; facebook?: string; instagram?: string };
+}
+
+interface AnimalsData {
+  animals: any[];
+}
 
 export function ShelterProfilePage() {
   const { slug } = useParams<{ slug: string }>();
-  const [shelter, setShelter] = useState<any>(null);
+  const [shelter, setShelter] = useState<ShelterData | null>(null);
   const [animals, setAnimals] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -19,9 +37,9 @@ export function ShelterProfilePage() {
     if (!slug) return;
     setIsLoading(true);
     try {
-      const shelterData = await api.get(`/entities/slug/${slug}`);
+      const shelterData = await apiClient.get<ShelterData>(`/entities/slug/${slug}`);
       setShelter(shelterData);
-      const animalsData = await api.get(`/entities/${shelterData.id}/animals`);
+      const animalsData = await apiClient.get<AnimalsData>(`/entities/${shelterData.id}/animals`);
       setAnimals(animalsData.animals || []);
     } catch (error) {
       console.error('Error loading shelter:', error);

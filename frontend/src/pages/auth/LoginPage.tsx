@@ -22,7 +22,7 @@ export function LoginPage() {
     setIsLoading(true);
     setError('');
     try {
-      await login(data.email, data.password);
+      await login({ email: data.email, password: data.password });
       toast.success('¡Bienvenido!');
       navigate('/');
     } catch (err: any) {

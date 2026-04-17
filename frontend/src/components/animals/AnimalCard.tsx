@@ -2,7 +2,7 @@ import { Card, Badge, Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { toast } from '../common/Toast';
-import { api } from '../../api/client';
+import { apiClient } from '../../api/client'
 
 interface AnimalCardProps {
   animal: {
@@ -34,7 +34,7 @@ export function AnimalCard({ animal, onFavoriteToggle, isFavorite }: AnimalCardP
       return;
     }
     try {
-      await api.post(`/favorites/${animal.id}/toggle`, {});
+      await apiClient.post(`/favorites/${animal.id}/toggle`, {});
       onFavoriteToggle?.();
       toast.success(isFavorite ? 'Eliminado de favoritos' : 'Añadido a favoritos');
     } catch {

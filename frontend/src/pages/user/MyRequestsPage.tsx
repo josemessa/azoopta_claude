@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react';
 import { Container, Card, Badge, Row, Col, Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { Loader } from '../../components/common/Loader';
-import { api } from '../../api/client';
+import { apiClient } from '../../api/client';
+
+interface RequestData {
+  requests: any[];
+}
 
 export function MyRequestsPage() {
   const [requests, setRequests] = useState<any[]>([]);
@@ -14,7 +18,7 @@ export function MyRequestsPage() {
 
   const loadRequests = async () => {
     try {
-      const data = await api.get('/adoptions/myrequests');
+      const data = await apiClient.get<RequestData>('/adoptions/myrequests');
       setRequests(data.requests || []);
     } catch (error) {
       console.error('Error loading requests:', error);
@@ -42,9 +46,9 @@ export function MyRequestsPage() {
         <Card className="text-center py-5">
           <Card.Body>
             <p className="text-muted">No has enviado ninguna solicitud todavía.</p>
-            <Button as={Link} to="/animals" variant="primary">
+            <Link to="/animals" className="btn btn-primary">
               Ver animales disponibles
-            </Button>
+            </Link>
           </Card.Body>
         </Card>
       ) : (

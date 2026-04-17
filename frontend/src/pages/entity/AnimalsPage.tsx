@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Button, Table, Badge, Dropdown } from 'react-bootstrap';
+import { Table, Badge as BSBadge, Dropdown } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { Loader } from '../../components/common/Loader';
-import { toast } from '../../components/common/Toast';
-import { api } from '../../api/client';
+import { toast } from '../../components/common';
+import { apiClient } from '../../api/client';
 
 export function AnimalsPage() {
   const [animals, setAnimals] = useState<any[]>([]);
@@ -15,9 +15,9 @@ export function AnimalsPage() {
 
   const loadAnimals = async () => {
     try {
-      const { animals: data } = await api.get('/animals?limit=100');
+      const { animals: data } = await apiClient.get<{ animals: any[] }>('/animals?limit=100');
       setAnimals(data);
-    } catch (error) {
+    } catch {
       toast.error('Error cargando animales');
     } finally {
       setIsLoading(false);
@@ -27,7 +27,7 @@ export function AnimalsPage() {
   const handleDelete = async (id: string) => {
     if (!confirm('¿Eliminar este animal?')) return;
     try {
-      await api.delete(`/animals/${id}`);
+      await apiClient.delete(`/animals/${id}`);
       setAnimals(animals.filter(a => a.id !== id));
       toast.success('Animal eliminado');
     } catch {
@@ -49,9 +49,9 @@ export function AnimalsPage() {
     <div>
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h1>🐕 Mis animales</h1>
-        <Button as={Link} to="/entity/animals/new" variant="primary">
+        <Link to="/entity/animals/new" className="btn btn-primary">
           + Nuevo animal
-        </Button>
+        </Link>
       </div>
 
       <Table hover responsive>
@@ -70,9 +70,9 @@ export function AnimalsPage() {
               <td>{animal.name}</td>
               <td>{animal.species}</td>
               <td>
-                <Badge bg={statusBadge[animal.status]?.bg}>
+                <BSBadge bg={statusBadge[animal.status]?.bg}>
                   {statusBadge[animal.status]?.label}
-                </Badge>
+                </BSBadge>
               </td>
               <td>{animal.views}</td>
               <td>
@@ -97,7 +97,7 @@ export function AnimalsPage() {
       {animals.length === 0 && (
         <p className="text-center text-muted py-5">
           No tienes animales registrados.
-          <Button as={Link} to="/entity/animals/new" variant="link">Crea el primero</Button>
+          <Link to="/entity/animals/new" className="btn btn-link">Crea el primero</Link>
         </p>
       )}
     </div>

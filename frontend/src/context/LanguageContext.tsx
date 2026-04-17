@@ -1,5 +1,5 @@
 import { createContext, useContext, useCallback, useMemo, type ReactNode } from 'react';
-import { useTranslation as useI18nextTranslation } from 'i18next';
+import i18next from 'i18next';
 
 type Language = 'es' | 'en';
 
@@ -16,14 +16,16 @@ interface LanguageProviderProps {
 }
 
 export function LanguageProvider({ children }: LanguageProviderProps) {
-  const { t, i18n } = useI18nextTranslation();
+  const language = i18next.language as Language;
 
-  const language = i18n.language as Language;
+  const t = useCallback((key: string) => {
+    return i18next.t(key) as string;
+  }, []);
 
   const setLanguage = useCallback((lang: Language) => {
-    i18n.changeLanguage(lang);
+    i18next.changeLanguage(lang);
     localStorage.setItem('language', lang);
-  }, [i18n]);
+  }, []);
 
   const value = useMemo(
     () => ({ language, setLanguage, t }),

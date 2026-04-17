@@ -2,10 +2,23 @@ import { useEffect, useState } from 'react';
 import { Container, Row, Col, Card, Badge } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { Loader } from '../../components/common/Loader';
-import { api } from '../../api/client';
+import { apiClient } from '../../api/client';
+
+interface Shelter {
+  id: string;
+  name: string;
+  slug: string;
+  logo?: string;
+  agency_type?: string;
+  address?: { city: string; province: string };
+}
+
+interface SheltersResponse {
+  entities: Shelter[];
+}
 
 export function SheltersPage() {
-  const [shelters, setShelters] = useState<any[]>([]);
+  const [shelters, setShelters] = useState<Shelter[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -14,7 +27,7 @@ export function SheltersPage() {
 
   const loadShelters = async () => {
     try {
-      const data = await api.get('/entities');
+      const data = await apiClient.get<SheltersResponse>('/entities');
       setShelters(data.entities || []);
     } catch (error) {
       console.error('Error loading shelters:', error);

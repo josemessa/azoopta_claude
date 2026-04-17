@@ -1,6 +1,11 @@
 import { Badge as BSBadge } from 'react-bootstrap';
-import type { BadgeProps } from 'react-bootstrap';
 
-export function Badge({ ...props }: BadgeProps) {
+interface BadgeProps extends Omit<React.ComponentProps<typeof BSBadge>, 'as'> {
+  bg?: string;
+  text?: string;
+  pill?: boolean;
+}
+
+export function Badge(props: BadgeProps) {
   return <BSBadge {...props} />;
 }

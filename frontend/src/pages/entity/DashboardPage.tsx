@@ -2,14 +2,32 @@ import { useEffect, useState } from 'react';
 import { Row, Col, Card, ListGroup, Badge } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { Loader } from '../../components/common/Loader';
-import { api } from '../../api/client';
-import { useAuth } from '../../context/AuthContext';
+import { apiClient } from '../../api/client';
+
+interface DashboardStats {
+  animals: { total: number };
+  views: number;
+  requests: { total: number };
+  donations: number;
+}
+
+interface RecentRequest {
+  id: string;
+  applicant: { fullName: string };
+  pet?: { name: string };
+  status: string;
+}
+
+interface TopAnimal {
+  id: string;
+  name: string;
+  views: number;
+}
 
 export function DashboardPage() {
-  const { user } = useAuth();
-  const [stats, setStats] = useState<any>(null);
-  const [recentRequests, setRecentRequests] = useState<any[]>([]);
-  const [topAnimals, setTopAnimals] = useState<any[]>([]);
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [recentRequests, setRecentRequests] = useState<RecentRequest[]>([]);
+  const [topAnimals, setTopAnimals] = useState<TopAnimal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -19,13 +37,13 @@ export function DashboardPage() {
   const loadDashboard = async () => {
     try {
       const [statsRes, requestsRes, animalsRes] = await Promise.all([
-        api.get('/dashboard/stats'),
-        api.get('/dashboard/recent-requests'),
-        api.get('/dashboard/top-animals'),
+        apiClient.get<DashboardStats>('/dashboard/stats'),
+        apiClient.get<{ requests: RecentRequest[] }>('/dashboard/recent-requests'),
+        apiClient.get<{ animals: TopAnimal[] }>('/dashboard/top-animals'),
       ]);
       setStats(statsRes);
-      setRecentRequests(requestsRes);
-      setTopAnimals(animalsRes);
+      setRecentRequests(requestsRes.requests || []);
+      setTopAnimals(animalsRes.animals || []);
     } catch (error) {
       console.error('Error loading dashboard:', error);
     } finally {

@@ -1,14 +1,21 @@
 import { useEffect, useState } from 'react';
-import { Container, Button } from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
+import { Container } from 'react-bootstrap';
 import { AnimalGallery } from '../../components/animals/AnimalGallery';
 import { Loader } from '../../components/common/Loader';
 import { toast } from '../../components/common/Toast';
-import { api } from '../../api/client';
+import { apiClient } from '../../api/client';
+
+interface FavoriteAnimal {
+  id: string;
+  [key: string]: any;
+}
+
+interface FavoritesResponse {
+  animals: FavoriteAnimal[];
+}
 
 export function FavoritesPage() {
-  const navigate = useNavigate();
-  const [animals, setAnimals] = useState<any[]>([]);
+  const [animals, setAnimals] = useState<FavoriteAnimal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [favorites, setFavorites] = useState<string[]>([]);
 
@@ -18,9 +25,9 @@ export function FavoritesPage() {
 
   const loadFavorites = async () => {
     try {
-      const data = await api.get('/favorites');
+      const data = await apiClient.get<FavoritesResponse>('/favorites');
       setAnimals(data.animals || []);
-      setFavorites(data.animals.map((a: any) => a.id) || []);
+      setFavorites((data.animals || []).map((a) => a.id));
     } catch {
       toast.error('Error cargando favoritos');
     } finally {
@@ -30,7 +37,7 @@ export function FavoritesPage() {
 
   const handleToggleFavorite = async (animalId: string) => {
     try {
-      await api.post(`/favorites/${animalId}/toggle`, {});
+      await apiClient.post(`/favorites/${animalId}/toggle`, {});
       setAnimals(animals.filter(a => a.id !== animalId));
       toast.success('Eliminado de favoritos');
     } catch {

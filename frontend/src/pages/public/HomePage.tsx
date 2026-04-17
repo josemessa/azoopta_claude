@@ -3,8 +3,11 @@ import { Container, Row, Col } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { AnimalGallery } from '../../components/animals/AnimalGallery';
 import { AnimalFilters } from '../../components/animals/AnimalFilters';
-import { Loader } from '../../components/common/Loader';
-import { api } from '../../api/client';
+import { apiClient } from '../../api/client';
+
+interface AnimalsResponse {
+  animals: any[];
+}
 
 export function HomePage() {
   const [animals, setAnimals] = useState<any[]>([]);
@@ -20,7 +23,7 @@ export function HomePage() {
     try {
       const params = new URLSearchParams(filters);
       if (!params.has('status')) params.set('status', '1'); // Available only
-      const { animals: data } = await api.get(`/animals?${params}`);
+      const { animals: data } = await apiClient.get<AnimalsResponse>(`/animals?${params}`);
       setAnimals(data);
     } catch (error) {
       console.error('Error loading animals:', error);
