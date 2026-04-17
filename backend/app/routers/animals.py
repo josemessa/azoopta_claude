@@ -1,6 +1,7 @@
 """Animal CRUD endpoints."""
 
 import io
+import logging
 import math
 from datetime import datetime
 from typing import Optional, List
@@ -8,6 +9,8 @@ from bson import ObjectId
 
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, status
 from PIL import Image
+
+logger = logging.getLogger(__name__)
 
 from app.database import get_db
 from app.middleware.auth import get_current_user, TokenPayload
@@ -119,8 +122,8 @@ async def create_animal(
                     "is_primary": i == 0,
                     "order": i
                 })
-            except Exception:
-                pass  # Skip failed image uploads
+            except Exception as e:
+                logger.warning(f"Failed to process image {image_file.filename}: {e}")
 
     # Build animal document
     animal_doc = {
@@ -274,7 +277,7 @@ async def update_animal(
 
     # Build update document
     update_data = {}
-    update_fields = animal_update.model_dump(exclude_none=True)
+    update_fields = animal_update.model_dump(exclude_none=True, exclude_unset=True)
 
     for field, value in update_fields.items():
         if field in ("age", "medical", "compatibility"):

@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     BCRYPT_COST: int = 12
     ALLOWED_ORIGINS: str = "http://localhost:3000,http://localhost:5173"
 
+    # Upload settings
+    UPLOAD_DIR: str = "uploads"
+
     # reCAPTCHA settings
     RECAPTCHA_SECRET_KEY: str = ""
     RECAPTCHA_SITE_VERIFY_URL: str = "https://www.google.com/recaptcha/api/siteverify"

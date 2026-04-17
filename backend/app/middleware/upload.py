@@ -1,12 +1,13 @@
 """Image upload processing middleware with Pillow."""
 
 import io
+import logging
 import os
 import uuid
 from datetime import datetime
 from pathlib import Path
 
-from fastapi import UploadFile
+from fastapi import UploadFile, HTTPException
 from PIL import Image, ExifTags
 
 from app.config import get_settings
@@ -15,6 +16,11 @@ settings = get_settings()
 
 # Define EXIF orientation tags for auto-rotation
 EXIF_ORIENTATION_TAG = 0x0112  # Orientation tag ID
+
+# File size limits
+MAX_FILE_SIZE = 10 * 1024 * 1024  # 10MB
+
+logger = logging.getLogger(__name__)
 
 
 def get_exif_orientation(image: Image.Image) -> int:
@@ -86,15 +92,28 @@ async def process_animal_image(
 
     Returns:
         str: URL path to the saved image
+
+    Raises:
+        HTTPException: If file size exceeds MAX_FILE_SIZE
     """
+    # Check file size before reading
+    file_size = 0
+    content = b""
+    while chunk := await file.read(1024 * 1024):  # Read in 1MB chunks
+        file_size += len(chunk)
+        if file_size > MAX_FILE_SIZE:
+            raise HTTPException(
+                status_code=413,
+                detail=f"File size exceeds maximum allowed size of {MAX_FILE_SIZE // (1024*1024)}MB"
+            )
+        content += chunk
+
     # Create upload directory if it doesn't exist
-    base_dir = Path(settings.MONGODB_URI.replace("mongodb://localhost:27017/", "")).parent
-    upload_path = base_dir / upload_dir
+    upload_path = Path(settings.UPLOAD_DIR) / upload_dir
     upload_path.mkdir(parents=True, exist_ok=True)
 
-    # Read image from upload file
-    image_data = await file.read()
-    image = Image.open(io.BytesIO(image_data))
+    # Open image from bytes
+    image = Image.open(io.BytesIO(content))
 
     # Convert to RGB if necessary (e.g., for PNG with transparency)
     if image.mode in ("RGBA", "P"):
