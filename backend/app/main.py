@@ -7,6 +7,22 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
 from app.config import get_settings
+from app.routers import (
+    adoptions,
+    ages,
+    animals,
+    auth,
+    dashboard,
+    donations,
+    entities,
+    favorites,
+    mail,
+    species,
+    breeds,
+    sizes,
+    stats,
+    users,
+)
 
 settings = get_settings()
 
@@ -33,24 +49,6 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-)
-
-# Routers
-from app.routers import (
-    adoptions,
-    ages,
-    animals,
-    auth,
-    dashboard,
-    donations,
-    entities,
-    favorites,
-    mail,
-    species,
-    breeds,
-    sizes,
-    stats,
-    users,
 )
 
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
