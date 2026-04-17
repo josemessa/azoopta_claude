@@ -1,9 +1,10 @@
 """Favorites endpoints."""
 
-from datetime import datetime
+from datetime import datetime, UTC
 from typing import Optional, List
 
 from bson import ObjectId
+from bson.errors import InvalidId
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.database import get_db
@@ -45,8 +46,8 @@ async def get_user_favorites(
             "_id": None,
             "user_id": current_user.user_id,
             "animals": [],
-            "created_at": datetime.utcnow(),
-            "updated_at": datetime.utcnow(),
+            "created_at": datetime.now(UTC),
+            "updated_at": datetime.now(UTC),
         }
         return {
             "id": None,
@@ -76,7 +77,7 @@ async def get_user_favorites(
                     "status": animal.get("status", 0),
                     "shelter_id": animal.get("shelter_id", ""),
                 })
-        except Exception:
+        except InvalidId:
             # Skip invalid animal IDs
             continue
 
@@ -107,7 +108,7 @@ async def add_favorite(
     # Verify animal exists
     try:
         animal = await db.animals.find_one({"_id": ObjectId(animal_id)})
-    except Exception:
+    except InvalidId:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Animal not found",
@@ -127,8 +128,8 @@ async def add_favorite(
         favorite_doc = {
             "user_id": current_user.user_id,
             "animals": [animal_id],
-            "created_at": datetime.utcnow(),
-            "updated_at": datetime.utcnow(),
+            "created_at": datetime.now(UTC),
+            "updated_at": datetime.now(UTC),
         }
         result = await db.favorites.insert_one(favorite_doc)
         favorite_doc["_id"] = result.inserted_id
@@ -139,7 +140,7 @@ async def add_favorite(
                 {"user_id": current_user.user_id},
                 {
                     "$addToSet": {"animals": animal_id},
-                    "$set": {"updated_at": datetime.utcnow()},
+                    "$set": {"updated_at": datetime.now(UTC)},
                 },
             )
             favorite_doc = await db.favorites.find_one({"user_id": current_user.user_id})
@@ -161,12 +162,21 @@ async def remove_favorite(
             detail="Authentication required",
         )
 
+    # Verify animal_id is valid ObjectId
+    try:
+        ObjectId(animal_id)
+    except InvalidId:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Animal not found",
+        )
+
     # Remove from favorites
     await db.favorites.update_one(
         {"user_id": current_user.user_id},
         {
             "$pull": {"animals": animal_id},
-            "$set": {"updated_at": datetime.utcnow()},
+            "$set": {"updated_at": datetime.now(UTC)},
         },
     )
 
@@ -188,7 +198,7 @@ async def toggle_favorite(
     # Verify animal exists
     try:
         animal = await db.animals.find_one({"_id": ObjectId(animal_id)})
-    except Exception:
+    except InvalidId:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Animal not found",
@@ -208,8 +218,8 @@ async def toggle_favorite(
         favorite_doc = {
             "user_id": current_user.user_id,
             "animals": [animal_id],
-            "created_at": datetime.utcnow(),
-            "updated_at": datetime.utcnow(),
+            "created_at": datetime.now(UTC),
+            "updated_at": datetime.now(UTC),
         }
         result = await db.favorites.insert_one(favorite_doc)
         favorite_doc["_id"] = result.inserted_id
@@ -220,7 +230,7 @@ async def toggle_favorite(
             {"user_id": current_user.user_id},
             {
                 "$pull": {"animals": animal_id},
-                "$set": {"updated_at": datetime.utcnow()},
+                "$set": {"updated_at": datetime.now(UTC)},
             },
         )
         is_favorited = False
@@ -231,7 +241,7 @@ async def toggle_favorite(
             {"user_id": current_user.user_id},
             {
                 "$addToSet": {"animals": animal_id},
-                "$set": {"updated_at": datetime.utcnow()},
+                "$set": {"updated_at": datetime.now(UTC)},
             },
         )
         is_favorited = True
