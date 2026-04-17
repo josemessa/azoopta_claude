@@ -1,6 +1,6 @@
 """Authentication endpoints."""
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Body, Depends, HTTPException, status
 
 from app.database import get_db
 from app.middleware.auth import get_current_user, TokenPayload
@@ -57,7 +57,7 @@ async def register(user_data: UserCreate) -> dict:
 
 
 @router.post("/login")
-async def login(email: str, password: str) -> dict:
+async def login(email: str, password: str = Body(...)) -> dict:
     """Login and return access + refresh tokens."""
     db = get_db()
 
@@ -144,29 +144,17 @@ async def refresh(refresh_token: str) -> dict:
 @router.post("/logout")
 async def logout(refresh_token: str, current_user: TokenPayload = Depends(get_current_user)) -> dict:
     """Logout by revoking refresh token."""
+    # Verify refresh token belongs to current user
+    token_user_id = await verify_refresh_token(refresh_token)
+    if token_user_id is None or token_user_id != current_user.user_id:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid refresh token",
+        )
+
     revoked = await revoke_refresh_token(refresh_token)
 
     return {
         "message": "Logged out successfully",
         "token_revoked": revoked,
-    }
-
-
-@router.get("/me")
-async def get_me(current_user: TokenPayload = Depends(get_current_user)) -> dict:
-    """Get current user info."""
-    db = get_db()
-
-    user = await db.users.find_one({"_id": current_user.user_id})
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
-        )
-
-    return {
-        "user_id": current_user.user_id,
-        "email": user["email"],
-        "role": current_user.role,
-        "entity_id": current_user.entity_id,
     }
