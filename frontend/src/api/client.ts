@@ -53,7 +53,20 @@ class ApiClient {
     }
   }
 
-  private async refreshTokens(): Promise<RefreshResponse> {
+  private async refreshTokens(): Promise<boolean> {
+    if (this.refreshPromise) {
+      return this.refreshPromise.then(() => true).catch(() => false);
+    }
+    this.refreshPromise = this.doRefresh();
+    try {
+      const result = await this.refreshPromise;
+      return result;
+    } finally {
+      this.refreshPromise = null;
+    }
+  }
+
+  private async doRefresh(): Promise<boolean> {
     const refreshToken = this.getRefreshToken();
     if (!refreshToken) {
       throw new Error('No refresh token available');
@@ -71,7 +84,9 @@ class ApiClient {
       throw new Error('Token refresh failed');
     }
 
-    return response.json();
+    const tokens: RefreshResponse = await response.json();
+    this.setTokens(tokens.access_token, tokens.refresh_token);
+    return true;
   }
 
   private async request<T>(
@@ -102,10 +117,16 @@ class ApiClient {
 
     if (response.status === 401 && retry) {
       try {
-        const tokens = await this.refreshTokens();
-        this.setTokens(tokens.access_token, tokens.refresh_token);
-        headers['Authorization'] = `Bearer ${tokens.access_token}`;
-        response = await fetch(`${this.baseUrl}${endpoint}`, config);
+        const refreshed = await this.refreshTokens();
+        if (refreshed) {
+          const newAccessToken = this.getAccessToken();
+          headers['Authorization'] = `Bearer ${newAccessToken}`;
+          response = await fetch(`${this.baseUrl}${endpoint}`, config);
+        } else {
+          localStorage.removeItem('auth-storage');
+          window.location.href = '/login';
+          throw new Error('Session expired');
+        }
       } catch {
         localStorage.removeItem('auth-storage');
         window.location.href = '/login';
